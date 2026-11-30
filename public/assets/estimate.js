@@ -277,8 +277,7 @@
       '<div><b>Beds you want planted or mulched</b>Garden beds and mulch, or planting. Pace the bed.</div>' +
       '<div><b>Water pooling after rain</b>Drainage. Just tick it, we size it on site.</div>' +
       '</div>' +
-      '<div class="est-note">A rough guess is far more useful than "not sure". We measure everything properly on the site visit before your quote.</div>' +
-      '<p class="est-fine">Rather talk it through? Call <a href="tel:0414147008">0414 147 008</a>.</p>';
+      '<div class="est-note">A rough guess is far more useful than "not sure". We measure everything properly on the site visit before your quote.</div>';
     h(frame({ count: 'Guide', body: body, foot: BTN('gBack', 'Got it, back to the list') }));
     document.getElementById('gBack').addEventListener('click', function () { back(); });
   }
