@@ -926,3 +926,12 @@ body.noform .fab{display:none}
  .ei-steps{grid-template-columns:1fr;gap:18px}
 }
 @media (prefers-reduced-motion:reduce){.ei-in,.ei-m::after,.ei-arr{animation:none}}
+
+/* ---- quote page focus mode: once the estimator starts, only the estimator is left ---- */
+.est-trust,.est-minifoot{display:none}
+body.est-focus main > section:not(#estimator),body.est-focus .foot,body.est-focus .mega,body.est-focus .fab,body.est-focus .prog,body.est-focus .hd-right,body.est-focus .util,body.est-focus .crumbs{display:none!important}
+body.est-focus .est{min-height:calc(100vh - 140px)}
+body.est-focus .est-trust{display:block;width:100%;max-width:560px;margin:14px auto 0;text-align:center;font-size:.8rem;color:var(--body);letter-spacing:.01em}
+.est-star{color:#F5B400}
+body.est-focus .est-minifoot{display:block;border-top:1px solid var(--line);padding:16px 0;font-size:.74rem;color:var(--body);text-align:center}
+body.est-focus .est-minifoot a{color:inherit}

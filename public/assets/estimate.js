@@ -73,7 +73,28 @@
   setInterval(flush, 15000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); else hb.since = Date.now(); });
   window.addEventListener('pagehide', flush);
-  function setScreen(name) { tick(); hb.screen = name; S.screen = name; }
+  function setScreen(name) { tick(); hb.screen = name; S.screen = name; focus(name); }
+
+  // ---- focus mode (quote page only) ------------------------------------------------------
+  // Once someone starts, the page becomes just the estimator: the sections below, the menu and the
+  // full footer are hidden (CSS: body.est-focus). The start screen brings them all back.
+  var FOCUS = MODE === 'start', focusOn = false;
+  if (FOCUS) {
+    root.querySelector('.est-shell').insertAdjacentHTML('beforeend', '<p class="est-trust"><span class="est-star">★</span> 5.0 on Google · Licensed · $20M insured</p>');
+    root.insertAdjacentHTML('afterend', '<div class="est-minifoot"><div class="shell">© Estate Landscapers · ABN 94 636 443 108 · LIC 487076C · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></div></div>');
+    // Phone back button: step back inside the estimator instead of leaving the site.
+    window.addEventListener('popstate', function () {
+      if (!focusOn) return;
+      var b = app.querySelector('.est-foot .btn-o, #dBack, #cBack, #qBack, #rBack, #gBack, #kBack, #xBack, #bEdit');
+      if (b) b.click();
+    });
+  }
+  function focus(name) {
+    if (!FOCUS) return;
+    focusOn = name !== 'intro';
+    document.body.classList.toggle('est-focus', focusOn);
+  }
+  function remember() { if (focusOn) { try { history.pushState({ est: S.screen }, ''); } catch (e) {} } }
 
   // ---- which questions apply ------------------------------------------------------------
   function applicable() {
@@ -90,7 +111,7 @@
   }
 
   // ---- render ---------------------------------------------------------------------------
-  function h(html) { app.innerHTML = html; app.classList.toggle('is-intro', !!app.querySelector('.est-intro')); window.scrollTo({ top: Math.max(0, app.getBoundingClientRect().top + window.scrollY - 90), behavior: 'smooth' }); }
+  function h(html) { app.innerHTML = html; remember(); app.classList.toggle('is-intro', !!app.querySelector('.est-intro')); window.scrollTo({ top: Math.max(0, app.getBoundingClientRect().top + window.scrollY - 90), behavior: 'smooth' }); }
   function frame(opts) {
     var pct = opts.pct == null ? null : Math.round(opts.pct);
     return '<div class="est-card">' +
