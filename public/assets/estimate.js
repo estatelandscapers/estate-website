@@ -82,6 +82,27 @@
   if (FOCUS) {
     root.querySelector('.est-shell').insertAdjacentHTML('beforeend', '<p class="est-trust"><span class="est-star">★</span> 5.0 on Google · Licensed · $20M insured</p>');
     root.insertAdjacentHTML('afterend', '<div class="est-minifoot"><div class="shell">© Estate Landscapers · ABN 94 636 443 108 · LIC 487076C · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></div></div>');
+    // Logo during the estimator: ask before leaving. Wording depends on whether answers are saved yet
+    // (they are once the emailed code has been entered, so S.token is set).
+    var logo = document.querySelector('.hd a[href="/"]');
+    if (logo) logo.addEventListener('click', function (e) {
+      if (!focusOn) return;
+      e.preventDefault();
+      var saved = !!S.token || S.screen === 'code';
+      var m = document.createElement('div'); m.className = 'est-leave'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+      m.innerHTML = '<div class="est-leave-box"><h2>' + (saved ? 'Leave your estimate?' : 'Leave now? Your details will be lost.') + '</h2><p>' +
+        (S.token ? 'Your answers so far are saved. To pick up where you left off, use the 4-digit code we emailed you. You will not see your price range until you finish.'
+               : saved ? 'Your 4-digit code is in your email. Use it any time to come back and answer the questions. You will not see your price range until you finish.'
+               : 'Nothing is saved until you enter the code we email you, so what you have typed will be cleared. It takes under 10 minutes to see your price range.') +
+        '</p><div class="est-leave-row"><button type="button" class="btn" id="lStay">Keep going</button><button type="button" class="btn btn-o" id="lGo">Leave anyway</button></div></div>';
+      document.body.appendChild(m);
+      var close = function () { m.remove(); };
+      m.querySelector('#lStay').addEventListener('click', close);
+      m.querySelector('#lGo').addEventListener('click', function () { ga('estimate_left_via_logo', { saved: saved }); location.href = '/'; });
+      m.addEventListener('click', function (ev) { if (ev.target === m) close(); });
+      document.addEventListener('keydown', function esc(ev) { if (ev.key === 'Escape') { close(); document.removeEventListener('keydown', esc); } });
+      m.querySelector('#lStay').focus();
+    });
     // Phone back button: step back inside the estimator instead of leaving the site.
     window.addEventListener('popstate', function () {
       if (!focusOn) return;
