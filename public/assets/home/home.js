@@ -138,6 +138,40 @@
       tl.to({}, { duration: 0.05 }, T - 0.05);
       show();
       window.ScrollTrigger.sort(); window.ScrollTrigger.refresh();
+      // Autoplay: if the visitor is on the film and does nothing for 5 seconds, the page scrolls itself
+      // gently through the build (so the film, steps and text stay in step). Any scroll, wheel, touch, click
+      // or key press hands control straight back; after another 5 idle seconds inside the film it carries on.
+      // It stops at the finished yard and never scrolls into the rest of the page.
+      (function () {
+        var IDLE = 5000, FULL = phone ? 18000 : 26000, idle = 0, raf = 0, running = false, lastY = -1,
+            menu = document.getElementById('hp-menu');
+        function st() { return tl.scrollTrigger; }
+        function inFilm() { var t = st(); return t && window.scrollY >= t.start - 4 && window.scrollY < t.end - 4; }
+        function stop() { if (!running) return; running = false; cancelAnimationFrame(raf); root.classList.remove('hp-autoplay'); root.style.scrollBehavior = ''; }
+        function arm() { clearTimeout(idle); idle = setTimeout(go, IDLE); }
+        function go() {
+          var t = st();
+          if (!t || document.hidden || (menu && !menu.hidden) || !inFilm()) return;
+          var from = Math.max(window.scrollY, t.start), to = t.end, ms = FULL * (to - from) / (t.end - t.start), t0 = performance.now();
+          if (ms < 300) return;
+          running = true; root.classList.add('hp-autoplay'); root.style.scrollBehavior = 'auto';
+          (function step(now) {
+            if (!running) return;
+            var p = Math.min(1, (now - t0) / ms);
+            lastY = Math.round(from + (to - from) * p);
+            window.scrollTo({ top: lastY, behavior: 'instant' });
+            if (p < 1) raf = requestAnimationFrame(step); else stop();
+          })(t0);
+        }
+        function user() { stop(); arm(); }
+        ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (ev) { window.addEventListener(ev, user, { passive: true }); });
+        window.addEventListener('scroll', function () {
+          if (running) { if (Math.abs(window.scrollY - lastY) > 6) user(); }   // scrollbar drag or other user scroll
+          else arm();
+        }, { passive: true });
+        document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else arm(); });
+        arm();
+      })();
       var cta = imm.querySelector('.hp-ph .hp-ch-cta a');
       if (cta) cta.addEventListener('focus', function () { var st = tl.scrollTrigger; if (st && window.scrollY < st.end - 4) window.scrollTo(0, st.end); });
     });
