@@ -881,6 +881,7 @@ body.noform .fab{display:none}
 .linkgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .linkgrid a{display:block;padding:15px 16px;border:1px solid var(--line);border-radius:var(--r);background:#fff;font-weight:700;font-size:.9rem;color:var(--ink);text-decoration:none;transition:border-color .15s,color .15s}
 .linkgrid a:hover{border-color:var(--blue);color:var(--blue)}
+.linkgrid span{display:block;padding:15px 16px;border:1px solid var(--line);border-radius:var(--r);background:#fff;font-weight:700;font-size:.9rem;color:var(--ink)}
 @media (max-width:900px){.linkgrid{grid-template-columns:1fr 1fr}}
 
 /* Estimator intro on the quote page: a finished-work photo, one promise, one button, three plain steps. */
