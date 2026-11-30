@@ -77,6 +77,39 @@ async function refreshToken(env) {
   return { ok: false, error: 'no access_token in response' };
 }
 
+// Video byte ranges. Workers static assets answer a Range request with the whole file (200), but browsers
+// need 206 partial responses to seek in a video, and Safari will not play one without them. The homepage
+// build film is scrubbed by scroll, so for .mp4 files the Worker fetches the whole asset and returns the
+// requested bytes itself.
+async function serveVideo(request, env) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response(null, { status: 405, headers: { allow: 'GET, HEAD' } });
+  }
+  const asset = await env.ASSETS.fetch(new Request(request.url));   // no Range or validators: always the full file
+  if (!asset.ok) return asset;
+  const body = await asset.arrayBuffer();
+  const size = body.byteLength;
+  const headers = new Headers(asset.headers);
+  headers.set('accept-ranges', 'bytes');
+  headers.set('cache-control', 'public, max-age=2592000, stale-while-revalidate=604800');
+  headers.delete('content-encoding');
+  const head = request.method === 'HEAD';
+  const m = /^bytes=(\d*)-(\d*)$/.exec((request.headers.get('range') || '').trim());
+  if (!m || (m[1] === '' && m[2] === '')) {
+    headers.set('content-length', String(size));
+    return new Response(head ? null : body, { status: 200, headers });
+  }
+  let start, end;
+  if (m[1] === '') { const n = Math.min(+m[2], size); start = size - n; end = size - 1; }   // last n bytes
+  else { start = +m[1]; end = m[2] === '' ? size - 1 : Math.min(+m[2], size - 1); }
+  if (start >= size || start > end) {
+    return new Response(null, { status: 416, headers: { 'content-range': 'bytes */' + size, 'accept-ranges': 'bytes' } });
+  }
+  headers.set('content-range', 'bytes ' + start + '-' + end + '/' + size);
+  headers.set('content-length', String(end - start + 1));
+  return new Response(head ? null : body.slice(start, end + 1), { status: 206, headers });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -136,7 +169,7 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
-    const res = await env.ASSETS.fetch(request);
+    const res = url.pathname.endsWith('.mp4') ? await serveVideo(request, env) : await env.ASSETS.fetch(request);
 
     // Staging (workers.dev) is never indexed; production is. Same build, same
     // files — the hostname decides.
