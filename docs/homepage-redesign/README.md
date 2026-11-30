@@ -98,5 +98,12 @@ To rebuild the film from clips: `tools/make-build-film.sh clip1.mp4 ... clipN.mp
 `data-steps` on `.hp-imm-stage` in `src/pages/index.html` to the number of clips played by the end of each of the
 seven steps (currently `1,2,3,4,6,7,9`).
 
+HD film (current): the nine clips were joined into a 720p master (`make-build-film.sh` filters, crf 10), upscaled
+to 4K in Runway, then encoded with ffmpeg: `build.mp4` 1920x1080 (`-crf 30 -g 12 -bf 0 -tune film`) and
+`build-small.mp4` 1280x720 (`-crf 31 -g 12 -bf 0`). The opening still (`yard-7-*`) and dusk still were upscaled 2x
+and exported at 800/1100/1376/1920/2560 px. The film is shown whole (no crop): wide screens get a blurred side
+fill (`.hp-amb`), phones a 16:9 picture box. After 5 idle seconds on the film the page plays through the build
+by itself; any scroll, tap, click or key press stops it.
+
 Rollback: `git revert <release commit>`, `node build.js`, commit the full `public/` output, push `main`.
 The files in `public/assets/home/` can stay in place; nothing else references them.
