@@ -796,7 +796,7 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
 @media (min-width:861px){
   .hp-live .hp-imm-base img,.hp-live .hp-imm-zero img,.hp-live .hp-ch-fig img,.hp-film{object-fit:contain;object-position:50% 50%}
   .hp-film{transform:none!important}
-  .hp-live .hp-amb{display:block;position:absolute;z-index:0;left:0;top:0;width:100%;height:calc(100% - var(--barh));filter:blur(14px) saturate(1.05);transform:scale(1.04);transform-origin:50% 50%;pointer-events:none}
+  .hp-live .hp-amb{display:block;position:absolute;z-index:0;left:0;top:0;width:100%;height:calc(100% - var(--barh));filter:blur(8px) saturate(1.04);transform:scale(1.02);transform-origin:50% 50%;pointer-events:none}
   .hp-live .hp-imm-stage::before{content:"";position:absolute;z-index:0;left:0;top:0;width:100%;height:calc(100% - var(--barh));background:#2b2f33}
 }
 @media (max-width:860px){
