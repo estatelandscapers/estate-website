@@ -822,3 +822,22 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
 }
 /* "Online estimate" above the heading: plain text, no box */
 .hp-est-kicker{margin:0;color:#fff;font-size:1rem;font-weight:600;letter-spacing:.01em;opacity:.9}
+
+/* ---------- laptops: the picture fills the width (small trim top and bottom, roof kept in view) ----------
+   Large monitors keep the whole frame with the soft side fill. The focal point sits above centre so the roof
+   stays in frame and the trim comes mostly off the street edge. */
+@media (min-width:861px) and (max-width:1680px){
+  .hp-live .hp-amb,.hp-live .hp-imm-stage::before{display:none}
+  .hp-live .hp-imm-stage .hp-film{left:0;right:0;width:100%}
+  .hp-live .hp-imm-base img,.hp-live .hp-imm-zero img,.hp-live .hp-ch-fig img,.hp-live .hp-imm-stage .hp-film{width:100%;object-fit:cover;object-position:50% 36%}
+  .hp-wide .hp-film,.hp-wide .hp-imm-base img,.hp-wide .hp-imm-zero img,.hp-wide .hp-ch-fig img{-webkit-mask-image:none;mask-image:none}
+}
+@media (min-width:861px) and (max-width:1680px){
+  .hp-live .hp-imm-stage{--barh:clamp(118px,15.5vh,150px)}
+  .hp-live .hp-ph h3{font-size:clamp(1.35rem,2vw,1.85rem)}
+  .hp-live .hp-ph .hp-ch-p{font-size:.875rem;line-height:1.4}
+  .hp-live .hp-ph .hp-ph-steps li{padding:6px 9px;font-size:.75rem}
+  .hp-live .hp-hero .hp-h1-big{font-size:clamp(1.5rem,2.3vw,2.1rem)}
+  .hp-live .hp-hero .hp-lede{font-size:.875rem;line-height:1.4}
+  .hp-live .hp-imm-stage .hp-film,.hp-live .hp-imm-base img,.hp-live .hp-imm-zero img,.hp-live .hp-ch-fig img{object-position:50% 46%}
+}
