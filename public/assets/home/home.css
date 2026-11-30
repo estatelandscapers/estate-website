@@ -788,3 +788,26 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
 .hp-est-steps p{color:#fff}
 .hp-est-steps li::after{color:#fff;opacity:.9}
 .hp-est-steps h3{color:#fff}
+
+/* ---------- the build film is never cropped ----------
+   Wide screens: the whole 16:9 frame is shown at the height available, and the spare width either side is a
+   soft, blurred copy of the same picture (.hp-amb, drawn by home.js). Phones: the picture box is exactly 16:9. */
+.hp-amb{display:none}
+@media (min-width:861px){
+  .hp-live .hp-imm-base img,.hp-live .hp-imm-zero img,.hp-live .hp-ch-fig img,.hp-film{object-fit:contain;object-position:50% 50%}
+  .hp-film{transform:none!important}
+  .hp-live .hp-amb{display:block;position:absolute;z-index:0;left:0;top:0;width:100%;height:calc(100% - var(--barh));filter:blur(40px) saturate(1.15) brightness(.95);transform:scale(1.3);transform-origin:50% 50%;pointer-events:none}
+  .hp-live .hp-imm-stage::before{content:"";position:absolute;z-index:0;left:0;top:0;width:100%;height:calc(100% - var(--barh));background:#2b2f33}
+}
+@media (max-width:860px){
+  .hp-live .hp-imm-stage{--filmh:calc(100vw * 9 / 16)}
+  .hp-live .hp-imm-base,.hp-live .hp-imm-zero,.hp-live .hp-ch-fig,.hp-film{height:var(--filmh)}
+  .hp-live .hp-imm-base img,.hp-live .hp-imm-zero img,.hp-live .hp-ch-fig img,.hp-film{object-fit:cover;object-position:50% 50%}
+  .hp-film{transform:none!important}
+  .hp-live .hp-hero,.hp-live .hp-ch-tx,.hp-live .hp-ph{top:var(--filmh)}
+}
+@media (max-width:860px){
+  .hp-live .hp-ph{display:flex;flex-direction:column;justify-content:center;padding-bottom:28px}
+}
+.has-film .hp-imm-zero{visibility:hidden}
+.hp-live:not(.hp-warm) .hp-imm-zero{display:none}

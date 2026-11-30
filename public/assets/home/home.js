@@ -112,22 +112,32 @@
       // Optional video: if the stage names one (data-video, data-video-small), scrolling scrubs through
       // it instead of blending the stills. The stills stay underneath as the fallback.
       var src = stage.getAttribute(phone ? 'data-video-small' : 'data-video') || stage.getAttribute('data-video'), film = null, want = 0, seeking = false;
+      // Wide screens show the whole frame; the spare width either side is filled with a soft, blurred copy of the
+      // picture on screen (a 32x18 canvas stretched by CSS), so the scene still reads edge to edge.
+      var ambC = document.createElement('canvas'), ambX = ambC.getContext && ambC.getContext('2d'), baseImg = base && base.querySelector('img');
+      ambC.width = 32; ambC.height = 18; ambC.className = 'hp-amb'; ambC.setAttribute('aria-hidden', 'true'); stage.insertBefore(ambC, stage.firstChild);
+      function amb() {
+        if (!ambX) return;
+        try {
+          var useBase = !film || !film.readyState || tl.time() < I * 0.5;
+          var srcEl = useBase ? baseImg : film;
+          if (srcEl && (useBase ? srcEl.complete && srcEl.naturalWidth : true)) ambX.drawImage(srcEl, 0, 0, 32, 18);
+        } catch (e) {}
+      }
+      if (baseImg) { if (baseImg.complete) amb(); else baseImg.addEventListener('load', amb); }
       if (src) {
         film = document.createElement('video');
         film.muted = true; film.playsInline = true; film.preload = 'auto'; film.setAttribute('aria-hidden', 'true'); film.className = 'hp-film'; film.src = src;
         stage.insertBefore(film, stage.firstChild);
         var seek = function () { if (seeking || !film || !film.duration || Math.abs(film.currentTime - want) < 0.02) return; seeking = true; film.currentTime = want; };
-        film.addEventListener('seeked', function () { seeking = false; seek(); });
-        film.addEventListener('loadeddata', function () { stage.classList.add('has-film'); put(); });
+        film.addEventListener('seeked', function () { seeking = false; seek(); amb(); });
+        film.addEventListener('loadeddata', function () { stage.classList.add('has-film'); put(); amb(); });
         film.addEventListener('error', function () { stage.classList.remove('has-film'); film = null; });
       }
-      // the steady shots drift slowly closer so they never feel frozen; the scale resets across step 5 (the flight)
+      // the film is shown whole (no zoom), so nothing is cropped
       function put() {
         if (!film || !film.duration) return;
-        var p = clock.p, k = 0; while (k < N - 1 && p >= frac[k]) k++;
-        var lo = k ? frac[k - 1] : 0, f = k + (p - lo) / (frac[k] - lo), z = f < 4 ? 1 + f / 4 * 0.07 : f < 5 ? 1.07 - (f - 4) * 0.07 : 1 + (f - 5) / 2 * 0.06;
-        film.style.transform = 'scale(' + z.toFixed(4) + ')';
-        want = p * (film.duration - 0.05); seek();
+        want = clock.p * (film.duration - 0.05); seek();
       }
       for (var c = 1; c < cuts.length; c++) tl.to(clock, { p: cuts[c][1], duration: cuts[c][0] - cuts[c - 1][0], onUpdate: put }, cuts[c - 1][0]);
       figs.forEach(function (f, i) {                                                        // stills: used only when there is no film
