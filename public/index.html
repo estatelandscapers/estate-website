@@ -21,12 +21,12 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <!-- Meta Pixel Code (queue only; the library itself is loaded by site.js on the live domain) -->
-<script async src="/assets/meta-pixel.js?v=202611300631"></script>
+<script async src="/assets/meta-pixel.js?v=202611302336"></script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1901484014154708&amp;ev=PageView&amp;noscript=1"></noscript>
 <!-- End Meta Pixel Code -->
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/montserrat-600.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/assets/fonts/montserrat-400.woff2" crossorigin>
 <link rel="preload" as="image" type="image/webp" imagesrcset="/assets/home/build/yard-7-800.webp 800w, /assets/home/build/yard-7-1100.webp 1100w, /assets/home/build/yard-7-1376.webp 1376w, /assets/home/build/yard-7-1920.webp 1920w, /assets/home/build/yard-7-2560.webp 2560w" imagesizes="(max-width: 860px) 100vw, min(100vw, 160vh)" fetchpriority="high">
-<script src="/assets/home/boot.js?v=202611300631"></script>
+<script src="/assets/home/boot.js?v=202611302336"></script>
 <style>/* Estate Landscapers — homepage only (2026 redesign).
    Everything is prefixed hp- and loaded only by src/pages/index.html, so no other
    page is affected. Fonts are the site's self-hosted Montserrat files. */
@@ -825,7 +825,7 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
 @media (min-width:861px){
   .hp-live .hp-imm-base img,.hp-live .hp-imm-zero img,.hp-live .hp-ch-fig img,.hp-film{object-fit:contain;object-position:50% 50%}
   .hp-film{transform:none!important}
-  .hp-live .hp-amb{display:block;position:absolute;z-index:0;left:0;top:0;width:100%;height:calc(100% - var(--barh));filter:blur(40px) saturate(1.15) brightness(.95);transform:scale(1.3);transform-origin:50% 50%;pointer-events:none}
+  .hp-live .hp-amb{display:block;position:absolute;z-index:0;left:0;top:0;width:100%;height:calc(100% - var(--barh));filter:blur(14px) saturate(1.05);transform:scale(1.04);transform-origin:50% 50%;pointer-events:none}
   .hp-live .hp-imm-stage::before{content:"";position:absolute;z-index:0;left:0;top:0;width:100%;height:calc(100% - var(--barh));background:#2b2f33}
 }
 @media (max-width:860px){
@@ -840,6 +840,17 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
 }
 .has-film .hp-imm-zero{visibility:hidden}
 .hp-live:not(.hp-warm) .hp-imm-zero{display:none}
+
+/* the picture is exactly as wide as the frame (--picw from home.js); on wide screens its edges fade into the fill */
+@media (min-width:861px){
+  .hp-live .hp-imm-stage .hp-film{left:calc(50% - var(--picw, 100%) / 2);right:auto;width:var(--picw, 100%)}
+  .hp-live .hp-imm-base img,.hp-live .hp-imm-zero img,.hp-live .hp-ch-fig img{width:var(--picw, 100%);margin:0 auto;object-fit:cover}
+  .hp-wide .hp-film,.hp-wide .hp-imm-base img,.hp-wide .hp-imm-zero img,.hp-wide .hp-ch-fig img{
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%);
+    mask-image:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%)}
+}
+/* "Online estimate" above the heading: plain text, no box */
+.hp-est-kicker{margin:0;color:#fff;font-size:1rem;font-weight:600;letter-spacing:.01em;opacity:.9}
 </style>
 </head>
 <body class="hp">
@@ -849,7 +860,7 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   <div class="hp-head-in">
     <a class="hp-logo" href="/" aria-label="Estate Landscapers home"><img src="/assets/logo-horizontal.png" srcset="/assets/img/r/logo-horizontal-480.webp 480w" sizes="(max-width: 860px) 150px, 190px" width="640" height="115" alt="Estate Landscapers"></a>
     <nav class="hp-nav" aria-label="Main">
-      <a href="/residential/">Homes</a>
+      <a href="/residential/">Residential</a>
       <a href="/commercial/">Commercial</a>
       <a href="/projects/">Projects</a>
       <a href="/contact/">Contact</a>
@@ -919,7 +930,7 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
      wrapper is tall and the stage inside is held by CSS position:sticky while scroll blends the stages.
      Otherwise it is a normal hero followed by a list of the stages. The yard images are illustrations. -->
 <div class="hp-imm" id="immersive">
-<div class="hp-imm-stage" data-video="/assets/home/build/build.mp4?v=202611300631" data-video-small="/assets/home/build/build-small.mp4?v=202611300631" data-steps="1,2,3,4,6,7,9">
+<div class="hp-imm-stage" data-video="/assets/home/build/build.mp4?v=202611302336" data-video-small="/assets/home/build/build-small.mp4?v=202611302336" data-steps="1,2,3,4,6,7,9">
 <section class="hp-hero" aria-labelledby="hp-h1">
   <div class="hp-hero-tx">
     <h1 id="hp-h1"><span class="hp-h1-kw">Sydney landscapers for commercial and residential projects</span> <span class="hp-h1-big">From bare ground to a finished yard.</span></h1>
@@ -1007,7 +1018,7 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   <div class="hp-wrap">
     <div class="hp-est-grid">
       <div class="hp-est-tx">
-        <p class="hp-tag">Online estimate</p>
+        <p class="hp-est-kicker">Online estimate</p>
         <h2 id="hp-est-h">Your landscaping price range in under 10 minutes.</h2>
         <p class="hp-est-lede">Skip the wait for a quote. Answer a few plain questions about your Sydney yard in our <a href="/residential/quote/">online landscaping estimator</a> and see what it is likely to cost straight away, from Basic to Premium finishes.</p>
         <div class="hp-est-go">
@@ -1128,7 +1139,6 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
     <figure class="hp-yard-ph">
       <span class="hp-frame hp-zoom"><img src="/assets/home/build/yard-7-1376.webp" srcset="/assets/home/build/yard-7-800.webp 800w, /assets/home/build/yard-7-1100.webp 1100w, /assets/home/build/yard-7-1376.webp 1376w, /assets/home/build/yard-7-1920.webp 1920w" sizes="(max-width: 860px) 100vw, 60vw" width="1376" height="768" alt="Illustration: finished front yard with lawn, an olive tree, planted beds, stone steps and driveway" loading="lazy" decoding="async"><i class="hp-ring" aria-hidden="true"></i></span>
       <span class="hp-tag">The finished yard</span>
-      <figcaption>Illustration of a finished property. Real jobs are in <a href="/projects/">our projects</a>.</figcaption>
     </figure>
     <div class="hp-yard-tx">
       <h2 id="hp-build-h">What we can build</h2>
@@ -1263,8 +1273,8 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   </div>
 </footer>
 
-<script src="/assets/site.js?v=202611300631" defer></script>
-<script src="/assets/home/home.js?v=202611300631" defer></script>
+<script src="/assets/site.js?v=202611302336" defer></script>
+<script src="/assets/home/home.js?v=202611302336" defer></script>
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How long does the online landscaping estimate take?", "acceptedAnswer": {"@type": "Answer", "text": "Under 10 minutes. It is a few plain questions about your yard, one at a time, and rough numbers are fine."}}, {"@type": "Question", "name": "Is the price range a quote?", "acceptedAnswer": {"@type": "Answer", "text": "No. It is a guide from Basic to Premium finishes. We check everything on site at a free site visit, then send an itemised quote within 48 hours of the visit."}}, {"@type": "Question", "name": "What do I need before I start?", "acceptedAnswer": {"@type": "Answer", "text": "A rough idea of the size of your yard and what you are planning. Plans or photos help if you have them."}}, {"@type": "Question", "name": "What size projects do you take on?", "acceptedAnswer": {"@type": "Answer", "text": "Complete landscaping packages generally start from $25,000, for new builds, knockdown-rebuilds, duplexes and whole-yard projects across Greater Sydney."}}]}
 </script>
@@ -1273,5 +1283,5 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
 }
 </script>
 </body>
-<!-- estate build 2026-11-30T06:31Z · / -->
+<!-- estate build 2026-11-30T23:36Z · / -->
 </html>

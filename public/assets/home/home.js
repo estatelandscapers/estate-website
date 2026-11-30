@@ -112,18 +112,37 @@
       // Optional video: if the stage names one (data-video, data-video-small), scrolling scrubs through
       // it instead of blending the stills. The stills stay underneath as the fallback.
       var src = stage.getAttribute(phone ? 'data-video-small' : 'data-video') || stage.getAttribute('data-video'), film = null, want = 0, seeking = false;
-      // Wide screens show the whole frame; the spare width either side is filled with a soft, blurred copy of the
-      // picture on screen (a 32x18 canvas stretched by CSS), so the scene still reads edge to edge.
+      // Wide screens show the whole frame. The spare width either side is a mirrored continuation of the picture
+      // on screen, lightly blurred (drawn here into a small canvas), and the picture's own edges fade into it,
+      // so there is no visible seam. --picw tells the CSS how wide the picture itself is.
       var ambC = document.createElement('canvas'), ambX = ambC.getContext && ambC.getContext('2d'), baseImg = base && base.querySelector('img');
-      ambC.width = 32; ambC.height = 18; ambC.className = 'hp-amb'; ambC.setAttribute('aria-hidden', 'true'); stage.insertBefore(ambC, stage.firstChild);
+      ambC.className = 'hp-amb'; ambC.setAttribute('aria-hidden', 'true'); stage.insertBefore(ambC, stage.firstChild);
+      function fit() {
+        var aw = ambC.clientWidth, ah = ambC.clientHeight; if (!aw || !ah) return null;
+        var pw = Math.min(aw, ah * 16 / 9), ph = pw * 9 / 16;
+        stage.style.setProperty('--picw', Math.round(pw) + 'px');
+        stage.classList.toggle('hp-wide', aw - pw > 8);
+        var cw = 240, ch = Math.max(1, Math.round(cw * ah / aw));
+        if (ambC.width !== cw || ambC.height !== ch) { ambC.width = cw; ambC.height = ch; }
+        return { cw: cw, ch: ch, w: cw * pw / aw, h: ch * ph / ah };
+      }
       function amb() {
         if (!ambX) return;
         try {
-          var useBase = !film || !film.readyState || tl.time() < I * 0.5;
-          var srcEl = useBase ? baseImg : film;
-          if (srcEl && (useBase ? srcEl.complete && srcEl.naturalWidth : true)) ambX.drawImage(srcEl, 0, 0, 32, 18);
+          var g2 = fit(); if (!g2) return;
+          var useBase = !film || !film.readyState || tl.time() < I * 0.5, el = useBase ? baseImg : film;
+          if (!el || (useBase && !(el.complete && el.naturalWidth))) return;
+          var x0 = (g2.cw - g2.w) / 2, y0 = (g2.ch - g2.h) / 2;
+          ambX.drawImage(el, x0, y0, g2.w, g2.h);                                        // the picture itself
+          ambX.save(); ambX.translate(x0, 0); ambX.scale(-1, 1); ambX.drawImage(el, 0, y0, g2.w, g2.h); ambX.restore();            // mirrored to the left
+          ambX.save(); ambX.translate(x0 + 2 * g2.w, 0); ambX.scale(-1, 1); ambX.drawImage(el, 0, y0, g2.w, g2.h); ambX.restore(); // mirrored to the right
+          if (y0 > 0.5) {                                                                // taller-than-16:9 windows: mirror above and below too
+            ambX.save(); ambX.translate(0, y0); ambX.scale(1, -1); ambX.drawImage(el, x0, 0, g2.w, g2.h); ambX.restore();
+            ambX.save(); ambX.translate(0, y0 + 2 * g2.h); ambX.scale(1, -1); ambX.drawImage(el, x0, 0, g2.w, g2.h); ambX.restore();
+          }
         } catch (e) {}
       }
+      window.addEventListener('resize', amb);
       if (baseImg) { if (baseImg.complete) amb(); else baseImg.addEventListener('load', amb); }
       if (src) {
         film = document.createElement('video');
