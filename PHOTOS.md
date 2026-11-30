@@ -2,7 +2,7 @@
 
 Save an image as `public/assets/img/<name>.jpg` (or .webp/.png), push, and it
 appears in its slot automatically on the next build. This file regenerates on
-every build and ticks itself: 169 of 216 slots filled.
+every build and ticks itself: 164 of 211 slots filled.
 
 Best size: 1600px wide, JPG/WebP, under 400 KB (squoosh.app does this in-browser).
 Height is flexible — every slot crops to fit, so keep the subject centred.
@@ -14,14 +14,6 @@ SEO NAMING: keep the slot key, then add real words after a double dash:
   home-2--engineered-retaining-wall-piers-kellyville.jpg
 The words become the alt text and travel into Google Images. Filled slots are
 added to the image sitemap automatically.
-
-## /
-
-- [x] `home-hero.jpg` — Supervisor checking levels or set-out against the plan, the standard in action
-- [x] `home-2.jpg` — Engineered retaining wall: piers and steel before the pour
-- [x] `home-3.jpg` — Finished landscape: ideally photographed months after handover
-- [x] `home-4.jpg` — Commercial site in progress: machinery, scale
-- [x] `home-5.jpg` — Finished residential landscape: turf, retaining, planting
 
 ## /about/
 

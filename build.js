@@ -232,6 +232,10 @@ for (const f of walk(path.join(SRC, 'pages'))) {
   if (c.path === '/') html = heroVideo(html);
   html = addCrumbs(html, c.path);
   html = swapPhotos(html, c.path);
+  // Homepage redesign: its photos are plain <img> tags, not slots, so list them for the image sitemap here.
+  // Real project photos only (/assets/img/), each once.
+  if (c.path === '/') [...new Set([...html.matchAll(/<img\b[^>]*\bsrc="(\/assets\/img\/[^"\/]+\.(?:jpe?g|png|webp))"/g)].map(m => m[1]))]
+    .forEach(src => { if (!IMAGES.some(x => x.page === '/' && x.src === src)) IMAGES.push({ page: '/', src: src, alt: '' }); });
   html = require('./tools/responsive-html').responsiveImages(html);   // WebP srcset where derivatives exist
   html = html.replace(/<span class="ctile" data-logo="([^"]+)">([^<]+)<\/span>/g, (m, slug, name) => {
     const ext = ['svg', 'png', 'webp'].find(e => fs.existsSync(path.join(OUT, 'assets', 'img', 'councils', slug + '.' + e)));
@@ -245,6 +249,22 @@ for (const f of walk(path.join(SRC, 'pages'))) {
   // needs no second request. Every other page keeps the cached /assets/site.css link.
   if (c.path === '/') html = html.replace(/<link rel="stylesheet" href="\/assets\/site\.css[^"]*">/,
     () => '<style>' + fs.readFileSync(path.join(OUT, 'assets', 'site.css'), 'utf8') + '</style>');
+  // Homepage build film: when tools/make-build-film.sh has produced the film, point the hero at it.
+  // Without the files the hero blends the still frames instead.
+  if (c.path === '/') {
+    const bdir = path.join(OUT, 'assets', 'home', 'build');
+    const big = fs.existsSync(path.join(bdir, 'build.mp4')), small = fs.existsSync(path.join(bdir, 'build-small.mp4'));
+    if (big) html = html.replace('<div class="hp-imm-stage"', '<div class="hp-imm-stage" data-video="/assets/home/build/build.mp4?v=' + STAMP.replace(/[^0-9]/g, '') + '"' +
+      (small ? ' data-video-small="/assets/home/build/build-small.mp4?v=' + STAMP.replace(/[^0-9]/g, '') + '"' : ''));
+  }
+  // Homepage redesign (2026): its own stylesheet and scripts live in assets/home/ and are
+  // used by "/" only. Same treatment as above: stylesheet inlined, scripts build-stamped.
+  if (c.path === '/') {
+    html = html.replace(/<link rel="stylesheet" href="\/assets\/home\/home\.css">/,
+      () => '<style>' + fs.readFileSync(path.join(OUT, 'assets', 'home', 'home.css'), 'utf8') + '</style>');
+    html = html.replace(/\/assets\/home\/(home\.js|scene\.js|boot\.js)(?!\?)/g,
+      '/assets/home/$1?v=' + STAMP.replace(/[^0-9]/g, ''));
+  }
   html = html.replace('</html>', '<!-- estate build ' + STAMP + ' · ' + c.path + ' -->\n</html>');
   if (!global.__built) global.__built = new Set();
   if (global.__built.has(c.path)) throw new Error('DUPLICATE PAGE PATH: ' + c.path + ' built twice (second source: ' + f + ')');
