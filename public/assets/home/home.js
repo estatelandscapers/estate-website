@@ -25,7 +25,7 @@
     var btn = document.getElementById('hp-menubtn'), menu = document.getElementById('hp-menu'),
         close = document.getElementById('hp-menuclose');
     if (!btn || !menu || !close) return;
-    var outside = [].slice.call(document.querySelectorAll('.hp-head, main, .hp-foot, .hp-skip'));
+    var outside = [].slice.call(document.querySelectorAll('.hp-head, main, .hp-foot, .hp-ft, .hp-skip'));
     btn.setAttribute('role', 'button');
     btn.setAttribute('aria-haspopup', 'dialog');
     btn.setAttribute('aria-expanded', 'false');
@@ -186,7 +186,8 @@
     if (!root.classList.contains('hp-reel')) return;
     var stage = document.querySelector('.hp-imm-stage'); if (!stage) return;
     var base = stage.querySelector('.hp-imm-base'), list = stage.querySelector('.hp-phases'), phases = [].slice.call(stage.querySelectorAll('.hp-ph'));
-    var src = stage.getAttribute('data-video-small') || stage.getAttribute('data-video');
+    var wide = !bp.matches;
+    var src = (wide ? stage.getAttribute('data-video') : stage.getAttribute('data-video-small')) || stage.getAttribute('data-video');
     var ends = (stage.getAttribute('data-steps') || '').split(',').map(Number).filter(function (x) { return x > 0; });
     var ok = ends.length === 7, b1 = ok ? ends[1] / ends[6] : 2 / 9, b2 = ok ? ends[2] / ends[6] : 3 / 9;
     var RATES = [0.55, 0.4, 0.75], NAMES = ['Before', 'During', 'After'];
@@ -195,9 +196,15 @@
     NAMES.forEach(function (n) { var s2 = document.createElement('span'); s2.innerHTML = '<i><b></b></i>' + n; dots.appendChild(s2); });
     var segs = [].slice.call(dots.children);
     var intro = document.createElement('p'); intro.className = 'hp-reel-intro';
-    intro.innerHTML = '<b>See how we build a yard</b><span>A 20-second film, start to finish</span>';
+    intro.innerHTML = '<b>Why we start before the house</b><span>A 20-second film of the order we build in</span>';
     cap.appendChild(dots); cap.appendChild(intro); if (list) cap.appendChild(list);
-    stage.appendChild(cap);
+    var card = stage.querySelector('.hp-hero-card'), h1 = stage.querySelector('.hp-hero h1'), lede = card && card.querySelector('.hp-lede');
+    if (wide && card && h1) {
+      // wide screens: heading and intro top left over the film, caption and buttons in the glass card
+      var head = document.createElement('div'); head.className = 'hp-reel-head';
+      h1.parentNode.insertBefore(head, h1); head.appendChild(h1); if (lede) head.appendChild(lede);
+      card.insertBefore(cap, card.firstChild);
+    } else stage.appendChild(cap);
     var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'hp-reel-btn'; stage.appendChild(btn);
     var v = null, raf = 0, timer = 0, userPaused = false, visible = true, mode = 'intro', cur = -2;
     function setBtn(on) { btn.classList.toggle('is-paused', !on); btn.setAttribute('aria-label', on ? 'Pause the film' : 'Play the film'); }
@@ -293,7 +300,7 @@
 
   /* ---------- footer link groups: open on wide screens, tap to open on phones ---------- */
   (function () {
-    var groups = [].slice.call(document.querySelectorAll('.hp-foot-d')), wide = window.matchMedia('(min-width: 861px)');
+    var groups = [].slice.call(document.querySelectorAll('.hp-foot-d, .hp-ft-d')), wide = window.matchMedia('(min-width: 861px)');
     function set() { groups.forEach(function (d) { d.open = wide.matches; }); }
     set(); if (wide.addEventListener) wide.addEventListener('change', set);
     groups.forEach(function (d) { d.querySelector('summary').addEventListener('click', function (e) { if (wide.matches) e.preventDefault(); }); });

@@ -21,12 +21,12 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <!-- Meta Pixel Code (queue only; the library itself is loaded by site.js on the live domain) -->
-<script async src="/assets/meta-pixel.js?v=202612010158"></script>
+<script async src="/assets/meta-pixel.js?v=202612010312"></script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1901484014154708&amp;ev=PageView&amp;noscript=1"></noscript>
 <!-- End Meta Pixel Code -->
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/montserrat-600.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/assets/fonts/montserrat-400.woff2" crossorigin>
-<link rel="preload" as="image" type="image/webp" href="/assets/home/build/yard-7-1376.webp" media="(max-width: 860px)" fetchpriority="high"><link rel="preload" media="(min-width: 861px)" as="image" type="image/webp" imagesrcset="/assets/home/build/yard-7-800.webp 800w, /assets/home/build/yard-7-1100.webp 1100w, /assets/home/build/yard-7-1376.webp 1376w, /assets/home/build/yard-7-1920.webp 1920w, /assets/home/build/yard-7-2560.webp 2560w" imagesizes="(max-width: 860px) 100vw, min(100vw, 160vh)" fetchpriority="high">
-<script src="/assets/home/boot.js?v=202612010158"></script>
+<link rel="preload" as="image" type="image/webp" href="/assets/home/build/yard-7-1376.webp" media="(max-width: 860px)" fetchpriority="high"><link rel="preload" media="(min-width: 861px)" as="image" type="image/webp" imagesrcset="/assets/home/build/yard-7-800.webp 800w, /assets/home/build/yard-7-1100.webp 1100w, /assets/home/build/yard-7-1376.webp 1376w, /assets/home/build/yard-7-1920.webp 1920w, /assets/home/build/yard-7-2560.webp 2560w" imagesizes="100vw" fetchpriority="high">
+<script src="/assets/home/boot.js?v=202612010312"></script>
 <style>/* Estate Landscapers — homepage only (2026 redesign).
    Everything is prefixed hp- and loaded only by src/pages/index.html, so no other
    page is affected. Fonts are the site's self-hosted Montserrat files. */
@@ -378,7 +378,7 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   .hp-path p{margin-top:4px;font-size:.9375rem;line-height:1.4}
   /* C: swipe sideways instead of three tall cards */
   .hp-sec-head{margin-bottom:20px;padding-bottom:14px}
-  .hp-work-grid{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1*var(--gut));padding:0 var(--gut) 8px;scrollbar-width:none}
+  .hp-work-grid{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1*var(--gut));padding:0 var(--gut) 8px;scroll-padding-inline:var(--gut);scrollbar-width:none}
   .hp-work-grid::-webkit-scrollbar{display:none}
   .hp-proj,.hp-proj-2{flex:0 0 78%;margin:0;scroll-snap-align:center}
   .hp-proj-1 .hp-frame,.hp-proj-2 .hp-frame,.hp-proj-3 .hp-frame{aspect-ratio:4/3}
@@ -1098,6 +1098,168 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   .hp-reel .hp-hero-card .hp-lede{margin:16px 0 0!important;font-size:.9375rem;line-height:1.5}
   .hp-reel .hp-hero-card .hp-trade{margin:10px 0 0!important}
 }
+
+/* =====================================================================================
+   Part 1 (Dec 2026): self-playing film on every screen, five same-size projects, new footer,
+   calmer page (fewer hard colour blocks, one corner and spacing system).
+   ===================================================================================== */
+:root{--r-sm:8px;--r:14px;--r-lg:26px}
+
+/* ---------- desktop: full-screen film that plays by itself ---------- */
+@media (min-width:861px){
+  .hp-reel .hp-imm-stage{display:grid;grid-template-columns:minmax(0,1fr);position:relative}
+  .hp-reel .hp-imm-base{display:block;grid-area:1/1;position:relative;z-index:1;width:100%;height:calc(100svh - var(--headh));min-height:560px;max-height:1040px;overflow:hidden;background:#1b1e22;margin:0}
+  .hp-reel .hp-imm-base picture{display:block;position:relative;z-index:2;width:100%;height:100%;transition:opacity .8s ease}
+  .hp-reel .hp-imm-base img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+  .hp-reel .hp-imm-stage.reel-playing .hp-imm-base picture{opacity:0}
+  .hp-reel-film{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+  .hp-reel .hp-hero{grid-area:1/1;position:relative;z-index:3;display:block;min-height:0;pointer-events:none}
+  .hp-reel .hp-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 62% 50% at 22% 24%,rgba(10,12,15,.5) 0%,rgba(10,12,15,.2) 50%,rgba(10,12,15,0) 80%);pointer-events:none}
+  .hp-reel .hp-hero a,.hp-reel .hp-hero button{pointer-events:auto}
+  .hp-reel .hp-hero-tx{position:static;padding:0}
+  .hp-reel .hp-hero-ph,.hp-reel .hp-story{display:none}
+  .hp-reel-head{position:absolute;z-index:1;left:max(var(--gut),calc((100vw - 1320px)/2));top:clamp(70px,11vh,130px);max-width:min(900px,58vw)}
+  .hp-reel-head h1{margin:0}
+  .hp-reel .hp-hero .hp-h1-kw{display:block;margin-bottom:12px;font-size:1rem;font-weight:600;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 14px rgba(0,0,0,.4)}
+  .hp-reel .hp-hero .hp-h1-big{display:block;font-size:clamp(2.6rem,4.6vw,4.9rem);line-height:.98;letter-spacing:-.04em;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.35),0 1px 3px rgba(0,0,0,.3)}
+  .hp-reel-head .hp-lede{margin:18px 0 0!important;max-width:34em;font-size:1.0625rem;line-height:1.5;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+  .hp-reel .hp-hero-card{position:absolute;z-index:1;left:max(var(--gut),calc((100vw - 1320px)/2));bottom:clamp(28px,5vh,52px);width:min(470px,40vw);padding:20px 22px;border-radius:16px;background:rgba(250,248,244,.72);-webkit-backdrop-filter:blur(6px) saturate(1.15);backdrop-filter:blur(6px) saturate(1.15);box-shadow:0 12px 40px rgba(0,0,0,.2),inset 0 0 0 1px rgba(255,255,255,.5)}
+  .hp-reel .hp-hero-card .hp-reel-cap{position:static;padding:0;background:none;color:var(--ink);pointer-events:none}
+  .hp-reel .hp-reel-dots{display:flex;gap:8px;margin-bottom:12px}
+  .hp-reel .hp-reel-dots span{flex:1;font-size:.75rem;font-weight:600;color:var(--muted)}
+  .hp-reel .hp-reel-dots span.on{color:var(--ink)}
+  .hp-reel .hp-reel-dots i{display:block;height:3px;margin-bottom:6px;overflow:hidden;border-radius:2px;background:rgba(31,35,40,.15)}
+  .hp-reel .hp-reel-dots b{display:block;height:100%;background:var(--blue);transform-origin:left center;transform:scaleX(0)}
+  .hp-reel .hp-reel-intro{display:none;margin:0}
+  .hp-reel .hp-imm-stage.reel-intro .hp-reel-intro{display:block;animation:hp-reel-in .5s ease both}
+  .hp-reel .hp-reel-intro b{display:block;font-size:1.45rem;line-height:1.08;letter-spacing:-.025em;font-weight:600;color:var(--ink)}
+  .hp-reel .hp-reel-intro span{display:block;margin-top:6px;font-size:.9375rem;color:var(--muted)}
+  .hp-reel .hp-phases{display:block;margin:0;padding:0;list-style:none}
+  .hp-reel .hp-ph{display:none}
+  .hp-reel .hp-ph.on{display:block;animation:hp-reel-in .5s ease both}
+  .hp-reel .hp-ph h3{margin:0;color:var(--ink);font-size:1.45rem;line-height:1.08;letter-spacing:-.025em}
+  .hp-reel .hp-ph-card{display:block}
+  .hp-reel .hp-ph .hp-ch-n,.hp-reel .hp-ph-steps,.hp-reel .hp-ph .hp-ch-cta,.hp-reel .hp-ph-skip{display:none}
+  .hp-reel .hp-ph .hp-ch-p{margin:6px 0 0!important;font-size:.9375rem;line-height:1.45;color:#3a3f45;max-width:none}
+  .hp-reel .hp-hero-card .hp-actions{display:flex;gap:10px;margin:16px 0 0;transform:none}
+  .hp-reel .hp-hero-card .hp-actions .hp-btn{flex:1 1 auto;min-height:48px;padding:0 14px}
+  .hp-reel .hp-hero-card .hp-btn-line{color:var(--ink)!important;border-color:var(--ink);background:rgba(255,255,255,.4)}
+  .hp-reel .hp-hero-card .hp-btn-line:hover{background:var(--ink);color:#fff!important}
+  .hp-reel .hp-hero-card .hp-trade{position:static;margin:12px 0 0!important;font-size:.8125rem;color:#3a3f45;white-space:normal}
+  .hp-reel .hp-hero-card .hp-trade-est{font-weight:600;color:var(--ink)}
+  .hp-reel .hp-hero-card .hp-trade a{color:var(--blue-deep);display:inline-block;padding:4px 0}
+  .hp-reel .hp-imm-way{display:block;grid-area:1/1;align-self:start;justify-self:start;position:relative;z-index:4;margin:16px 0 0 max(var(--gut),calc((100vw - 1320px)/2));background:var(--ink);color:#fff;font-size:.75rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;line-height:1;padding:8px 11px;border-radius:6px}
+  .hp-reel-btn{grid-area:1/1;align-self:start;justify-self:end;position:relative;z-index:4;margin:14px max(var(--gut),calc((100vw - 1320px)/2)) 0 0;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:rgba(15,17,20,.55);cursor:pointer;display:grid;place-items:center}
+  .hp-reel-btn::before{content:"";box-sizing:border-box;width:12px;height:14px;border-left:4px solid #fff;border-right:4px solid #fff}
+  .hp-reel-btn.is-paused::before{width:0;height:0;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent #fff;margin-left:3px}
+  .hp-reel-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .hp-reel-btn[hidden]{display:none}
+}
+
+/* ---------- projects: five cards, all the same size ---------- */
+.hp-work.is-rail{--railh:min(52vh,540px)}
+.hp-work.is-rail .hp-proj,.hp-work.is-rail .hp-proj-1,.hp-work.is-rail .hp-proj-2,.hp-work.is-rail .hp-proj-3{width:calc(var(--railh)*1.18)}
+.hp-work.is-rail .hp-proj .hp-frame{height:var(--railh);border-radius:var(--r)}
+.hp-work.is-rail .hp-proj .hp-frame img{width:100%;margin-left:0}
+.hp-work.is-rail .hp-proj h3{font-size:clamp(1.9rem,3.2vw,3rem)}
+@media (max-width:1040px){
+  .hp-work-grid{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1*var(--gut));padding:0 var(--gut) 8px;scrollbar-width:none}
+  .hp-work-grid::-webkit-scrollbar{display:none}
+  .hp-work-grid .hp-proj{flex:0 0 44%;margin:0;scroll-snap-align:start;grid-column:auto}
+  .hp-work-grid .hp-proj .hp-frame{aspect-ratio:4/3;border-radius:var(--r)}
+}
+@media (max-width:860px){
+  .hp-work-grid .hp-proj{flex:0 0 80%}
+}
+
+/* ---------- calmer page ---------- */
+.hp-btn{border-radius:var(--r-sm)}
+.hp-btn-sm{border-radius:var(--r-sm)}
+.hp-frame{border-radius:var(--r)}
+.hp-sec-head{border-bottom-color:var(--line)}
+/* the estimate section: cream with blue accents instead of a solid blue block */
+.hp-est{background:linear-gradient(180deg,#EEE9E0 0%,var(--paper) 100%);color:var(--ink)}
+.hp-est a{color:var(--blue)}
+.hp-est a:hover{color:var(--blue-deep)}
+.hp-est :focus-visible{outline-color:var(--blue)}
+.hp-est-kicker{color:var(--blue);opacity:1}
+.hp-est h2{color:var(--ink)}
+.hp-est-lede{color:var(--muted)}
+.hp-est-go .hp-btn-inv{background:var(--blue);border-color:var(--blue);color:#fff!important}
+.hp-est-go .hp-btn-inv:hover{background:var(--blue-deep);border-color:var(--blue-deep)}
+.hp-est-code{color:var(--blue)}
+.hp-est-card{border-radius:var(--r);box-shadow:0 18px 50px rgba(20,24,30,.12),0 0 0 1px var(--line)}
+.hp-est-eg{color:var(--muted)}
+.hp-est-steps{border-top-color:var(--line)}
+.hp-est-steps li::before{background:var(--blue)}
+.hp-est-steps li::after{color:#B8C8F5;opacity:1}
+.hp-est-steps h3{color:var(--ink)}
+.hp-est-steps p{color:var(--muted)}
+.hp-est-faq details{border-top-color:var(--line)}
+.hp-est-faq details:last-child{border-bottom-color:var(--line)}
+.hp-est-faq details p{color:var(--muted)}
+.hp-est-fit{color:var(--muted)}
+@media (max-width:860px){ .hp-est-steps li{border-top-color:var(--line)} }
+/* the two ways in: separate rounded cards on the page, no dark strip */
+.hp-doors{gap:16px;background:none;padding:0 max(var(--gut),calc((100vw - 1320px)/2))}
+.hp-door{border-radius:var(--r);overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.hp-door-bar{border-top:0}
+@media (max-width:860px){ .hp-doors{gap:14px} .hp-door{flex:none} }
+/* one dark tone; the mid-page dark section sits as a rounded panel */
+.hp-facts{background:var(--night)}
+.hp-proof{background:var(--paper)}
+@media (min-width:861px){
+  .hp-yard{margin-inline:clamp(12px,1.4vw,24px);border-radius:var(--r-lg)}
+  .hp-yard-ph .hp-frame{border-radius:var(--r)}
+  .hp-facts{border-radius:var(--r-lg) var(--r-lg) 0 0;margin-top:clamp(24px,3vw,48px)}
+}
+@media (max-width:860px){
+  .hp-facts{border-radius:22px 22px 0 0}
+}
+.hp-tag,.hp-imm-way{border-radius:6px}
+.hp-ph-steps li,.hp-yard .hp-links a{border-radius:6px}
+
+/* ---------- footer ---------- */
+.hp-ft{background:var(--night);color:#C9C5BD;font-size:.9375rem;padding:clamp(44px,5vw,68px) 0 20px}
+.hp-ft a{color:#fff;text-decoration:none}
+.hp-ft a:hover{text-decoration:underline}
+.hp-ft :focus-visible{outline-color:#fff}
+.hp-ft-main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,2fr);gap:40px clamp(32px,5vw,88px);padding-bottom:36px;border-bottom:1px solid #30353B}
+.hp-ft-brand img{width:170px;margin-bottom:18px}
+.hp-ft-brand p{margin:0 0 12px;line-height:1.55}
+.hp-ft-contact{display:flex;flex-wrap:wrap;gap:0 20px}
+.hp-ft-contact a{display:inline-block;padding:11px 0}
+.hp-ft-social{display:flex;gap:10px;margin-top:10px}
+.hp-ft-social a{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid #3D434A;color:#fff;transition:background .2s,color .2s,border-color .2s}
+.hp-ft-social a:hover{background:#fff;border-color:#fff;color:var(--night);text-decoration:none}
+.hp-ft-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px clamp(20px,3vw,48px)}
+.hp-ft-d summary{list-style:none;color:#fff;font-weight:600;font-size:.9375rem;margin:0 0 10px;cursor:default}
+.hp-ft-d summary::-webkit-details-marker{display:none}
+.hp-ft-d ul{list-style:none;margin:0;padding:0}
+.hp-ft-d li a{display:inline-block;min-width:44px;padding:6px 0;color:#C9C5BD}
+.hp-ft-d li a:hover{color:#fff}
+.hp-ft-infra{margin:0;padding:18px 0;border-bottom:1px solid #30353B;font-size:.875rem;line-height:1.55}
+.hp-ft-infra b{color:#fff;font-weight:600}
+.hp-ft-infra a{font-weight:600;text-decoration:underline;white-space:nowrap}
+.hp-ft-legal{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 32px;padding-top:14px;font-size:.75rem;line-height:1.55;color:#9C988F}
+.hp-ft-legal p{margin:0;max-width:72em}
+.hp-ft-legal nav{display:flex;gap:20px}
+.hp-ft-legal nav a{display:inline-block;min-width:44px;padding:8px 2px;color:#C9C5BD}
+@media (max-width:860px){
+  .hp-ft{padding:36px 0 18px}
+  .hp-ft-main{grid-template-columns:1fr;gap:26px;padding-bottom:0;border-bottom:0}
+  .hp-ft-links{grid-template-columns:1fr;gap:0}
+  .hp-ft-d{border-top:1px solid #30353B}
+  .hp-ft-d:last-child{border-bottom:1px solid #30353B}
+  .hp-ft-d summary{display:flex;align-items:center;justify-content:space-between;min-height:54px;margin:0;cursor:pointer}
+  .hp-ft-d summary::after{content:"+";font-size:1.35rem;font-weight:400;line-height:1}
+  .hp-ft-d[open] summary::after{content:"\2212"}
+  .hp-ft-d ul{padding:0 0 10px}
+  .hp-ft-d li a{padding:11px 0}
+  .hp-ft-infra{padding:20px 0}
+  .hp-ft-legal{flex-direction:column;align-items:flex-start}
+  .hp-ft-legal nav a{padding:13px 4px}
+}
 </style>
 </head>
 <body class="hp">
@@ -1173,14 +1335,11 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
 
 <main id="main">
 
-<!-- A · Hero and build story. One yard, one fixed camera, six stages. With motion allowed (boot.js) this
-     wrapper is tall and the stage inside is held by CSS position:sticky while scroll blends the stages.
-     Otherwise it is a normal hero followed by a list of the stages. The yard images are illustrations. -->
 <div class="hp-imm" id="immersive">
-<div class="hp-imm-stage" data-video="/assets/home/build/build.mp4?v=202612010158" data-video-small="/assets/home/build/build-small.mp4?v=202612010158" data-steps="1,2,3,4,6,7,9" data-open>
+<div class="hp-imm-stage" data-video="/assets/home/build/build.mp4?v=202612010312" data-video-small="/assets/home/build/build-small.mp4?v=202612010312" data-steps="1,2,3,4,6,7,9" data-open>
 <section class="hp-hero" aria-labelledby="hp-h1">
   <div class="hp-hero-tx">
-    <h1 id="hp-h1"><span class="hp-h1-kw">Sydney landscapers for commercial and residential projects</span> <span class="hp-h1-big">From bare ground to a finished yard.</span></h1>
+    <h1 id="hp-h1"><span class="hp-h1-kw">Sydney landscapers for commercial and residential projects</span> <span class="hp-h1-big">Landscaping starts before your builder does.</span></h1>
     <div class="hp-hero-card">
     <p class="hp-lede">Complete landscape construction for new homes, duplexes and major yard projects across Greater Sydney. One licensed team from the first site visit to the final handover.</p>
     <div class="hp-actions">
@@ -1200,7 +1359,7 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   </figure>
 </section>
   <figure class="hp-imm-zero"><img src="/assets/home/build/yard-0-1376.webp" srcset="/assets/home/build/yard-0-800.webp 800w, /assets/home/build/yard-0-1376.webp 1376w" sizes="(max-width: 860px) 100vw, min(100vw, 160vh)" width="1376" height="768" alt="Illustration: drone view of a rough, vacant residential block between neighbouring homes before any work" loading="lazy" decoding="async"></figure>
-  <figure class="hp-imm-base"><picture><source media="(max-width: 860px)" type="image/webp" srcset="/assets/home/build/yard-7-1376.webp"><img src="/assets/home/build/yard-7-1376.webp" srcset="/assets/home/build/yard-7-800.webp 800w, /assets/home/build/yard-7-1100.webp 1100w, /assets/home/build/yard-7-1376.webp 1376w, /assets/home/build/yard-7-1920.webp 1920w, /assets/home/build/yard-7-2560.webp 2560w" sizes="(max-width: 860px) 100vw, min(100vw, 160vh)" width="1376" height="768" alt="Illustration: the finished front yard with lawn, an olive tree, planted beds, stone steps and driveway" fetchpriority="high" decoding="async"></picture></figure>
+  <figure class="hp-imm-base"><picture><source media="(max-width: 860px)" type="image/webp" srcset="/assets/home/build/yard-7-1376.webp"><img src="/assets/home/build/yard-7-1376.webp" srcset="/assets/home/build/yard-7-800.webp 800w, /assets/home/build/yard-7-1100.webp 1100w, /assets/home/build/yard-7-1376.webp 1376w, /assets/home/build/yard-7-1920.webp 1920w, /assets/home/build/yard-7-2560.webp 2560w" sizes="100vw" width="1376" height="768" alt="Illustration: the finished front yard with lawn, an olive tree, planted beds, stone steps and driveway" fetchpriority="high" decoding="async"></picture></figure>
   <section class="hp-story" id="story" aria-labelledby="hp-story-h">
     <div class="hp-wrap hp-story-head">
       <h2 id="hp-story-h">The Estate Way: how a yard gets built</h2>
@@ -1250,11 +1409,11 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
         </li>
     </ol>
   </section>
-  <!-- with motion on, the seven steps are told as three phases on every screen size -->
+  
   <ol class="hp-phases">
-    <li class="hp-ph"><h3>Groundwork first.</h3><div class="hp-ph-card"><p class="hp-ch-n">Before the home build</p><p class="hp-ch-p">Levels are cut, retaining walls go up, the pool is dug and the drainage goes in.</p><ul class="hp-ph-steps"><li>Levels</li><li>Walls, pools and drainage</li></ul><a class="hp-ph-skip" href="#after-build">Skip the build</a></div></li>
-    <li class="hp-ph"><h3>Your builder takes over.</h3><div class="hp-ph-card"><p class="hp-ch-n">During the home build</p><p class="hp-ch-p">The heavy groundwork is already done and out of the way.</p><ul class="hp-ph-steps"><li>Home build</li></ul><a class="hp-ph-skip" href="#after-build">Skip the build</a></div></li>
-    <li class="hp-ph"><h3>We come back and finish the yard.</h3><div class="hp-ph-card"><p class="hp-ch-n">After the home build</p><p class="hp-ch-p">Everything hard goes in first, then the soft finishes. Turf goes down last.</p><ul class="hp-ph-steps"><li>Fences and decks</li><li>Driveways and paths</li><li>Soil and planting</li><li>Turf</li></ul><p class="hp-ch-cta"><a class="hp-btn" href="/residential/quote/">Get my 10-minute estimate</a></p><a class="hp-ph-skip" href="#after-build">Skip the build</a></div></li>
+    <li class="hp-ph"><h3>Call us before your builder.</h3><div class="hp-ph-card"><p class="hp-ch-n">Before the home build</p><p class="hp-ch-p">Pools, retaining walls and drainage go in while the block is still open. Added after the house is built, they cost more: tighter access, cranes and finished work to protect.</p><ul class="hp-ph-steps"><li>Levels</li><li>Walls, pools and drainage</li></ul><a class="hp-ph-skip" href="#after-build">Skip the build</a></div></li>
+    <li class="hp-ph"><h3>Your builder builds the home.</h3><div class="hp-ph-card"><p class="hp-ch-n">During the home build</p><p class="hp-ch-p">The pool, walls and drainage are already in, so nothing has to be squeezed past a finished house later.</p><ul class="hp-ph-steps"><li>Home build</li></ul><a class="hp-ph-skip" href="#after-build">Skip the build</a></div></li>
+    <li class="hp-ph"><h3>We come back and finish the yard.</h3><div class="hp-ph-card"><p class="hp-ch-n">After the home build</p><p class="hp-ch-p">Fences, decks, driveways, planting and turf go in last, once the heavy work is done.</p><ul class="hp-ph-steps"><li>Fences and decks</li><li>Driveways and paths</li><li>Soil and planting</li><li>Turf</li></ul><p class="hp-ch-cta"><a class="hp-btn" href="/residential/quote/">Get my 10-minute estimate</a></p><a class="hp-ph-skip" href="#after-build">Skip the build</a></div></li>
   </ol>
   <p class="hp-imm-way" aria-hidden="true">The Estate Way</p>
   <a class="hp-imm-skip" href="#after-build">Skip the build</a>
@@ -1262,7 +1421,6 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   <div class="hp-story-bar" aria-hidden="true"><i></i></div>
 </div>
 </div>
-<!-- The estimator: the first thing after the film -->
 <section class="hp-est" id="after-build" aria-labelledby="hp-est-h">
   <div class="hp-wrap">
     <div class="hp-est-grid">
@@ -1316,7 +1474,6 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   </div>
 </section>
 
-<!-- B · Who we are, and the two ways in -->
 <section class="hp-intro" aria-labelledby="hp-paths-h">
   <div class="hp-wrap hp-intro-grid">
     <h2 id="hp-paths-h">Licensed landscapers for Sydney homes and commercial sites</h2>
@@ -1347,7 +1504,6 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   </a>
 </section>
 
-<!-- C · Featured work -->
 <section class="hp-sec hp-work" id="work" aria-labelledby="hp-work-h">
   <div class="hp-wrap">
     <div class="hp-sec-head">
@@ -1358,7 +1514,7 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
     <div class="hp-work-grid">
       <article class="hp-proj hp-proj-1">
         <a href="/projects/ermington-duplex-landscaping-retaining-wall/">
-          <span class="hp-frame" data-reveal><img src="/assets/img/project-ermington-duplex-landscaping-retaining-wall-g5--round-pavers-in-pebble-with-aluminium-edging-to-lawn-ermington.jpg" srcset="/assets/img/r/project-ermington-duplex-landscaping-retaining-wall-g5--round-pavers-in-pebble-with-aluminium-edging-to-lawn-ermington-480.webp 480w, /assets/img/r/project-ermington-duplex-landscaping-retaining-wall-g5--round-pavers-in-pebble-with-aluminium-edging-to-lawn-ermington-800.webp 800w" sizes="(max-width: 860px) 100vw, 38vw" width="960" height="1200" alt="Round pavers set in river pebble beside new lawn and Colorbond fence, Ermington" loading="lazy" decoding="async"></span>
+          <span class="hp-frame" data-reveal><img src="/assets/img/project-ermington-duplex-landscaping-retaining-wall-hero--finished-duplex-yard-turf-composite-deck-and-colorbond-boundary-ermington.jpg" srcset="/assets/img/r/project-ermington-duplex-landscaping-retaining-wall-hero--finished-duplex-yard-turf-composite-deck-and-colorbond-boundary-ermington-480.webp 480w, /assets/img/r/project-ermington-duplex-landscaping-retaining-wall-hero--finished-duplex-yard-turf-composite-deck-and-colorbond-boundary-ermington-800.webp 800w, /assets/img/r/project-ermington-duplex-landscaping-retaining-wall-hero--finished-duplex-yard-turf-composite-deck-and-colorbond-boundary-ermington-1200.webp 1200w" sizes="(max-width: 860px) 80vw, 34vw" width="1600" height="1205" alt="Finished duplex back yard in Ermington: new lawn, composite deck, pergola and Colorbond boundary fence" loading="lazy" decoding="async"></span>
           <h3>Ermington</h3>
           <p>Duplex on a steep block: engineered retaining wall, turf, fencing and gates.</p>
         </a>
@@ -1377,38 +1533,51 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
           <p>Acreage: earthworks, sandstone log wall, native planting, lawn and a timber pergola.</p>
         </a>
       </article>
+      <article class="hp-proj hp-proj-4">
+        <a href="/projects/north-ryde-duplex-landscaping/">
+          <span class="hp-frame" data-reveal><img src="/assets/img/project-north-ryde-duplex-landscaping-hero--duplex-front-yard-sandstone-steppers-turf-and-mulched-beds.jpg" srcset="/assets/img/r/project-north-ryde-duplex-landscaping-hero--duplex-front-yard-sandstone-steppers-turf-and-mulched-beds-480.webp 480w, /assets/img/r/project-north-ryde-duplex-landscaping-hero--duplex-front-yard-sandstone-steppers-turf-and-mulched-beds-800.webp 800w, /assets/img/r/project-north-ryde-duplex-landscaping-hero--duplex-front-yard-sandstone-steppers-turf-and-mulched-beds-1200.webp 1200w" sizes="(max-width: 860px) 80vw, 34vw" width="1600" height="1369" alt="Duplex front yard in North Ryde with sandstone steppers, new turf and mulched garden beds" loading="lazy" decoding="async"></span>
+          <h3>North Ryde</h3>
+          <p>Duplex: Buffalo turf, fencing, concrete, decorative stone, a sleeper wall and driveway drainage.</p>
+        </a>
+      </article>
+      <article class="hp-proj hp-proj-5">
+        <a href="/projects/rydalmere-new-home-landscaping/">
+          <span class="hp-frame" data-reveal><img src="/assets/img/project-rydalmere-new-home-landscaping-hero--new-home-front-yard-stepping-stones-white-pebble-coloured-driveway-rydalmere.jpg" srcset="/assets/img/r/project-rydalmere-new-home-landscaping-hero--new-home-front-yard-stepping-stones-white-pebble-coloured-driveway-rydalmere-480.webp 480w, /assets/img/r/project-rydalmere-new-home-landscaping-hero--new-home-front-yard-stepping-stones-white-pebble-coloured-driveway-rydalmere-800.webp 800w, /assets/img/r/project-rydalmere-new-home-landscaping-hero--new-home-front-yard-stepping-stones-white-pebble-coloured-driveway-rydalmere-1200.webp 1200w" sizes="(max-width: 860px) 80vw, 34vw" width="1280" height="1600" alt="New home front yard in Rydalmere with stepping stones in white pebble, turf, planted beds and a coloured concrete driveway" loading="lazy" decoding="async"></span>
+          <h3>Rydalmere</h3>
+          <p>New home: Buffalo turf, concrete, Colorbond and aluminium fencing, garden beds and decorative stone.</p>
+        </a>
+      </article>
       <p class="hp-rail-end"><a href="/projects/">See all projects</a></p>
     </div>
   </div>
 </section>
 
-<!-- D · What we can build: the finished yard from the film, one trade at a time -->
 <section class="hp-yard" aria-labelledby="hp-build-h">
   <div class="hp-wrap hp-yard-grid">
     <figure class="hp-yard-ph">
-      <span class="hp-frame hp-zoom"><img src="/assets/home/build/yard-7-1376.webp" srcset="/assets/home/build/yard-7-800.webp 800w, /assets/home/build/yard-7-1100.webp 1100w, /assets/home/build/yard-7-1376.webp 1376w, /assets/home/build/yard-7-1920.webp 1920w" sizes="(max-width: 860px) 100vw, 60vw" width="1376" height="768" alt="Illustration: finished front yard with lawn, an olive tree, planted beds, stone steps and driveway" loading="lazy" decoding="async"><i class="hp-ring" aria-hidden="true"></i></span>
+      <span class="hp-frame hp-zoom"><img src="/assets/home/build/yard-pergola-1376.webp" srcset="/assets/home/build/yard-pergola-800.webp 800w, /assets/home/build/yard-pergola-1376.webp 1376w, /assets/home/build/yard-pergola-1920.webp 1920w" sizes="(max-width: 860px) 100vw, 60vw" width="2000" height="1116" alt="Back yard with lawn, sandstone retaining walls, wide steps, a composite deck and a timber pergola over an outdoor kitchen" loading="lazy" decoding="async"><i class="hp-ring" aria-hidden="true"></i></span>
       <span class="hp-tag">The finished yard</span>
     </figure>
     <div class="hp-yard-tx">
       <h2 id="hp-build-h">What we can build</h2>
       <p class="hp-sub">Design, build and care. Most yards need several of these at once, so we build them in the right order, as one landscape construction job with one team.</p>
       <dl class="hp-rows">
-        <div data-view="lawn" data-x="46" data-y="76" data-s="1.9">
+        <div data-view="lawn" data-x="30" data-y="82" data-s="1.8">
           <dt>Lawns and gardens</dt>
           <dd>New turf on prepared soil, garden beds, planting and watering systems.
             <span class="hp-links"><a href="/residential/turf-soft-landscaping/">Turf</a><a href="/residential/planting-gardens/">Planting and gardens</a><a href="/residential/irrigation/">Irrigation</a></span></dd>
         </div>
-        <div data-view="drive" data-x="70" data-y="72" data-s="2.0">
+        <div data-view="drive" data-x="62" data-y="80" data-s="1.9">
           <dt>Driveways and paths</dt>
           <dd>Concrete driveways and crossovers, paving, steps and side access.
             <span class="hp-links"><a href="/residential/concrete-driveways/">Concrete driveways</a><a href="/residential/paving/">Paving</a></span></dd>
         </div>
-        <div data-view="wall" data-x="16" data-y="72" data-s="2.2">
+        <div data-view="wall" data-x="22" data-y="62" data-s="2.1">
           <dt>Retaining walls and drainage</dt>
           <dd>Levelling the block, holding it up and getting water away from the house.
             <span class="hp-links"><a href="/residential/retaining-walls/">Retaining walls</a><a href="/residential/landscape-drainage/">Drainage</a><a href="/residential/earthworks-excavation/">Earthworks</a></span></dd>
         </div>
-        <div data-view="deck" data-x="88" data-y="62" data-s="2.2">
+        <div data-view="deck" data-x="70" data-y="44" data-s="1.9">
           <dt>Fences, decks and outdoor areas</dt>
           <dd>Boundary fences and gates, decks, pergolas and places to sit outside.
             <span class="hp-links"><a href="/residential/fencing-gates/">Fencing and gates</a><a href="/residential/decking-outdoor-structures/">Decks and outdoor structures</a></span></dd>
@@ -1419,7 +1588,6 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   </div>
 </section>
 
-<!-- Trust -->
 <section class="hp-proof" aria-label="Reviews and The Estate Standard">
   <div class="hp-wrap hp-proof-grid">
     <figure class="hp-quote">
@@ -1457,9 +1625,8 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   </div>
 </section>
 
-<!-- G · Final actions -->
 <section class="hp-end" aria-labelledby="hp-final-h">
-  <figure class="hp-end-bg"><img src="/assets/home/build/yard-dusk-1376.webp" srcset="/assets/home/build/yard-dusk-800.webp 800w, /assets/home/build/yard-dusk-1376.webp 1376w, /assets/home/build/yard-dusk-1920.webp 1920w, /assets/home/build/yard-dusk-2560.webp 2560w" sizes="100vw" width="1376" height="768" alt="Illustration: the finished home and front yard at dusk with step and garden lighting on" loading="lazy" decoding="async"></figure>
+  <figure class="hp-end-bg"><img src="/assets/home/build/yard-dusk-1376.webp" srcset="/assets/home/build/yard-dusk-800.webp 800w, /assets/home/build/yard-dusk-1376.webp 1376w, /assets/home/build/yard-dusk-1920.webp 1920w" sizes="100vw" width="2000" height="1116" alt="The finished home and front yard at dusk, with step and garden lighting on" loading="lazy" decoding="async"></figure>
   <div class="hp-wrap hp-end-in">
     <h2 id="hp-final-h">Start with an online estimate, or send us your drawings.</h2>
     <div class="hp-end-act">
@@ -1477,53 +1644,65 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
 
 </main>
 
-<footer class="hp-foot">
+<footer class="hp-ft">
   <div class="hp-wrap">
-    <div class="hp-foot-top">
-      <img src="/assets/logo-horizontal-white.png" srcset="/assets/img/r/logo-horizontal-white-480.webp 480w" sizes="150px" width="640" height="115" alt="Estate Landscapers" loading="lazy">
-      <p>Leave your details and we call you. Monday to Saturday, 7am to 5pm.</p>
-      <p class="hp-foot-contact"><a href="mailto:enquiry@estatelandscapers.com.au">enquiry@estatelandscapers.com.au</a> <a href="/contact/">Contact us</a> <a href="https://www.instagram.com/estatelandscapers" target="_blank" rel="noopener">Instagram</a> <a href="https://www.facebook.com/estatelandscapers/" target="_blank" rel="noopener">Facebook</a></p>
+    <div class="hp-ft-main">
+      <div class="hp-ft-brand">
+        <img src="/assets/logo-horizontal-white.png" srcset="/assets/img/r/logo-horizontal-white-480.webp 480w" sizes="170px" width="640" height="115" alt="Estate Landscapers" loading="lazy">
+        <p>Leave your details and we call you.<br>Monday to Saturday, 7am to 5pm.</p>
+        <p class="hp-ft-contact"><a href="mailto:enquiry@estatelandscapers.com.au">enquiry@estatelandscapers.com.au</a><a href="/contact/">Contact us</a></p>
+        <div class="hp-ft-social">
+          <a href="https://www.instagram.com/estatelandscapers" target="_blank" rel="noopener" aria-label="Estate Landscapers on Instagram"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg></a>
+          <a href="https://www.facebook.com/estatelandscapers/" target="_blank" rel="noopener" aria-label="Estate Landscapers on Facebook"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z"/></svg></a>
+        </div>
+      </div>
+      <nav class="hp-ft-links" id="site-links" aria-label="Site links">
+        <details class="hp-ft-d" open><summary>Residential</summary>
+          <ul>
+            <li><a href="/residential/">Landscaping for your home</a></li>
+            <li><a href="/residential/new-build-landscaping/">New build landscaping</a></li>
+            <li><a href="/residential/landscape-design/">Design</a></li>
+            <li><a href="/residential/#services">All services</a></li>
+            <li><a href="/residential/pools/">Pools</a></li>
+            <li><a href="/residential/care/">Aftercare</a></li>
+            <li><a href="/residential/garden-care/">DIY garden care guide</a></li>
+            <li><a href="/areas/">Areas we work in</a></li>
+            <li><a href="/residential/quote/">Online estimate</a></li>
+          </ul>
+        </details>
+        <details class="hp-ft-d" open><summary>Commercial</summary>
+          <ul>
+            <li><a href="/commercial/">Commercial landscaping</a></li>
+            <li><a href="/commercial/builders-developers/">Builders and developers</a></li>
+            <li><a href="/commercial/councils-government/">Councils and government</a></li>
+            <li><a href="/commercial/strata-body-corporate/">Strata and body corporate</a></li>
+            <li><a href="/commercial/commercial-property/">Commercial property</a></li>
+            <li><a href="/commercial/capabilities/">Capability statement</a></li>
+            <li><a href="/commercial/tender/">Commercial tenders</a></li>
+          </ul>
+        </details>
+        <details class="hp-ft-d" open><summary>Company</summary>
+          <ul>
+            <li><a href="/projects/">Projects</a></li>
+            <li><a href="/the-estate-standard/">The Estate Standard</a></li>
+            <li><a href="/insights/why-compliance-matters/">Why compliance matters</a></li>
+            <li><a href="/about/">About</a></li>
+            <li><a href="/insights/">Insights</a></li>
+            <li><a href="/contact/">Contact</a></li>
+          </ul>
+        </details>
+      </nav>
     </div>
-    <div class="hp-foot-grid" id="site-links">
-      <nav aria-label="Homes"><details class="hp-foot-d" open><summary>Residential landscaping, Sydney</summary>
-        <a href="/residential/">Landscaping for your home</a>
-        <a href="/residential/new-build-landscaping/">New build landscaping</a>
-        <a href="/residential/landscape-design/">Design</a>
-        <a href="/residential/#services">All services</a>
-        <a href="/residential/pools/">Pools</a>
-        <a href="/residential/care/">Aftercare</a>
-        <a href="/residential/garden-care/">DIY garden care guide</a>
-        <a href="/areas/">Areas we work in</a>
-        <a href="/residential/quote/">Online estimate</a>
-      </details></nav>
-      <nav aria-label="Commercial"><details class="hp-foot-d" open><summary>Commercial landscaping, NSW and QLD</summary>
-        <a href="/commercial/">Commercial landscaping</a>
-        <a href="/commercial/builders-developers/">Builders and developers</a>
-        <a href="/commercial/councils-government/">Councils and government</a>
-        <a href="/commercial/strata-body-corporate/">Strata and body corporate</a>
-        <a href="/commercial/commercial-property/">Commercial property</a>
-        <a href="/commercial/capabilities/">Capability statement</a>
-        <a href="/commercial/tender/">Commercial tenders</a>
-      </details></nav>
-      <nav aria-label="Company"><details class="hp-foot-d" open><summary>Company</summary>
-        <a href="/projects/">Projects</a>
-        <a href="/the-estate-standard/">The Estate Standard</a>
-        <a href="/insights/why-compliance-matters/">Why compliance matters</a>
-        <a href="/about/">About</a>
-        <a href="/insights/">Insights</a>
-        <a href="/contact/">Contact</a>
-      </details></nav>
-    </div>
-    <p class="hp-infra"><b>Road, bridge or highway work?</b> TfNSW and QMR infrastructure landscaping is delivered by our infrastructure arm. <a href="https://infralandscapers.com.au" target="_blank" rel="noopener">Visit Infra Landscapers</a></p>
-    <div class="hp-legal">
+    <p class="hp-ft-infra"><b>Road, bridge or highway work?</b> TfNSW and QMR infrastructure landscaping is delivered by our infrastructure arm. <a href="https://infralandscapers.com.au" target="_blank" rel="noopener">Visit Infra Landscapers</a></p>
+    <div class="hp-ft-legal">
       <p>© <span id="yr">2026</span> Apexx Enterprises Pty Ltd trading as Estate Landscapers. ABN 94 636 443 108. LIC 487076C. Landscape Association 41219. Established 2019. Unit 33/275 Annangrove Road, Rouse Hill NSW 2155</p>
       <nav aria-label="Legal"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
     </div>
   </div>
 </footer>
 
-<script src="/assets/site.js?v=202612010158" defer></script>
-<script src="/assets/home/home.js?v=202612010158" defer></script>
+<script src="/assets/site.js?v=202612010312" defer></script>
+<script src="/assets/home/home.js?v=202612010312" defer></script>
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How long does the online landscaping estimate take?", "acceptedAnswer": {"@type": "Answer", "text": "Under 10 minutes. It is a few plain questions about your yard, one at a time, and rough numbers are fine."}}, {"@type": "Question", "name": "Is the price range a quote?", "acceptedAnswer": {"@type": "Answer", "text": "No. It is a guide from Basic to Premium finishes. We check everything on site at a free site visit, then send an itemised quote within 48 hours of the visit."}}, {"@type": "Question", "name": "What do I need before I start?", "acceptedAnswer": {"@type": "Answer", "text": "A rough idea of the size of your yard and what you are planning. Plans or photos help if you have them."}}, {"@type": "Question", "name": "What size projects do you take on?", "acceptedAnswer": {"@type": "Answer", "text": "Complete landscaping packages generally start from $25,000, for new builds, knockdown-rebuilds, duplexes and whole-yard projects across Greater Sydney."}}]}
 </script>
@@ -1532,5 +1711,5 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
 }
 </script>
 </body>
-<!-- estate build 2026-12-01T01:58Z · / -->
+<!-- estate build 2026-12-01T03:12Z · / -->
 </html>
