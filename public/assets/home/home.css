@@ -1208,3 +1208,18 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   .hp-ft-legal{flex-direction:column;align-items:flex-start}
   .hp-ft-legal nav a{padding:13px 4px}
 }
+/* desktop film: heading and card share one column on the right */
+@media (min-width:861px){
+  .hp-reel-col{position:absolute;z-index:1;right:max(var(--gut),calc((100vw - 1320px)/2));top:clamp(56px,9vh,110px);bottom:clamp(28px,5vh,52px);width:min(580px,46vw);display:flex;flex-direction:column;justify-content:space-between;gap:24px;pointer-events:none}
+  .hp-reel-col .hp-reel-head,.hp-reel-col .hp-hero-card{position:static;max-width:none}
+  .hp-reel .hp-reel-col .hp-hero-card{width:auto;flex:none;pointer-events:auto}
+  .hp-reel-head .hp-h1-big{font-size:clamp(2.5rem,4.3vw,4.4rem)}
+  .hp-reel .hp-hero::before{background:radial-gradient(ellipse 62% 55% at 76% 30%,rgba(10,12,15,.5) 0%,rgba(10,12,15,.2) 50%,rgba(10,12,15,0) 80%)}
+}
+@media (min-width:861px) and (max-height:780px){
+  .hp-reel .hp-imm-base{min-height:600px}
+  .hp-reel-col{top:22px;bottom:22px;gap:16px}
+  .hp-reel-head .hp-h1-big{font-size:clamp(2.2rem,6.4vh,3.6rem)}
+  .hp-reel-head .hp-lede{margin-top:12px!important;font-size:.9375rem}
+  .hp-reel .hp-reel-col .hp-hero-card{padding:16px 20px}
+}

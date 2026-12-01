@@ -200,10 +200,11 @@
     cap.appendChild(dots); cap.appendChild(intro); if (list) cap.appendChild(list);
     var card = stage.querySelector('.hp-hero-card'), h1 = stage.querySelector('.hp-hero h1'), lede = card && card.querySelector('.hp-lede');
     if (wide && card && h1) {
-      // wide screens: heading and intro top left over the film, caption and buttons in the glass card
+      // wide screens: one column on the right, heading and intro at the top, glass card with caption and buttons below
+      var col = document.createElement('div'); col.className = 'hp-reel-col';
       var head = document.createElement('div'); head.className = 'hp-reel-head';
-      h1.parentNode.insertBefore(head, h1); head.appendChild(h1); if (lede) head.appendChild(lede);
-      card.insertBefore(cap, card.firstChild);
+      h1.parentNode.insertBefore(col, h1); col.appendChild(head); head.appendChild(h1); if (lede) head.appendChild(lede);
+      card.insertBefore(cap, card.firstChild); col.appendChild(card);
     } else stage.appendChild(cap);
     var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'hp-reel-btn'; stage.appendChild(btn);
     var v = null, raf = 0, timer = 0, userPaused = false, visible = true, mode = 'intro', cur = -2;
