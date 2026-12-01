@@ -98,6 +98,7 @@
         var u = tl.time(), p = clock.p, ph = u < I * 0.75 ? -1 : p < pEnd[0] - 0.002 ? 0 : p < pEnd[1] - 0.002 ? 1 : 2, k = 0;
         while (k < N - 1 && p >= frac[k] - 0.002) k++;
         if (ph < 0) k = -1;
+        stage.toggleAttribute('data-open', u < I * 0.12);                                // opening view: full-height picture, text over it
         if (ph !== shown) { shown = ph; phases.forEach(function (x, i) { x.classList.toggle('on', i === ph); }); hero.style.pointerEvents = ph < 0 ? '' : 'none'; }
         if (k !== step) { step = k; chips.forEach(function (x, i) { x.classList.toggle('on', i === k); x.classList.toggle('done', i < k); }); }
       }

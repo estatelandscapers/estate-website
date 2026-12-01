@@ -841,3 +841,30 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   .hp-live .hp-hero .hp-lede{font-size:.875rem;line-height:1.4}
   .hp-live .hp-imm-stage .hp-film,.hp-live .hp-imm-base img,.hp-live .hp-imm-zero img,.hp-live .hp-ch-fig img{object-position:50% 46%}
 }
+
+/* ---------- laptops: taller opening ----------
+   Before the build starts (data-open, removed by home.js on the first scroll or autoplay step) the picture runs
+   to the bottom of the screen and the heading sits over a soft shade at the foot of the photo, so the opening
+   picture is shown with little or no trim. Once the build starts the text bar slides in and the picture settles
+   into the full-width view above it. */
+@property --pb{syntax:'<length>';inherits:true;initial-value:0px}
+@media (min-width:861px) and (max-width:1680px){
+  .hp-live .hp-imm-stage{--pb:var(--barh);transition:--pb .55s cubic-bezier(.3,.7,.2,1)}
+  .hp-live .hp-imm-stage[data-open]{--pb:0px}
+  .hp-live .hp-imm-base,.hp-live .hp-imm-zero,.hp-live .hp-ch-fig,.hp-live .hp-imm-stage .hp-film{top:0;bottom:var(--pb);height:auto}
+  .hp-live .hp-imm-stage .hp-film{height:calc(100% - var(--pb))}
+  .hp-live .hp-imm-stage::after{transition:transform .55s cubic-bezier(.3,.7,.2,1)}
+  .hp-live .hp-imm-stage[data-open]::after{transform:translateY(100%)}
+  .hp-live .hp-imm-stage[data-open]::before{display:block;content:"";position:absolute;z-index:2;left:0;right:0;bottom:0;top:auto;width:auto;height:min(46%,340px);background:linear-gradient(180deg,rgba(14,16,19,0) 0%,rgba(14,16,19,.55) 55%,rgba(14,16,19,.78) 100%);pointer-events:none}
+  .hp-live .hp-imm-stage[data-open] .hp-hero{color:#fff}
+  .hp-live .hp-imm-stage[data-open] .hp-hero h1,.hp-live .hp-imm-stage[data-open] .hp-hero .hp-h1-big,.hp-live .hp-imm-stage[data-open] .hp-hero .hp-h1-kw,.hp-live .hp-imm-stage[data-open] .hp-hero .hp-lede,.hp-live .hp-imm-stage[data-open] .hp-hero .hp-trade,.hp-live .hp-imm-stage[data-open] .hp-trade-est{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+  .hp-live .hp-imm-stage[data-open] .hp-hero .hp-trade a{color:#fff}
+  .hp-live .hp-imm-stage[data-open] .hp-hero .hp-btn-line{color:#fff!important;border-color:#fff}
+  .hp-live .hp-imm-stage[data-open] .hp-hero .hp-btn-line:hover{background:#fff;color:var(--ink)!important}
+  .hp-live .hp-imm-stage[data-open] .hp-hero :focus-visible{outline-color:#fff}
+  .hp-live .hp-imm-stage[data-open] .hp-imm-hint{bottom:calc(var(--barh) + 18px)}
+}
+/* the picture width is known before home.js runs, so nothing shifts when it does */
+@media (min-width:1681px){
+  .hp-live .hp-imm-stage{--picw:min(100vw, calc((max(100svh - var(--headh), 520px) - var(--barh)) * 16 / 9))}
+}
