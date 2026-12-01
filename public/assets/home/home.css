@@ -826,13 +826,13 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
 /* ---------- laptops: the picture fills the width (small trim top and bottom, roof kept in view) ----------
    Large monitors keep the whole frame with the soft side fill. The focal point sits above centre so the roof
    stays in frame and the trim comes mostly off the street edge. */
-@media (min-width:861px) and (max-width:1680px){
+@media (min-width:861px){
   .hp-live .hp-amb,.hp-live .hp-imm-stage::before{display:none}
   .hp-live .hp-imm-stage .hp-film{left:0;right:0;width:100%}
   .hp-live .hp-imm-base img,.hp-live .hp-imm-zero img,.hp-live .hp-ch-fig img,.hp-live .hp-imm-stage .hp-film{width:100%;object-fit:cover;object-position:50% 36%}
   .hp-wide .hp-film,.hp-wide .hp-imm-base img,.hp-wide .hp-imm-zero img,.hp-wide .hp-ch-fig img{-webkit-mask-image:none;mask-image:none}
 }
-@media (min-width:861px) and (max-width:1680px){
+@media (min-width:861px){
   .hp-live .hp-imm-stage{--barh:clamp(118px,15.5vh,150px)}
   .hp-live .hp-ph h3{font-size:clamp(1.35rem,2vw,1.85rem)}
   .hp-live .hp-ph .hp-ch-p{font-size:.875rem;line-height:1.4}
@@ -848,7 +848,7 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
    picture is shown with little or no trim. Once the build starts the text bar slides in and the picture settles
    into the full-width view above it. */
 @property --pb{syntax:'<length>';inherits:true;initial-value:0px}
-@media (min-width:861px) and (max-width:1680px){
+@media (min-width:861px){
   .hp-live .hp-imm-stage{--pb:var(--barh);transition:--pb .55s cubic-bezier(.3,.7,.2,1)}
   .hp-live .hp-imm-stage[data-open]{--pb:0px}
   .hp-live .hp-imm-base,.hp-live .hp-imm-zero,.hp-live .hp-ch-fig,.hp-live .hp-imm-stage .hp-film{top:0;bottom:var(--pb);height:auto}
@@ -863,8 +863,4 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   .hp-live .hp-imm-stage[data-open] .hp-hero .hp-btn-line:hover{background:#fff;color:var(--ink)!important}
   .hp-live .hp-imm-stage[data-open] .hp-hero :focus-visible{outline-color:#fff}
   .hp-live .hp-imm-stage[data-open] .hp-imm-hint{bottom:calc(var(--barh) + 18px)}
-}
-/* the picture width is known before home.js runs, so nothing shifts when it does */
-@media (min-width:1681px){
-  .hp-live .hp-imm-stage{--picw:min(100vw, calc((max(100svh - var(--headh), 520px) - var(--barh)) * 16 / 9))}
 }
