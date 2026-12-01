@@ -21,12 +21,12 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <!-- Meta Pixel Code (queue only; the library itself is loaded by site.js on the live domain) -->
-<script async src="/assets/meta-pixel.js?v=202612010437"></script>
+<script async src="/assets/meta-pixel.js?v=202612010509"></script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1901484014154708&amp;ev=PageView&amp;noscript=1"></noscript>
 <!-- End Meta Pixel Code -->
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/montserrat-600.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/assets/fonts/montserrat-400.woff2" crossorigin>
 <link rel="preload" as="image" type="image/webp" href="/assets/home/build/yard-7-1376.webp" media="(max-width: 860px)" fetchpriority="high"><link rel="preload" media="(min-width: 861px)" as="image" type="image/webp" imagesrcset="/assets/home/build/yard-7-800.webp 800w, /assets/home/build/yard-7-1100.webp 1100w, /assets/home/build/yard-7-1376.webp 1376w, /assets/home/build/yard-7-1920.webp 1920w, /assets/home/build/yard-7-2560.webp 2560w" imagesizes="100vw" fetchpriority="high">
-<script src="/assets/home/boot.js?v=202612010437"></script>
+<script src="/assets/home/boot.js?v=202612010509"></script>
 <style>/* Estate Landscapers — homepage only (2026 redesign).
    Everything is prefixed hp- and loaded only by src/pages/index.html, so no other
    page is affected. Fonts are the site's self-hosted Montserrat files. */
@@ -1281,6 +1281,14 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   .hp-reel .hp-hero-card .hp-actions{flex-direction:row;flex-wrap:nowrap}
   .hp-reel .hp-hero-card .hp-actions .hp-btn{width:auto;white-space:nowrap}
 }
+/* desktop film: heading top left; "The Estate Way" tag and the glass card top right */
+@media (min-width:861px){
+  .hp-reel-col{display:contents}
+  .hp-reel .hp-reel-col .hp-reel-head{position:absolute;z-index:1;left:max(var(--gut),calc((100vw - 1320px)/2));right:auto;top:clamp(34px,6vh,72px);max-width:min(640px,48vw)}
+  .hp-reel .hp-reel-col .hp-hero-card{position:absolute;z-index:1;left:auto;right:max(var(--gut),calc((100vw - 1320px)/2));top:62px;bottom:auto}
+  .hp-reel .hp-imm-way{justify-self:end;margin:18px max(var(--gut),calc((100vw - 1320px)/2)) 0 0}
+  .hp-reel .hp-hero::before{background:radial-gradient(ellipse 60% 58% at 20% 24%,rgba(10,12,15,.55) 0%,rgba(10,12,15,.22) 50%,rgba(10,12,15,0) 80%)}
+}
 </style>
 </head>
 <body class="hp">
@@ -1357,7 +1365,7 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
 <main id="main">
 
 <div class="hp-imm" id="immersive">
-<div class="hp-imm-stage" data-video="/assets/home/build/build.mp4?v=202612010437" data-video-small="/assets/home/build/build-small.mp4?v=202612010437" data-steps="1,2,3,4,6,7,9" data-open>
+<div class="hp-imm-stage" data-video="/assets/home/build/build.mp4?v=202612010509" data-video-small="/assets/home/build/build-small.mp4?v=202612010509" data-steps="1,2,3,4,6,7,9" data-open>
 <section class="hp-hero" aria-labelledby="hp-h1">
   <div class="hp-hero-tx">
     <h1 id="hp-h1"><span class="hp-h1-kw">Sydney landscapers for commercial and residential projects</span> <span class="hp-h1-big">Landscaping starts before your builder does.</span></h1>
@@ -1576,29 +1584,29 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
 <section class="hp-yard" aria-labelledby="hp-build-h">
   <div class="hp-wrap hp-yard-grid">
     <figure class="hp-yard-ph">
-      <span class="hp-frame hp-zoom"><img src="/assets/home/build/yard-pergola-1376.webp" srcset="/assets/home/build/yard-pergola-800.webp 800w, /assets/home/build/yard-pergola-1376.webp 1376w, /assets/home/build/yard-pergola-1920.webp 1920w" sizes="(max-width: 860px) 100vw, 60vw" width="2000" height="1116" alt="Back yard with lawn, sandstone retaining walls, wide steps, a composite deck and a timber pergola over an outdoor kitchen" loading="lazy" decoding="async"><i class="hp-ring" aria-hidden="true"></i></span>
+      <span class="hp-frame hp-zoom"><img src="/assets/home/build/yard-frontage-1376.webp" srcset="/assets/home/build/yard-frontage-800.webp 800w, /assets/home/build/yard-frontage-1376.webp 1376w, /assets/home/build/yard-frontage-1600.webp 1600w" sizes="(max-width: 860px) 100vw, 60vw" width="1600" height="800" alt="Front of a new two-storey home with a stone feature wall, slatted timber front fence, sculpted trees, lavender and low planting, a concrete driveway and lawn verges" loading="lazy" decoding="async"><i class="hp-ring" aria-hidden="true"></i></span>
       <span class="hp-tag">The finished yard</span>
     </figure>
     <div class="hp-yard-tx">
       <h2 id="hp-build-h">What we can build</h2>
       <p class="hp-sub">Design, build and care. Most yards need several of these at once, so we build them in the right order, as one landscape construction job with one team.</p>
       <dl class="hp-rows">
-        <div data-view="lawn" data-x="30" data-y="82" data-s="1.8">
+        <div data-view="lawn" data-x="66" data-y="88" data-s="1.8">
           <dt>Lawns and gardens</dt>
           <dd>New turf on prepared soil, garden beds, planting and watering systems.
             <span class="hp-links"><a href="/residential/turf-soft-landscaping/">Turf</a><a href="/residential/planting-gardens/">Planting and gardens</a><a href="/residential/irrigation/">Irrigation</a></span></dd>
         </div>
-        <div data-view="drive" data-x="62" data-y="80" data-s="1.9">
+        <div data-view="drive" data-x="12" data-y="88" data-s="1.9">
           <dt>Steps, paths and driveways</dt>
           <dd>Concrete driveways and crossovers, paving, steps and side access.
             <span class="hp-links"><a href="/residential/concrete-driveways/">Concrete driveways</a><a href="/residential/paving/">Paving</a></span></dd>
         </div>
-        <div data-view="wall" data-x="22" data-y="62" data-s="2.1">
+        <div data-view="wall" data-x="29" data-y="82" data-s="2.1">
           <dt>Retaining walls and drainage</dt>
           <dd>Levelling the block, holding it up and getting water away from the house.
             <span class="hp-links"><a href="/residential/retaining-walls/">Retaining walls</a><a href="/residential/landscape-drainage/">Drainage</a><a href="/residential/earthworks-excavation/">Earthworks</a></span></dd>
         </div>
-        <div data-view="deck" data-x="70" data-y="44" data-s="1.9">
+        <div data-view="deck" data-x="90" data-y="80" data-s="1.9">
           <dt>Fences, decks and outdoor areas</dt>
           <dd>Boundary fences and gates, decks, pergolas and places to sit outside.
             <span class="hp-links"><a href="/residential/fencing-gates/">Fencing and gates</a><a href="/residential/decking-outdoor-structures/">Decks and outdoor structures</a></span></dd>
@@ -1722,8 +1730,8 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   </div>
 </footer>
 
-<script src="/assets/site.js?v=202612010437" defer></script>
-<script src="/assets/home/home.js?v=202612010437" defer></script>
+<script src="/assets/site.js?v=202612010509" defer></script>
+<script src="/assets/home/home.js?v=202612010509" defer></script>
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How long does the online landscaping estimate take?", "acceptedAnswer": {"@type": "Answer", "text": "Under 10 minutes. It is a few plain questions about your yard, one at a time, and rough numbers are fine."}}, {"@type": "Question", "name": "Is the price range a quote?", "acceptedAnswer": {"@type": "Answer", "text": "No. It is a guide from Basic to Premium finishes. We check everything on site at a free site visit, then send an itemised quote within 48 hours of the visit."}}, {"@type": "Question", "name": "What do I need before I start?", "acceptedAnswer": {"@type": "Answer", "text": "A rough idea of the size of your yard and what you are planning. Plans or photos help if you have them."}}, {"@type": "Question", "name": "What size projects do you take on?", "acceptedAnswer": {"@type": "Answer", "text": "Complete landscaping packages generally start from $25,000, for new builds, knockdown-rebuilds, duplexes and whole-yard projects across Greater Sydney."}}]}
 </script>
@@ -1732,5 +1740,5 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
 }
 </script>
 </body>
-<!-- estate build 2026-12-01T04:37Z · / -->
+<!-- estate build 2026-12-01T05:09Z · / -->
 </html>

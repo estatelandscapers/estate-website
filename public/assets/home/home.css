@@ -1252,3 +1252,11 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   .hp-reel .hp-hero-card .hp-actions{flex-direction:row;flex-wrap:nowrap}
   .hp-reel .hp-hero-card .hp-actions .hp-btn{width:auto;white-space:nowrap}
 }
+/* desktop film: heading top left; "The Estate Way" tag and the glass card top right */
+@media (min-width:861px){
+  .hp-reel-col{display:contents}
+  .hp-reel .hp-reel-col .hp-reel-head{position:absolute;z-index:1;left:max(var(--gut),calc((100vw - 1320px)/2));right:auto;top:clamp(34px,6vh,72px);max-width:min(640px,48vw)}
+  .hp-reel .hp-reel-col .hp-hero-card{position:absolute;z-index:1;left:auto;right:max(var(--gut),calc((100vw - 1320px)/2));top:62px;bottom:auto}
+  .hp-reel .hp-imm-way{justify-self:end;margin:18px max(var(--gut),calc((100vw - 1320px)/2)) 0 0}
+  .hp-reel .hp-hero::before{background:radial-gradient(ellipse 60% 58% at 20% 24%,rgba(10,12,15,.55) 0%,rgba(10,12,15,.22) 50%,rgba(10,12,15,0) 80%)}
+}
