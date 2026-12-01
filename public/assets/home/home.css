@@ -909,7 +909,7 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
 .hp-live .hp-imm-skip{background:#fff;color:var(--ink)!important;box-shadow:0 4px 18px rgba(0,0,0,.18);border-radius:2px;font-size:.9375rem;padding:0 18px;min-height:46px}
 .hp-live .hp-imm-skip:hover,.hp-live .hp-imm-skip:focus-visible{background:var(--ink);color:#fff!important}
 @media (max-width:860px){
-  .hp-live .hp-imm-skip{top:6px;right:6px;font-size:.8125rem;padding:0 12px;min-height:40px}
+  .hp-live .hp-imm-skip{top:4px;right:6px;font-size:.8125rem;padding:0 12px;min-height:44px}
 }
 @media (max-width:860px){
   .hp-live .hp-ph-skip{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;margin-top:16px;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);color:var(--ink)!important;font-weight:600;font-size:.9375rem;text-decoration:none}
