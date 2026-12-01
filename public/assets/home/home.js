@@ -104,6 +104,8 @@
       }
       var tl = g.timeline({ defaults: { ease: 'none' }, onUpdate: function () { show(); },
         scrollTrigger: { trigger: imm, start: function () { return 'top ' + document.querySelector('.hp-head').offsetHeight; }, end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true } });
+      // the back-to-top button stays out of the way while the film is on screen
+      window.ScrollTrigger.create({ trigger: imm, start: 'top top', end: 'bottom top', onToggle: function (st) { root.classList.toggle('hp-infilm', st.isActive); } });
       if (bar) tl.to(bar, { scaleX: 1, duration: T }, 0);
       if (hint) tl.to(hint, { opacity: 0, duration: I * 0.3 }, I * 0.1);
       tl.to(hero, { opacity: 0, y: -24, duration: I * 0.4, ease: 'power1.in' }, I * 0.2);

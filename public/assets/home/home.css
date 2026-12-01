@@ -915,3 +915,41 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   .hp-live .hp-ph-skip{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;margin-top:16px;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);color:var(--ink)!important;font-weight:600;font-size:.9375rem;text-decoration:none}
   .hp-live .hp-ph-skip::after{content:"\2193"}
 }
+
+/* ---------- phones: same style as desktop ----------
+   The film fills the whole screen. Opening: white heading and buttons over a soft shade at the foot of the
+   photo. During the build: big white phase title near the top and a light glass card at the bottom with the
+   detail, step tags, the estimate button (last phase) and Skip the build. */
+@media (max-width:860px){
+  .hp-live .hp-imm-stage{background:#15181c}
+  .hp-live .hp-imm-base,.hp-live .hp-imm-zero,.hp-live .hp-ch-fig,.hp-live .hp-imm-stage .hp-film{inset:0;top:0;bottom:0;height:100%;width:100%}
+  .hp-live .hp-imm-base img,.hp-live .hp-imm-zero img,.hp-live .hp-ch-fig img,.hp-live .hp-imm-stage .hp-film{width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+  .hp-live .hp-story-bar{left:0;right:0;bottom:0;z-index:5}
+  /* opening */
+  .hp-live .hp-imm-stage[data-open]::before{content:"";display:block;position:absolute;z-index:2;left:0;right:0;bottom:0;height:62%;background:linear-gradient(180deg,rgba(14,16,19,0) 0%,rgba(14,16,19,.55) 45%,rgba(14,16,19,.85) 100%);pointer-events:none}
+  .hp-live .hp-hero{top:auto;bottom:0;left:0;right:0;height:auto;padding:0 var(--gut) 26px;color:#fff;z-index:3}
+  .hp-live .hp-hero h1,.hp-live .hp-hero .hp-h1-kw,.hp-live .hp-hero .hp-h1-big,.hp-live .hp-hero .hp-lede,.hp-live .hp-hero .hp-trade,.hp-live .hp-hero .hp-trade-est{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+  .hp-live .hp-hero .hp-h1-big{font-size:clamp(2rem,9vw,2.6rem)}
+  .hp-live .hp-hero .hp-trade a{color:#fff}
+  .hp-live .hp-hero .hp-btn-line{color:#fff!important;border-color:#fff}
+  .hp-live .hp-hero :focus-visible{outline-color:#fff}
+  /* during the build */
+  .hp-live .hp-phases{position:absolute;inset:0;z-index:3;pointer-events:none;display:block}
+  .hp-live .hp-phases::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,15,.45) 0%,rgba(10,12,15,.1) 32%,rgba(10,12,15,0) 50%);opacity:0;transition:opacity .5s}
+  .hp-live .hp-imm-stage:not([data-open]) .hp-phases::before{opacity:1}
+  .hp-live .hp-ph{position:absolute;inset:0;top:0;bottom:0;left:0;right:0;display:block;padding:0;transform:none;transition:opacity .45s ease}
+  .hp-live .hp-ph h3{position:absolute;left:var(--gut);right:var(--gut);top:64px;margin:0;color:#fff;font-size:clamp(2.1rem,10vw,2.9rem);line-height:1;letter-spacing:-.035em;text-shadow:0 2px 14px rgba(0,0,0,.4),0 1px 3px rgba(0,0,0,.3);transform:translateY(14px);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+  .hp-live .hp-ph.on h3{transform:none}
+  .hp-live .hp-ph-card{display:block;position:absolute;left:12px;right:12px;bottom:16px;padding:16px 16px 16px;border-radius:14px;background:rgba(250,248,244,.66);-webkit-backdrop-filter:blur(5px) saturate(1.15);backdrop-filter:blur(5px) saturate(1.15);box-shadow:0 8px 30px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.5);transform:translateY(14px);transition:transform .6s cubic-bezier(.2,.7,.2,1) .05s}
+  .hp-live .hp-ph.on .hp-ph-card{transform:none;pointer-events:auto}
+  .hp-live .hp-ph .hp-ph-card .hp-ch-n{margin:0 0 4px!important;font-size:.8125rem;color:var(--blue)}
+  .hp-live .hp-ph .hp-ph-card .hp-ch-p{margin:0!important;font-size:.9375rem;line-height:1.4;color:#14171b}
+  .hp-live .hp-ph .hp-ph-card .hp-ph-steps{margin:10px 0 0!important}
+  .hp-live .hp-ph .hp-ph-card .hp-ph-steps li{background:rgba(255,255,255,.6);font-size:.75rem;padding:6px 9px}
+  .hp-live .hp-ph .hp-ph-card .hp-ph-steps li.on{background:var(--ink)}
+  .hp-live .hp-ph .hp-ph-card .hp-ch-cta{margin:12px 0 0!important}
+  .hp-live .hp-ph .hp-ph-card .hp-ch-cta .hp-btn{width:100%}
+  .hp-live .hp-ph-skip{display:flex;justify-content:center;width:100%;margin-top:10px;background:rgba(255,255,255,.35)}
+}
+.hp-infilm .hp .totop,.hp-infilm .totop{opacity:0!important;visibility:hidden!important}
+.hp-imm-base picture{display:block;width:100%;height:100%}
