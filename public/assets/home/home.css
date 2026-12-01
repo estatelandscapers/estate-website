@@ -896,3 +896,22 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
 @media (min-width:861px){
   .hp-live .hp-ph h3{max-width:min(1000px,62vw);font-size:clamp(2.6rem,4.3vw,4.7rem)}
 }
+/* lighter glass on the card, and a clear way past the build */
+.hp-ph-skip{display:none}
+@media (min-width:861px){
+  .hp-live .hp-ph-card{background:rgba(250,248,244,.6);-webkit-backdrop-filter:blur(5px) saturate(1.15);backdrop-filter:blur(5px) saturate(1.15)}
+  .hp-live .hp-ph .hp-ph-card .hp-ch-p{color:#14171b}
+  .hp-live .hp-ph-skip{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;min-height:44px;border:1.5px solid var(--ink);border-radius:2px;color:var(--ink)!important;font-weight:600;font-size:.9375rem;text-decoration:none;background:rgba(255,255,255,.35)}
+  .hp-live .hp-ph-skip::after{content:"\2193"}
+  .hp-live .hp-ph-skip:hover{background:var(--ink);color:#fff!important}
+  .hp-live .hp-ph .hp-ch-cta + .hp-ph-skip{margin-top:10px}
+}
+.hp-live .hp-imm-skip{background:#fff;color:var(--ink)!important;box-shadow:0 4px 18px rgba(0,0,0,.18);border-radius:2px;font-size:.9375rem;padding:0 18px;min-height:46px}
+.hp-live .hp-imm-skip:hover,.hp-live .hp-imm-skip:focus-visible{background:var(--ink);color:#fff!important}
+@media (max-width:860px){
+  .hp-live .hp-imm-skip{top:6px;right:6px;font-size:.8125rem;padding:0 12px;min-height:40px}
+}
+@media (max-width:860px){
+  .hp-live .hp-ph-skip{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;margin-top:16px;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);color:var(--ink)!important;font-weight:600;font-size:.9375rem;text-decoration:none}
+  .hp-live .hp-ph-skip::after{content:"\2193"}
+}

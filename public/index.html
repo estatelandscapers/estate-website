@@ -21,12 +21,12 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <!-- Meta Pixel Code (queue only; the library itself is loaded by site.js on the live domain) -->
-<script async src="/assets/meta-pixel.js?v=202612010057"></script>
+<script async src="/assets/meta-pixel.js?v=202612010105"></script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1901484014154708&amp;ev=PageView&amp;noscript=1"></noscript>
 <!-- End Meta Pixel Code -->
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/montserrat-600.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/assets/fonts/montserrat-400.woff2" crossorigin>
 <link rel="preload" as="image" type="image/webp" imagesrcset="/assets/home/build/yard-7-800.webp 800w, /assets/home/build/yard-7-1100.webp 1100w, /assets/home/build/yard-7-1376.webp 1376w, /assets/home/build/yard-7-1920.webp 1920w, /assets/home/build/yard-7-2560.webp 2560w" imagesizes="(max-width: 860px) 100vw, min(100vw, 160vh)" fetchpriority="high">
-<script src="/assets/home/boot.js?v=202612010057"></script>
+<script src="/assets/home/boot.js?v=202612010105"></script>
 <style>/* Estate Landscapers — homepage only (2026 redesign).
    Everything is prefixed hp- and loaded only by src/pages/index.html, so no other
    page is affected. Fonts are the site's self-hosted Montserrat files. */
@@ -925,6 +925,25 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
 @media (min-width:861px){
   .hp-live .hp-ph h3{max-width:min(1000px,62vw);font-size:clamp(2.6rem,4.3vw,4.7rem)}
 }
+/* lighter glass on the card, and a clear way past the build */
+.hp-ph-skip{display:none}
+@media (min-width:861px){
+  .hp-live .hp-ph-card{background:rgba(250,248,244,.6);-webkit-backdrop-filter:blur(5px) saturate(1.15);backdrop-filter:blur(5px) saturate(1.15)}
+  .hp-live .hp-ph .hp-ph-card .hp-ch-p{color:#14171b}
+  .hp-live .hp-ph-skip{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;min-height:44px;border:1.5px solid var(--ink);border-radius:2px;color:var(--ink)!important;font-weight:600;font-size:.9375rem;text-decoration:none;background:rgba(255,255,255,.35)}
+  .hp-live .hp-ph-skip::after{content:"\2193"}
+  .hp-live .hp-ph-skip:hover{background:var(--ink);color:#fff!important}
+  .hp-live .hp-ph .hp-ch-cta + .hp-ph-skip{margin-top:10px}
+}
+.hp-live .hp-imm-skip{background:#fff;color:var(--ink)!important;box-shadow:0 4px 18px rgba(0,0,0,.18);border-radius:2px;font-size:.9375rem;padding:0 18px;min-height:46px}
+.hp-live .hp-imm-skip:hover,.hp-live .hp-imm-skip:focus-visible{background:var(--ink);color:#fff!important}
+@media (max-width:860px){
+  .hp-live .hp-imm-skip{top:6px;right:6px;font-size:.8125rem;padding:0 12px;min-height:40px}
+}
+@media (max-width:860px){
+  .hp-live .hp-ph-skip{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;margin-top:16px;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);color:var(--ink)!important;font-weight:600;font-size:.9375rem;text-decoration:none}
+  .hp-live .hp-ph-skip::after{content:"\2193"}
+}
 </style>
 </head>
 <body class="hp">
@@ -1004,7 +1023,7 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
      wrapper is tall and the stage inside is held by CSS position:sticky while scroll blends the stages.
      Otherwise it is a normal hero followed by a list of the stages. The yard images are illustrations. -->
 <div class="hp-imm" id="immersive">
-<div class="hp-imm-stage" data-video="/assets/home/build/build.mp4?v=202612010057" data-video-small="/assets/home/build/build-small.mp4?v=202612010057" data-steps="1,2,3,4,6,7,9" data-open>
+<div class="hp-imm-stage" data-video="/assets/home/build/build.mp4?v=202612010105" data-video-small="/assets/home/build/build-small.mp4?v=202612010105" data-steps="1,2,3,4,6,7,9" data-open>
 <section class="hp-hero" aria-labelledby="hp-h1">
   <div class="hp-hero-tx">
     <h1 id="hp-h1"><span class="hp-h1-kw">Sydney landscapers for commercial and residential projects</span> <span class="hp-h1-big">From bare ground to a finished yard.</span></h1>
@@ -1077,9 +1096,9 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   </section>
   <!-- with motion on, the seven steps are told as three phases on every screen size -->
   <ol class="hp-phases">
-    <li class="hp-ph"><h3>Groundwork first.</h3><div class="hp-ph-card"><p class="hp-ch-n">Before the home build</p><p class="hp-ch-p">Levels are cut, retaining walls go up, the pool is dug and the drainage goes in.</p><ul class="hp-ph-steps"><li>Levels</li><li>Walls, pools and drainage</li></ul></div></li>
-    <li class="hp-ph"><h3>Your builder takes over.</h3><div class="hp-ph-card"><p class="hp-ch-n">During the home build</p><p class="hp-ch-p">The heavy groundwork is already done and out of the way.</p><ul class="hp-ph-steps"><li>Home build</li></ul></div></li>
-    <li class="hp-ph"><h3>We come back and finish the yard.</h3><div class="hp-ph-card"><p class="hp-ch-n">After the home build</p><p class="hp-ch-p">Everything hard goes in first, then the soft finishes. Turf goes down last.</p><ul class="hp-ph-steps"><li>Fences and decks</li><li>Driveways and paths</li><li>Soil and planting</li><li>Turf</li></ul><p class="hp-ch-cta"><a class="hp-btn" href="/residential/quote/">Get my 10-minute estimate</a></p></div></li>
+    <li class="hp-ph"><h3>Groundwork first.</h3><div class="hp-ph-card"><p class="hp-ch-n">Before the home build</p><p class="hp-ch-p">Levels are cut, retaining walls go up, the pool is dug and the drainage goes in.</p><ul class="hp-ph-steps"><li>Levels</li><li>Walls, pools and drainage</li></ul><a class="hp-ph-skip" href="#after-build">Skip the build</a></div></li>
+    <li class="hp-ph"><h3>Your builder takes over.</h3><div class="hp-ph-card"><p class="hp-ch-n">During the home build</p><p class="hp-ch-p">The heavy groundwork is already done and out of the way.</p><ul class="hp-ph-steps"><li>Home build</li></ul><a class="hp-ph-skip" href="#after-build">Skip the build</a></div></li>
+    <li class="hp-ph"><h3>We come back and finish the yard.</h3><div class="hp-ph-card"><p class="hp-ch-n">After the home build</p><p class="hp-ch-p">Everything hard goes in first, then the soft finishes. Turf goes down last.</p><ul class="hp-ph-steps"><li>Fences and decks</li><li>Driveways and paths</li><li>Soil and planting</li><li>Turf</li></ul><p class="hp-ch-cta"><a class="hp-btn" href="/residential/quote/">Get my 10-minute estimate</a></p><a class="hp-ph-skip" href="#after-build">Skip the build</a></div></li>
   </ol>
   <p class="hp-imm-way" aria-hidden="true">The Estate Way</p>
   <a class="hp-imm-skip" href="#after-build">Skip the build</a>
@@ -1347,8 +1366,8 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   </div>
 </footer>
 
-<script src="/assets/site.js?v=202612010057" defer></script>
-<script src="/assets/home/home.js?v=202612010057" defer></script>
+<script src="/assets/site.js?v=202612010105" defer></script>
+<script src="/assets/home/home.js?v=202612010105" defer></script>
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How long does the online landscaping estimate take?", "acceptedAnswer": {"@type": "Answer", "text": "Under 10 minutes. It is a few plain questions about your yard, one at a time, and rough numbers are fine."}}, {"@type": "Question", "name": "Is the price range a quote?", "acceptedAnswer": {"@type": "Answer", "text": "No. It is a guide from Basic to Premium finishes. We check everything on site at a free site visit, then send an itemised quote within 48 hours of the visit."}}, {"@type": "Question", "name": "What do I need before I start?", "acceptedAnswer": {"@type": "Answer", "text": "A rough idea of the size of your yard and what you are planning. Plans or photos help if you have them."}}, {"@type": "Question", "name": "What size projects do you take on?", "acceptedAnswer": {"@type": "Answer", "text": "Complete landscaping packages generally start from $25,000, for new builds, knockdown-rebuilds, duplexes and whole-yard projects across Greater Sydney."}}]}
 </script>
@@ -1357,5 +1376,5 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
 }
 </script>
 </body>
-<!-- estate build 2026-12-01T00:57Z · / -->
+<!-- estate build 2026-12-01T01:05Z · / -->
 </html>
