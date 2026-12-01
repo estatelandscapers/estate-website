@@ -21,12 +21,12 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <!-- Meta Pixel Code (queue only; the library itself is loaded by site.js on the live domain) -->
-<script async src="/assets/meta-pixel.js?v=202612010137"></script>
+<script async src="/assets/meta-pixel.js?v=202612010158"></script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1901484014154708&amp;ev=PageView&amp;noscript=1"></noscript>
 <!-- End Meta Pixel Code -->
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/montserrat-600.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/assets/fonts/montserrat-400.woff2" crossorigin>
 <link rel="preload" as="image" type="image/webp" href="/assets/home/build/yard-7-1376.webp" media="(max-width: 860px)" fetchpriority="high"><link rel="preload" media="(min-width: 861px)" as="image" type="image/webp" imagesrcset="/assets/home/build/yard-7-800.webp 800w, /assets/home/build/yard-7-1100.webp 1100w, /assets/home/build/yard-7-1376.webp 1376w, /assets/home/build/yard-7-1920.webp 1920w, /assets/home/build/yard-7-2560.webp 2560w" imagesizes="(max-width: 860px) 100vw, min(100vw, 160vh)" fetchpriority="high">
-<script src="/assets/home/boot.js?v=202612010137"></script>
+<script src="/assets/home/boot.js?v=202612010158"></script>
 <style>/* Estate Landscapers — homepage only (2026 redesign).
    Everything is prefixed hp- and loaded only by src/pages/index.html, so no other
    page is affected. Fonts are the site's self-hosted Montserrat files. */
@@ -1049,6 +1049,55 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
 }
 .hp-live .hp-imm-stage .hp-hero-tx{position:static}
 .hp-live .hp-imm-stage .hp-hero h1,.hp-live .hp-imm-stage .hp-hero-card{z-index:1}
+
+/* ---------- phones: the build plays as a short film (hp-reel, set by boot.js) ----------
+   A 4:5 frame at the top: the finished-yard photo, then the film playing by itself with a caption and a
+   Before / During / After progress line; the heading, intro and buttons sit below it; normal scrolling. */
+@media (max-width:860px){
+  .hp-reel .hp-imm-stage{display:grid;grid-template-columns:minmax(0,1fr);position:relative}
+  .hp-reel .hp-imm-base{display:block;grid-area:1/1;position:relative;z-index:1;width:100%;aspect-ratio:4/5;max-height:72svh;overflow:hidden;background:#1b1e22;margin:0}
+  .hp-reel .hp-imm-base picture{display:block;position:relative;z-index:2;width:100%;height:100%;transition:opacity .8s ease}
+  .hp-reel .hp-imm-base img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+  .hp-reel .hp-imm-stage.reel-playing .hp-imm-base picture{opacity:0}
+  .hp-reel-film{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+  .hp-reel .hp-hero{grid-area:2/1}
+  .hp-reel .hp-hero-ph,.hp-reel .hp-story{display:none}
+  .hp-reel .hp-imm-way{display:block;grid-area:1/1;align-self:start;justify-self:start;position:relative;z-index:4;margin:12px 0 0 12px;background:var(--ink);color:#fff;font-size:.6875rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;line-height:1;padding:7px 9px}
+  .hp-reel-cap{grid-area:1/1;align-self:end;position:relative;z-index:3;padding:96px var(--gut) 18px;background:linear-gradient(180deg,rgba(10,12,15,0) 0%,rgba(10,12,15,.55) 40%,rgba(10,12,15,.85) 100%);color:#fff;pointer-events:none}
+  .hp-reel-dots{display:flex;gap:8px;margin-bottom:14px}
+  .hp-reel-dots span{flex:1;font-size:.75rem;font-weight:600;color:rgba(255,255,255,.6)}
+  .hp-reel-dots span.on{color:#fff}
+  .hp-reel-dots i{display:block;height:3px;margin-bottom:6px;overflow:hidden;border-radius:2px;background:rgba(255,255,255,.3)}
+  .hp-reel-dots b{display:block;height:100%;background:#fff;transform-origin:left center;transform:scaleX(0)}
+  .hp-reel-intro{display:none;margin:0}
+  .hp-reel .hp-imm-stage.reel-intro .hp-reel-intro{display:block;animation:hp-reel-in .5s ease both}
+  .hp-reel-intro b{display:block;font-size:1.6rem;line-height:1.05;letter-spacing:-.03em;font-weight:600}
+  .hp-reel-intro span{display:block;margin-top:6px;font-size:.875rem;color:rgba(255,255,255,.88)}
+  .hp-reel .hp-phases{display:block;margin:0;padding:0;list-style:none}
+  .hp-reel .hp-ph{display:none}
+  .hp-reel .hp-ph.on{display:block;animation:hp-reel-in .5s ease both}
+  .hp-reel .hp-ph h3{margin:0;color:#fff;font-size:1.6rem;line-height:1.05;letter-spacing:-.03em}
+  .hp-reel .hp-ph-card{display:block}
+  .hp-reel .hp-ph .hp-ch-n,.hp-reel .hp-ph-steps,.hp-reel .hp-ph .hp-ch-cta,.hp-reel .hp-ph-skip{display:none}
+  .hp-reel .hp-ph .hp-ch-p{margin:6px 0 0!important;font-size:.875rem;line-height:1.4;color:rgba(255,255,255,.9);max-width:none}
+  .hp-reel-btn{grid-area:1/1;align-self:start;justify-self:end;position:relative;z-index:4;margin:8px 8px 0 0;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(15,17,20,.55);cursor:pointer;display:grid;place-items:center}
+  .hp-reel-btn::before{content:"";box-sizing:border-box;width:12px;height:14px;border-left:4px solid #fff;border-right:4px solid #fff}
+  .hp-reel-btn.is-paused::before{width:0;height:0;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent #fff;margin-left:3px}
+  .hp-reel-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .hp-reel-btn[hidden]{display:none}
+}
+@keyframes hp-reel-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:860px){
+  .hp-reel .hp-imm-base{max-height:calc(100svh - var(--headh) - 214px)}
+  .hp-reel .hp-hero-tx{padding:20px var(--gut) 28px}
+  .hp-reel .hp-hero .hp-h1-kw{font-size:.8125rem}
+  .hp-reel .hp-hero .hp-h1-big{font-size:clamp(1.85rem,8.4vw,2.3rem)}
+  .hp-reel .hp-hero-card{display:flex;flex-direction:column}
+  .hp-reel .hp-hero-card .hp-actions{order:-1;margin:14px 0 0;display:flex;gap:8px}
+  .hp-reel .hp-hero-card .hp-actions .hp-btn{flex:1 1 auto;min-height:50px;padding:0 10px;font-size:.9375rem}
+  .hp-reel .hp-hero-card .hp-lede{margin:16px 0 0!important;font-size:.9375rem;line-height:1.5}
+  .hp-reel .hp-hero-card .hp-trade{margin:10px 0 0!important}
+}
 </style>
 </head>
 <body class="hp">
@@ -1128,7 +1177,7 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
      wrapper is tall and the stage inside is held by CSS position:sticky while scroll blends the stages.
      Otherwise it is a normal hero followed by a list of the stages. The yard images are illustrations. -->
 <div class="hp-imm" id="immersive">
-<div class="hp-imm-stage" data-video="/assets/home/build/build.mp4?v=202612010137" data-video-small="/assets/home/build/build-small.mp4?v=202612010137" data-steps="1,2,3,4,6,7,9" data-open>
+<div class="hp-imm-stage" data-video="/assets/home/build/build.mp4?v=202612010158" data-video-small="/assets/home/build/build-small.mp4?v=202612010158" data-steps="1,2,3,4,6,7,9" data-open>
 <section class="hp-hero" aria-labelledby="hp-h1">
   <div class="hp-hero-tx">
     <h1 id="hp-h1"><span class="hp-h1-kw">Sydney landscapers for commercial and residential projects</span> <span class="hp-h1-big">From bare ground to a finished yard.</span></h1>
@@ -1473,8 +1522,8 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   </div>
 </footer>
 
-<script src="/assets/site.js?v=202612010137" defer></script>
-<script src="/assets/home/home.js?v=202612010137" defer></script>
+<script src="/assets/site.js?v=202612010158" defer></script>
+<script src="/assets/home/home.js?v=202612010158" defer></script>
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How long does the online landscaping estimate take?", "acceptedAnswer": {"@type": "Answer", "text": "Under 10 minutes. It is a few plain questions about your yard, one at a time, and rough numbers are fine."}}, {"@type": "Question", "name": "Is the price range a quote?", "acceptedAnswer": {"@type": "Answer", "text": "No. It is a guide from Basic to Premium finishes. We check everything on site at a free site visit, then send an itemised quote within 48 hours of the visit."}}, {"@type": "Question", "name": "What do I need before I start?", "acceptedAnswer": {"@type": "Answer", "text": "A rough idea of the size of your yard and what you are planning. Plans or photos help if you have them."}}, {"@type": "Question", "name": "What size projects do you take on?", "acceptedAnswer": {"@type": "Answer", "text": "Complete landscaping packages generally start from $25,000, for new builds, knockdown-rebuilds, duplexes and whole-yard projects across Greater Sydney."}}]}
 </script>
@@ -1483,5 +1532,5 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
 }
 </script>
 </body>
-<!-- estate build 2026-12-01T01:37Z · / -->
+<!-- estate build 2026-12-01T01:58Z · / -->
 </html>

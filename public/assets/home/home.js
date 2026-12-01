@@ -177,6 +177,92 @@
     });
   })();
 
+  /* ---------- phones: the build is a short film that plays by itself (no scroll) ----------
+     The finished-yard photo shows first, then the film plays from bare block to turf, slowed per phase so
+     each caption can be read, holds on the finished yard and loops. Normal page scrolling throughout. */
+  (function () {
+    var bp = window.matchMedia('(max-width: 860px)');
+    if (!reduce.matches && bp.addEventListener) bp.addEventListener('change', function () { location.reload(); });   // rotate across the breakpoint
+    if (!root.classList.contains('hp-reel')) return;
+    var stage = document.querySelector('.hp-imm-stage'); if (!stage) return;
+    var base = stage.querySelector('.hp-imm-base'), list = stage.querySelector('.hp-phases'), phases = [].slice.call(stage.querySelectorAll('.hp-ph'));
+    var src = stage.getAttribute('data-video-small') || stage.getAttribute('data-video');
+    var ends = (stage.getAttribute('data-steps') || '').split(',').map(Number).filter(function (x) { return x > 0; });
+    var ok = ends.length === 7, b1 = ok ? ends[1] / ends[6] : 2 / 9, b2 = ok ? ends[2] / ends[6] : 3 / 9;
+    var RATES = [0.55, 0.4, 0.75], NAMES = ['Before', 'During', 'After'];
+    var cap = document.createElement('div'); cap.className = 'hp-reel-cap';
+    var dots = document.createElement('div'); dots.className = 'hp-reel-dots'; dots.setAttribute('aria-hidden', 'true');
+    NAMES.forEach(function (n) { var s2 = document.createElement('span'); s2.innerHTML = '<i><b></b></i>' + n; dots.appendChild(s2); });
+    var segs = [].slice.call(dots.children);
+    var intro = document.createElement('p'); intro.className = 'hp-reel-intro';
+    intro.innerHTML = '<b>See how we build a yard</b><span>A 20-second film, start to finish</span>';
+    cap.appendChild(dots); cap.appendChild(intro); if (list) cap.appendChild(list);
+    stage.appendChild(cap);
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'hp-reel-btn'; stage.appendChild(btn);
+    var v = null, raf = 0, timer = 0, userPaused = false, visible = true, mode = 'intro', cur = -2;
+    function setBtn(on) { btn.classList.toggle('is-paused', !on); btn.setAttribute('aria-label', on ? 'Pause the film' : 'Play the film'); }
+    function show(k, within) {
+      if (k !== cur) { cur = k; stage.classList.toggle('reel-intro', k < 0); phases.forEach(function (p, i) { p.classList.toggle('on', i === k); }); }
+      segs.forEach(function (s2, i) {
+        var fill = k < 0 ? 0 : i < k ? 1 : i > k ? 0 : within;
+        s2.firstChild.firstChild.style.transform = 'scaleX(' + fill.toFixed(3) + ')'; s2.classList.toggle('on', i === k);
+      });
+    }
+    setBtn(true); show(-1, 0);
+    if (!src) { btn.hidden = true; return; }
+    function tick() {
+      if (!v || !v.duration) return;
+      var f = v.currentTime / v.duration, k = f < b1 ? 0 : f < b2 ? 1 : 2, lo = [0, b1, b2][k], hi = [b1, b2, 1][k];
+      if (v.playbackRate !== RATES[k]) v.playbackRate = RATES[k];
+      show(k, Math.max(0, Math.min(1, (f - lo) / (hi - lo))));
+      if (mode === 'play' && !v.paused) raf = requestAnimationFrame(tick);
+    }
+    function run() {
+      var pr = v.play(); mode = 'play'; stage.classList.add('reel-playing');
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+      if (pr && pr.catch) pr.catch(function () {                       // autoplay refused (e.g. low power mode): wait for a tap
+        mode = 'intro'; userPaused = true; stage.classList.remove('reel-playing'); setBtn(false); show(-1, 0);
+        intro.firstChild.textContent = 'Tap play to see how we build a yard';
+      });
+    }
+    function begin() {
+      clearTimeout(timer);
+      if (!v || userPaused || !visible || document.hidden) return;
+      if (mode !== 'play') { try { v.currentTime = 0; } catch (e) {} }
+      run();
+    }
+    function halt() { clearTimeout(timer); cancelAnimationFrame(raf); if (v) v.pause(); }
+    btn.addEventListener('click', function () {
+      if (!userPaused) { userPaused = true; halt(); setBtn(false); }
+      else { userPaused = false; setBtn(true); if (mode === 'play') run(); else begin(); }
+    });
+    function load() {
+      v = document.createElement('video'); v.className = 'hp-reel-film';
+      v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.playsInline = true; v.setAttribute('playsinline', '');
+      v.setAttribute('aria-hidden', 'true'); v.preload = 'auto'; v.src = src;
+      base.insertBefore(v, base.firstChild);
+      v.addEventListener('canplay', function once() {
+        v.removeEventListener('canplay', once);
+        timer = setTimeout(begin, Math.max(300, 2500 - (window.performance ? performance.now() : 0)));   // the finished yard shows first
+      });
+      v.addEventListener('ended', function () {
+        mode = 'hold'; cancelAnimationFrame(raf); show(2, 1);
+        timer = setTimeout(function () {
+          stage.classList.remove('reel-playing'); mode = 'intro'; show(-1, 0);
+          timer = setTimeout(begin, 2200);
+        }, 2600);
+      });
+      v.addEventListener('error', function () { halt(); btn.hidden = true; stage.classList.remove('reel-playing'); show(-1, 0); v = null; });
+    }
+    function wake() { if (userPaused || !v) return; if (mode === 'play') run(); else begin(); }
+    function sleep() { clearTimeout(timer); cancelAnimationFrame(raf); if (v && mode === 'play') v.pause(); }
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) {
+      var now = e[0].intersectionRatio > 0.35; if (now === visible) return; visible = now; if (now) wake(); else sleep();
+    }, { threshold: [0, 0.35, 0.6] }).observe(base);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) sleep(); else wake(); });
+    if (document.readyState === 'complete') setTimeout(load, 150); else window.addEventListener('load', function () { setTimeout(load, 150); });
+  })();
+
   /* ---------- services: the picture moves to the part of the yard you are reading about ---------- */
   gsapReady.push(function () {
     var list = document.querySelector('.hp-rows'), img = document.querySelector('.hp-zoom img'), ring = document.querySelector('.hp-ring');
