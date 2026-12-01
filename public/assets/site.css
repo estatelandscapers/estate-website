@@ -943,3 +943,13 @@ body.est-focus .est-minifoot a{color:inherit}
 .est-leave-box p{font-size:.92rem;line-height:1.55;color:var(--body);margin:0 0 20px}
 .est-leave-row{display:flex;gap:10px;flex-wrap:wrap}
 .est-leave-row .btn{flex:1 1 140px;justify-content:center}
+/* menu panel logo: same size and spot as the page header's logo, on every page */
+body:has(.hd) .mega-top{width:var(--shell);padding:12px 0}
+body:has(.hd) .mega-top>a img{width:clamp(170px,17vw,220px)}
+@media (min-width:901px){ body:has(.hd) .mega-top{height:68px;padding:0} }
+@media (max-width:760px){
+  .hd-logo,body:has(.hd) .mega-top>a img{width:clamp(150px,40vw,210px);flex:none}
+  body:has(.hd) .mega-top{padding:10px 0}
+}
+@media (max-width:390px){ .hd-logo,body:has(.hd) .mega-top>a img{width:clamp(88px,calc(100vw - 232px),156px)} }
+body:has(.hd) .mega .shell{width:var(--shell);max-width:none}

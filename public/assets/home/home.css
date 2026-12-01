@@ -52,7 +52,7 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
 .hp-head{position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:1px solid var(--line)}
 .hp-head-in{width:var(--wrap);margin-inline:auto;height:var(--headh);display:flex;align-items:center;gap:clamp(16px,3vw,48px)}
 .hp-logo{flex:none;display:flex;align-items:center;min-height:44px}
-.hp-logo img{width:190px}
+.hp-logo img,.hp-menu-top img{width:190px}
 .hp-nav{display:flex;gap:clamp(18px,2.6vw,40px);margin-left:auto}
 .hp-nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:.9375rem;padding:12px 0;border-bottom:2px solid transparent}
 .hp-nav a:hover{color:var(--ink);border-bottom-color:var(--blue)}
@@ -63,8 +63,7 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
 /* menu dialog */
 .hp-menu{position:fixed;inset:0;z-index:100;background:var(--paper);overflow-y:auto;overscroll-behavior:contain}
 .hp-menu[hidden]{display:none}
-.hp-menu-top{width:var(--wrap);margin-inline:auto;height:var(--headh);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
-.hp-menu-top img{width:170px}
+.hp-menu-top{box-sizing:content-box;width:var(--wrap);margin-inline:auto;height:var(--headh);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
 .hp-menu-close{font:inherit;font-weight:600;font-size:.9375rem;min-height:44px;padding:0 18px;background:none;border:1.5px solid var(--ink);border-radius:2px;color:var(--ink);cursor:pointer}
 .hp-menu-close:hover{background:var(--ink);color:#fff}
 .hp-menu-body{width:var(--wrap);margin-inline:auto;padding:clamp(24px,4vw,48px) 0 64px}
@@ -306,7 +305,7 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
 /* ---------- phone: the same content in far less scrolling ---------- */
 @media (max-width:860px){
   :root{--headh:64px;--sec:44px}
-  .hp-logo img{width:136px}
+  .hp-logo img,.hp-menu-top img{width:136px}
   .hp-menubtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .hp-menubtn{padding:0;justify-content:center;border-color:var(--ink)}
   .hp-btn-sm{padding:0 14px;font-size:.875rem}
@@ -406,7 +405,7 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   .hp-menu-cols{grid-template-columns:1fr;gap:28px}
 }
 @media (max-width:380px){
-  .hp-logo img{width:116px}
+  .hp-logo img,.hp-menu-top img{width:116px}
   .hp-btn-sm{padding:0 10px;font-size:.8125rem}
 }
 @media (max-height:760px) and (min-width:861px){
@@ -479,7 +478,7 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   .hp-live .hp-imm-skip{top:0;right:0;font-size:.75rem;padding:0 10px}
 }
 @media (max-width:380px){
-  .hp-logo img{width:116px}
+  .hp-logo img,.hp-menu-top img{width:116px}
   .hp-btn-sm{padding:0 10px;font-size:.8125rem}
 }
 @media (max-height:760px) and (min-width:861px){
