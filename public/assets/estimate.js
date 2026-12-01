@@ -557,7 +557,7 @@
   function isFit() { if (S.small) return false; var r = S.answers.priceReaction; return !r || r === 'works' || r === 'low'; }
   // Only used when the server does not send a tier: the HIGH end under $10k is a small job.
   function tierOf(r) { if (!r || r.decline || r.tooUnknown || !r.hi) return 'unknown'; if (r.hi < 10000) return 'small'; return (r.lo + r.hi) / 2 >= 25000 ? 'priority' : 'standard'; }
-  function rangeBox(r) { return (r && !r.decline && !r.tooUnknown) ? '<div class="est-range"><div class="l">Based on your answers</div><div class="n">$' + fmt(r.lo) + ' <em>to</em> $' + fmt(r.hi) + '</div><p>' + (S.small ? 'Including GST. A ballpark from your answers, with Basic finishes on the low side and Premium on the high side.' : 'Including GST. Basic finishes on the low side, Premium on the high side. Subject to the site visit, final measurements and the finishes you choose.') + '</p></div>' : ''; }
+  function rangeBox(r) { return (r && !r.decline && !r.tooUnknown) ? '<div class="est-range"><div class="l">Based on your answers</div><div class="n">$' + fmt(r.lo) + ' <em>to</em> $' + fmt(r.hi) + '</div><p>' + (S.small ? 'Including GST. A ballpark from your answers, with Classic finishes on the low side and Luxe on the high side.' : 'Including GST. Classic finishes on the low side, Luxe on the high side. Subject to the site visit, final measurements and the finishes you choose.') + '</p></div>' : ''; }
   function reaction() {
     setScreen('reaction');
     var body = '<p class="est-sec">Your ballpark</p>' + rangeBox(S.result) +
