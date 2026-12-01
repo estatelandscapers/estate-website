@@ -190,7 +190,7 @@
     var src = (wide ? stage.getAttribute('data-video') : stage.getAttribute('data-video-small')) || stage.getAttribute('data-video');
     var ends = (stage.getAttribute('data-steps') || '').split(',').map(Number).filter(function (x) { return x > 0; });
     var ok = ends.length === 7, b1 = ok ? ends[1] / ends[6] : 2 / 9, b2 = ok ? ends[2] / ends[6] : 3 / 9;
-    var RATES = [0.55, 0.4, 0.75], NAMES = ['<em class="hp-mk" aria-hidden="true"></em>Estate', 'Your builder', '<em class="hp-mk" aria-hidden="true"></em>Estate'];
+    var RATES = [0.55, 0.4, 0.75], NAMES = ['Dig', 'Build', 'Bloom'];
     var cap = document.createElement('div'); cap.className = 'hp-reel-cap';
     var dots = document.createElement('div'); dots.className = 'hp-reel-dots'; dots.setAttribute('aria-hidden', 'true');
     NAMES.forEach(function (n) { var s2 = document.createElement('span'); s2.innerHTML = '<i><b></b></i>' + n; dots.appendChild(s2); });
@@ -228,10 +228,11 @@
     function run() {
       var pr = v.play(); mode = 'play'; stage.classList.add('reel-playing');
       cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
-      if (pr && pr.catch) pr.catch(function () {                       // autoplay refused (e.g. low power mode): wait for a tap
-        mode = 'intro'; userPaused = true; stage.classList.remove('reel-playing'); setBtn(false); show(-1, 0);
-        intro.firstChild.textContent = 'Tap play to see how we build a yard';
-      });
+      if (pr && pr.catch) pr.catch(function () { wait(); });          // autoplay refused (e.g. low power mode): wait for a tap
+    }
+    function wait() {                                                  // film ready, waiting for a tap on play
+      mode = 'intro'; userPaused = true; stage.classList.remove('reel-playing'); stage.classList.add('reel-wait'); setBtn(false); show(-1, 0);
+      intro.firstChild.textContent = 'Tap play to watch how we build a yard';
     }
     function begin() {
       clearTimeout(timer);
@@ -241,6 +242,7 @@
     }
     function halt() { clearTimeout(timer); cancelAnimationFrame(raf); if (v) v.pause(); }
     btn.addEventListener('click', function () {
+      stage.classList.remove('reel-wait');
       if (!userPaused) { userPaused = true; halt(); setBtn(false); }
       else { userPaused = false; setBtn(true); if (mode === 'play') run(); else begin(); }
     });
@@ -251,10 +253,12 @@
       base.insertBefore(v, base.firstChild);
       v.addEventListener('canplay', function once() {
         v.removeEventListener('canplay', once);
+        if (reduce.matches) { wait(); return; }                       // Reduce Motion: never starts by itself
         timer = setTimeout(begin, Math.max(300, 2500 - (window.performance ? performance.now() : 0)));   // the finished yard shows first
       });
       v.addEventListener('ended', function () {
         mode = 'hold'; cancelAnimationFrame(raf); show(2, 1);
+        if (reduce.matches) { userPaused = true; setBtn(false); timer = setTimeout(wait, 2600); return; }   // plays once, then waits
         timer = setTimeout(function () {
           stage.classList.remove('reel-playing'); mode = 'intro'; show(-1, 0);
           timer = setTimeout(begin, 2200);
