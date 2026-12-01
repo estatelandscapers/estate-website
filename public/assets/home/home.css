@@ -1234,3 +1234,21 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
 .hp-reel .reel-wait .hp-reel-btn.is-paused::before{border-width:13px 0 13px 21px;border-color:transparent transparent transparent var(--ink);margin-left:6px}
 @media (max-width:860px){ .hp-reel .reel-wait .hp-reel-btn{align-self:center;justify-self:center;margin:0} }
 @media (min-width:861px){ .hp-reel .reel-wait .hp-reel-btn{align-self:center;justify-self:start;margin:0 0 0 clamp(80px,22vw,360px)} }
+/* desktop: a smaller glass card so more of the film shows */
+@media (min-width:861px){
+  .hp-reel .hp-reel-col .hp-hero-card{align-self:flex-end;width:min(430px,34vw);padding:14px 18px 12px;border-radius:14px}
+  .hp-reel .hp-reel-dots{margin-bottom:9px;gap:6px}
+  .hp-reel .hp-reel-dots span{font-size:.6875rem}
+  .hp-reel .hp-reel-dots i{margin-bottom:4px}
+  .hp-reel .hp-ph h3,.hp-reel .hp-reel-intro b{font-size:1.125rem;line-height:1.15}
+  .hp-reel .hp-ph .hp-ch-p,.hp-reel .hp-reel-intro span{margin-top:4px!important;font-size:.8125rem;line-height:1.4}
+  .hp-reel .hp-hero-card .hp-actions{gap:8px;margin-top:11px}
+  .hp-reel .hp-hero-card .hp-actions .hp-btn{min-height:44px;padding:0 10px;font-size:.875rem}
+  .hp-reel .hp-hero-card .hp-trade{margin-top:6px!important;font-size:.75rem}
+  .hp-reel .hp-hero-card .hp-trade-est{display:none}
+}
+@media (min-width:861px){
+  .hp-reel .hp-reel-col .hp-hero-card{width:min(430px,max(34vw,392px))}
+  .hp-reel .hp-hero-card .hp-actions{flex-direction:row;flex-wrap:nowrap}
+  .hp-reel .hp-hero-card .hp-actions .hp-btn{width:auto;white-space:nowrap}
+}
