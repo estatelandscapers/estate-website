@@ -190,7 +190,7 @@
     var src = (wide ? stage.getAttribute('data-video') : stage.getAttribute('data-video-small')) || stage.getAttribute('data-video');
     var ends = (stage.getAttribute('data-steps') || '').split(',').map(Number).filter(function (x) { return x > 0; });
     var ok = ends.length === 7, b1 = ok ? ends[1] / ends[6] : 2 / 9, b2 = ok ? ends[2] / ends[6] : 3 / 9;
-    var RATES = [0.55, 0.4, 0.75], NAMES = ['Before', 'During', 'After'];
+    var RATES = [0.55, 0.4, 0.75], NAMES = ['<em class="hp-mk" aria-hidden="true"></em>Estate', 'Your builder', '<em class="hp-mk" aria-hidden="true"></em>Estate'];
     var cap = document.createElement('div'); cap.className = 'hp-reel-cap';
     var dots = document.createElement('div'); dots.className = 'hp-reel-dots'; dots.setAttribute('aria-hidden', 'true');
     NAMES.forEach(function (n) { var s2 = document.createElement('span'); s2.innerHTML = '<i><b></b></i>' + n; dots.appendChild(s2); });

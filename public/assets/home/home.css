@@ -1222,3 +1222,7 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   .hp-reel-head .hp-lede{margin-top:12px!important;font-size:.9375rem}
   .hp-reel .hp-reel-col .hp-hero-card{padding:16px 20px}
 }
+/* film progress labels: Estate · Your builder · Estate, with the house mark from the logo */
+.hp-reel-dots span{white-space:nowrap}
+.hp-mk{display:inline-block;width:32px;height:15px;margin:0 6px -2px 0;vertical-align:baseline;background:#fff;-webkit-mask:url(/assets/home/estate-mark.png) center/contain no-repeat;mask:url(/assets/home/estate-mark.png) center/contain no-repeat}
+@media (min-width:861px){ .hp-reel .hp-mk{background:var(--blue)} }
