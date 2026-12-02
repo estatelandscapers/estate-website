@@ -677,7 +677,7 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   .hp-yard .hp-sub{order:-1;margin:10px 0 18px!important;font-size:.9375rem}
   .hp-yard-ph{top:var(--headh);z-index:2;margin-inline:calc(-1*var(--gut));background:var(--night);padding-bottom:6px}
   .hp-yard-ph .hp-frame{aspect-ratio:16/10}
-  .hp-yard-ph .hp-tag{font-size:.6875rem;padding:7px 9px;top:10px;left:10px}
+  .hp-yard-ph .hp-tag{font-size:.75rem;padding:7px 9px;top:10px;left:10px}
   .hp-yard-ph figcaption{padding:0 var(--gut);margin-top:6px;font-size:.6875rem}
   .hp-rows{margin-top:6px!important}
   .hp-rows>div{padding:18px 0}
@@ -1268,3 +1268,5 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   .hp-head-act .hp-btn-sm{padding:0 7px;font-size:.72rem}
   .hp-logo img,.hp-menu-top img{width:94px}
 }
+/* phones: the review link gets a taller touch area without moving the layout */
+@media (max-width:760px){a[href*="search.google.com/local/reviews"]{display:inline-block;padding:10px 0;margin:-10px 0}}

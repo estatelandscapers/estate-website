@@ -237,6 +237,7 @@ for (const f of walk(path.join(SRC, 'pages'))) {
   if (c.path === '/') [...new Set([...html.matchAll(/<img\b[^>]*\bsrc="(\/assets\/img\/[^"\/]+\.(?:jpe?g|png|webp))"/g)].map(m => m[1]))]
     .forEach(src => { if (!IMAGES.some(x => x.page === '/' && x.src === src)) IMAGES.push({ page: '/', src: src, alt: '' }); });
   html = require('./tools/responsive-html').responsiveImages(html);   // WebP srcset where derivatives exist
+  html = require('./tools/table-labels').labelTables(html);   // column names on each cell, for the phone card layout
   html = html.replace(/<span class="ctile" data-logo="([^"]+)">([^<]+)<\/span>/g, (m, slug, name) => {
     const ext = ['svg', 'png', 'webp'].find(e => fs.existsSync(path.join(OUT, 'assets', 'img', 'councils', slug + '.' + e)));
     return ext ? '<span class="ctile"><img src="/assets/img/councils/' + slug + '.' + ext + '" alt="' + name + '" loading="lazy"></span>' : m;
