@@ -241,7 +241,7 @@ a.card:hover{border-color:var(--blue);transform:translateY(-2px)}
 .cta .btn-o:hover{background:rgba(255,255,255,.1);border-color:#fff;color:#fff}
 
 /* ---------------- footer ---------------- */
-.foot{border-top:1px solid var(--line);padding:38px 0 34px}
+footer.foot{border-top:1px solid var(--line);padding:38px 0 34px}
 .foot .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:28px}
 @media (max-width:760px){.foot .cols{grid-template-columns:1fr}}
 .foot h4{font-size:9.5px;letter-spacing:.19em;text-transform:uppercase;color:var(--label);
@@ -1086,7 +1086,7 @@ a.card:hover{border-color:var(--line);transform:translateY(-3px);box-shadow:0 16
 .cta .btn-o:hover{background:#fff;border-color:#fff;color:var(--ink)}
 
 /* footer: the homepage footer */
-.foot{background:var(--night);color:#C9C5BD;border-top:0;padding:clamp(44px,5vw,68px) 0 20px}
+footer.foot{background:var(--night);color:#C9C5BD;border-top:0;padding:clamp(44px,5vw,68px) 0 20px}
 .foot .cols{gap:40px clamp(32px,5vw,88px);padding-bottom:36px;border-bottom:1px solid #30353B}
 .foot-logo{width:170px;margin-bottom:18px}
 .foot-about{font-size:.9375rem;line-height:1.55;color:#C9C5BD;max-width:34ch}
@@ -1221,3 +1221,6 @@ a.card:hover .plate img{transform:scale(1.05)}
   .tiers td a{display:inline-block;padding:6px 0}
   .faq h3,.steps h3{overflow-wrap:anywhere}
 }
+
+/* "We'll refer you on" note: a quiet line under the list (it shares the class name "foot" with the footer) */
+.gate .foot{border-top:1px solid var(--line);padding:16px 0 0;margin-top:18px;background:none;font-size:.875rem;line-height:1.6;color:var(--body)}
