@@ -958,3 +958,187 @@ body:has(.hd) .mega .shell{width:var(--shell);max-width:none}
 .bespoke b{flex:none;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
 .bespoke p{flex:1 1 320px;margin:0;font-size:.9rem;line-height:1.5}
 .bespoke a{font-weight:700;white-space:nowrap}
+
+/* =====================================================================================
+   SITE-WIDE LOOK (Part 3): every inner page in the same visual language as the homepage.
+   Warm paper canvas, charcoal type, Montserrat 600 headings, sentence-case labels, 8px
+   buttons, 14px frames, one dark tone. Visual only: no page content depends on this block.
+   ===================================================================================== */
+:root{
+  --ink:#1F2328; --paper:#F6F3EE; --paper-2:#ECE7DE; --mist:#EFEAE2; --line:#DCD5C9;
+  --body:#555A61; --label:#6B6E73; --night:#191C20; --blue-mist:#E9EFFF;
+  --gut:clamp(20px,4vw,56px); --shell:min(1320px,100% - 2*var(--gut));
+  --r:14px; --r-sm:8px; --headh:72px;
+}
+@media (max-width:860px){ :root{--headh:64px} }
+body{background:var(--paper);color:var(--ink);font-size:16px;line-height:1.62}
+a{text-underline-offset:.2em;text-decoration-thickness:1px}
+
+/* type */
+h1,h2,h3{font-weight:600;letter-spacing:-.022em;text-wrap:balance}
+h2{font-size:clamp(1.75rem,3.4vw,2.75rem);line-height:1.08}
+h3{letter-spacing:-.012em}
+.eyebrow{font-size:.9375rem;letter-spacing:0;text-transform:none;font-weight:600;color:var(--blue);margin-bottom:12px}
+.sub{font-size:1.0625rem;color:var(--body);max-width:60ch;margin-top:16px;line-height:1.6}
+
+/* buttons: the homepage button */
+.btn{min-height:48px;padding:0 22px;border-radius:var(--r-sm);font-size:.9375rem;font-weight:600;letter-spacing:0;text-transform:none;border-width:1.5px;justify-content:center;line-height:1.15}
+.btn-o{color:var(--ink);border-color:var(--ink);background:transparent}
+.btn-o:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn-two{padding:6px 22px}
+.btn-two small{font-size:.75rem;font-weight:500;letter-spacing:0;opacity:.9}
+.btn-row{gap:12px;margin-top:28px}
+
+/* header: the homepage header */
+.hd{background:rgba(246,243,238,.97);border-bottom:1px solid var(--line);-webkit-backdrop-filter:saturate(1.2) blur(8px);backdrop-filter:saturate(1.2) blur(8px)}
+.hd .shell{height:var(--headh);padding:0;gap:clamp(16px,3vw,48px)}
+.hd .shell>a:first-child{flex:none;display:flex;align-items:center;min-height:44px}
+.hd-logo{width:190px}
+.hd-nav{display:flex;gap:clamp(18px,2.6vw,40px);margin-left:auto}
+.hd-nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:.9375rem;padding:12px 0;border-bottom:2px solid transparent}
+.hd-nav a:hover{border-bottom-color:var(--blue)}
+.hd-right{gap:10px}
+.hd-cta{min-height:44px;padding:0 18px;white-space:nowrap}
+.hd-menu{display:inline-flex;align-items:center;gap:10px;min-height:44px;min-width:44px;padding:0 12px;font:inherit;font-weight:600;font-size:.9375rem;color:var(--ink);background:none;border:1.5px solid transparent;border-radius:var(--r-sm);cursor:pointer}
+.hd-menu:hover{border-color:var(--ink)}
+@media (max-width:1040px){ .hd-nav{display:none} .hd-right{margin-left:auto} }
+@media (max-width:860px){
+  .hd .shell{padding:0}
+  .hd-logo,body:has(.hd) .mega-top>a img{width:136px}
+  .hd-cta{padding:0 14px;font-size:.875rem}
+  .hd-menu{padding:0;justify-content:center;border-color:var(--ink)}
+  .hd-menu span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media (max-width:380px){ .hd-logo,body:has(.hd) .mega-top>a img{width:116px} .hd-cta{padding:0 10px;font-size:.8125rem} }
+
+/* breadcrumbs */
+.crumbs{background:var(--paper);border-bottom:1px solid var(--line)}
+.crumbs .shell{font-size:.8125rem;letter-spacing:0;text-transform:none;font-weight:500}
+.crumbs [aria-current]{color:var(--ink);font-weight:600}
+.crumbs .sep{color:#B9B2A6}
+
+/* hero */
+.hero{background:var(--paper);padding:clamp(40px,6vw,88px) 0 clamp(48px,6vw,96px)}
+.hero h1{font-size:clamp(2.2rem,4.8vw,3.6rem);line-height:1.04;letter-spacing:-.032em;font-weight:600}
+.hero .lead{font-size:clamp(1rem,1.6vw,1.1875rem);color:var(--body);margin-top:20px;max-width:46ch;line-height:1.55}
+.hero .plate{border-radius:var(--r)}
+
+/* photo wells */
+.plate{background:var(--paper-2)}
+.plate::before{background:none}
+.slot b{font-size:.8125rem;letter-spacing:0;text-transform:none;font-weight:600}
+.slot span{font-size:.8125rem}
+
+/* credentials: the homepage's dark facts band */
+.creds{background:var(--night)}
+.creds ul{padding:26px 0;gap:clamp(20px,5vw,72px)}
+.creds b{font-size:1.25rem;font-weight:600;letter-spacing:-.01em}
+.creds span{font-size:.8125rem;letter-spacing:0;text-transform:none;font-weight:500;color:#A9A59C;margin-top:4px}
+
+/* sections */
+.band{padding:clamp(56px,8vw,128px) 0}
+.band.tint{background:var(--mist)}
+
+/* cards */
+.card{border-color:var(--line);border-radius:var(--r);background:#fff;transition:border-color .2s,transform .2s,box-shadow .2s}
+a.card:hover{border-color:var(--line);transform:translateY(-3px);box-shadow:0 16px 34px -18px rgba(31,35,40,.28)}
+.card .in{padding:20px 22px 22px}
+.card h3{font-size:1.125rem;font-weight:600;letter-spacing:-.012em;line-height:1.25}
+.card p{font-size:.9375rem;line-height:1.55;margin-top:8px}
+.card .more{font-size:.9375rem;font-weight:600;letter-spacing:0;text-transform:none;margin-top:16px}
+.card .plate{border-bottom:0}
+.tags{font-size:.8125rem;letter-spacing:0;text-transform:none;font-weight:600}
+
+/* numbered steps */
+.steps li{border-top:1px solid var(--ink)}
+.steps li::before{font-size:.875rem;letter-spacing:0;font-weight:600}
+.steps h3{font-size:1.0625rem;font-weight:600}
+.steps p{font-size:.9375rem}
+
+/* tier and comparison tables */
+.tierwrap{border-color:var(--line);border-radius:var(--r)}
+.tiers{font-size:.9375rem}
+.tiers th,.tiers td{padding:16px 18px;border-bottom-color:var(--line)}
+.tiers thead th{font-size:.9375rem;letter-spacing:0;text-transform:none;font-weight:600;color:var(--ink);background:var(--paper-2)}
+.tiers tbody th{font-weight:600;color:var(--ink)}
+.bespoke{border-color:var(--line);background:#fff}
+.bespoke b{font-size:.9375rem;letter-spacing:0;text-transform:none;font-weight:600}
+
+/* chips (filters, tags) */
+.chip{font-size:.875rem;letter-spacing:0;text-transform:none;font-weight:600;border-radius:999px;background:#fff;border-color:var(--line);min-height:44px}
+
+/* questions */
+.faq li{border-top-color:var(--line);padding:22px 0}
+.faq li:last-child{border-bottom:1px solid var(--line)}
+.faq h3{font-size:1.125rem;font-weight:600;letter-spacing:-.012em}
+.faq p{font-size:1rem;margin-top:8px;line-height:1.6}
+
+/* infrastructure note */
+.infra{background:var(--paper-2);border-color:var(--line)}
+.infra b{font-size:.9375rem;font-weight:600}
+.infra a{font-size:.9375rem;letter-spacing:0;text-transform:none;font-weight:600;text-decoration:underline}
+
+/* closing call to action: the homepage's dark close */
+.cta{background:var(--night);padding:clamp(64px,8vw,120px) 0}
+.cta h2{font-size:clamp(1.9rem,3.8vw,3.1rem)}
+.cta p{color:#C9C5BD;font-size:1.0625rem}
+.cta .btn-o{color:#fff;border-color:rgba(255,255,255,.6)}
+.cta .btn-o:hover{background:#fff;border-color:#fff;color:var(--ink)}
+
+/* footer: the homepage footer */
+.foot{background:var(--night);color:#C9C5BD;border-top:0;padding:clamp(44px,5vw,68px) 0 20px}
+.foot .cols{gap:40px clamp(32px,5vw,88px);padding-bottom:36px;border-bottom:1px solid #30353B}
+.foot-logo{width:170px;margin-bottom:18px}
+.foot-about{font-size:.9375rem;line-height:1.55;color:#C9C5BD;max-width:34ch}
+.foot h4{font-size:.9375rem;letter-spacing:0;text-transform:none;font-weight:600;color:#fff;margin-bottom:12px}
+.foot ul{gap:2px}
+.foot a{font-size:.9375rem;color:#C9C5BD;display:inline-block;padding:5px 0}
+.foot a:hover{color:#fff}
+.foot .legal{border-top:0;margin-top:0;padding-top:16px}
+.foot .legal p,.foot .legal a{font-size:.75rem;color:#9C988F}
+.foot .legal a{padding:12px 4px}
+@media (max-width:760px){ .foot a{padding:9px 0} }
+
+/* floating estimate button (phones) */
+@media (max-width:760px){
+  .fab{font-size:.875rem;letter-spacing:0;text-transform:none;font-weight:600;border-radius:var(--r-sm);padding:12px 18px;box-shadow:0 12px 26px -12px rgba(30,91,255,.7)}
+}
+
+/* menu panel: the homepage menu */
+.mega{background:var(--paper)}
+.mega-close{border:1.5px solid var(--ink);border-radius:var(--r-sm);color:var(--ink)}
+.mega-close:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.mega-grid .lbl{font-size:.875rem;letter-spacing:0;text-transform:none;font-weight:600;color:var(--label)}
+.mega-grid a{color:var(--ink);font-weight:600}
+.mega-brand a{color:var(--ink)}
+.mega-brand .cred{font-size:.75rem;letter-spacing:0;text-transform:none;font-weight:500}
+body:has(.hd) .mega-top{width:var(--shell);height:var(--headh);padding:0}
+body:has(.hd) .mega-top>a img{width:190px}
+@media (max-width:900px){ body:has(.hd) .mega-top{height:auto;padding:12px 0} }
+
+/* sentence-case labels everywhere (the homepage never shouts) */
+.review .who,.review .job,.review a,.slot b,.stepbar span,legend,.field label,.fd-row .k,.fd-hint,.fdh-top .r,.fdh-cap span,
+.statstrip span,.facts dt,.msearch-results p.lbl,.fdh-main h1.fdh-kw,.est-top,.est-sec,.ctile,.portlink,.door-body .where,.enter,
+.util .lic,.switch,.fd-door .lab span{text-transform:none;letter-spacing:0}
+.review .who{font-size:.9375rem;font-weight:600}
+.review .job,.facts dt,.statstrip span,.door-body .where{font-size:.8125rem;font-weight:500}
+.review a,.enter,.portlink{font-size:.9375rem;font-weight:600}
+legend,.field label{font-size:.9375rem;font-weight:600}
+.est-top,.est-sec,.stepbar span,.fdh-cap span{font-size:.8125rem;font-weight:600}
+.fdh-main h1.fdh-kw{font-size:.9375rem;font-weight:600}
+.soon{letter-spacing:.02em}
+
+/* infrastructure note joins the dark close, as it does inside the homepage footer */
+.infra{background:var(--night);color:#C9C5BD;border:0;border-bottom:1px solid #30353B}
+.infra b{color:#fff}
+.infra a{color:#fff}
+.cta + .infra{border-top:1px solid #30353B}
+
+/* back to top: the homepage's quiet square */
+.totop{border-radius:var(--r-sm);background:var(--night);color:#fff}
+@media (max-width:860px){ .hd .shell{gap:10px} .hd-right{gap:8px} .hd-cta{padding:0 12px;font-size:.8125rem} }
+@media (max-width:370px){ .hd-logo,body:has(.hd) .mega-top>a img{width:104px} .hd-cta{padding:0 9px;font-size:.78rem} }
+/* phones: the estimate lives in the header, as on the homepage; the floating button only steps in on very narrow screens */
+@media (max-width:760px){ .fab{display:none} .hero .btn-row .btn:not(.btn-o){display:inline-flex} }
+@media (max-width:340px){ .hd-cta{display:none} .fab{display:inline-flex} }
+a[href^="mailto:"]{overflow-wrap:anywhere}

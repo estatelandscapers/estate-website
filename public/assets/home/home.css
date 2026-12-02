@@ -1260,3 +1260,11 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
   .hp-reel .hp-imm-way{justify-self:end;margin:18px max(var(--gut),calc((100vw - 1320px)/2)) 0 0}
   .hp-reel .hp-hero::before{background:radial-gradient(ellipse 60% 58% at 20% 24%,rgba(10,12,15,.55) 0%,rgba(10,12,15,.22) 50%,rgba(10,12,15,0) 80%)}
 }
+/* very narrow phones (320px): the header row fits without sideways scroll */
+@media (max-width:340px){
+  .hp-head-in{gap:8px}
+  .hp-logo img,.hp-menu-top img{width:100px}
+  .hp-head-act{gap:6px}
+  .hp-head-act .hp-btn-sm{padding:0 7px;font-size:.72rem}
+  .hp-logo img,.hp-menu-top img{width:94px}
+}
