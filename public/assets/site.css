@@ -953,3 +953,8 @@ body:has(.hd) .mega-top>a img{width:clamp(170px,17vw,220px)}
 }
 @media (max-width:390px){ .hd-logo,body:has(.hd) .mega-top>a img{width:clamp(88px,calc(100vw - 232px),156px)} }
 body:has(.hd) .mega .shell{width:var(--shell);max-width:none}
+/* Bespoke: the made-to-order tier, shown under each tier table */
+.bespoke{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-top:14px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.bespoke b{flex:none;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+.bespoke p{flex:1 1 320px;margin:0;font-size:.9rem;line-height:1.5}
+.bespoke a{font-weight:700;white-space:nowrap}
