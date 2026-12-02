@@ -243,7 +243,7 @@ for (const f of walk(path.join(SRC, 'pages'))) {
   });
   // Cache-busting: assets carry the build stamp, so a deploy is visible instantly
   // even though assets themselves are cached for speed.
-  html = html.replace(/\/assets\/(site\.css|site\.js|enquiry\.js|estimate\.js|meta-pixel\.js)(?!\?)/g,
+  html = html.replace(/\/assets\/(site\.css|site\.js|enquiry\.js|estimate\.js|meta-pixel\.js|motion\.js)(?!\?)/g,
     '/assets/$1?v=' + STAMP.replace(/[^0-9]/g, ''));
   // The home page is the one Google measures: inline its stylesheet so the first paint
   // needs no second request. Every other page keeps the cached /assets/site.css link.

@@ -251,6 +251,7 @@ window.elAttribution = function () {
 // nothing flashes; without JS or with reduced motion, everything is static.
 (function () {
   if (!/\bjs\b/.test(document.documentElement.className)) return;
+  if (document.querySelector('script[src*="/assets/motion.js"]') && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;   // motion.js animates these instead
   if (!('IntersectionObserver' in window)) return;
   var els = document.querySelectorAll('.card, .steps li, .faq li, .fd-row .tx, .fd-door, .g2 > div, .plate');
   var vh = window.innerHeight, list = [];
