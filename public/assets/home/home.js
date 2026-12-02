@@ -20,43 +20,6 @@
   }
   setTimeout(loadGsap, 0);
 
-  /* ---------------- menu: modal dialog with focus kept inside ---------------- */
-  (function () {
-    var btn = document.getElementById('hp-menubtn'), menu = document.getElementById('hp-menu'),
-        close = document.getElementById('hp-menuclose');
-    if (!btn || !menu || !close) return;
-    var outside = [].slice.call(document.querySelectorAll('.hp-head, main, .hp-foot, .hp-ft, .hp-skip'));
-    btn.setAttribute('role', 'button');
-    btn.setAttribute('aria-haspopup', 'dialog');
-    btn.setAttribute('aria-expanded', 'false');
-    btn.setAttribute('aria-controls', 'hp-menu');
-    function focusables() {
-      return [].filter.call(menu.querySelectorAll('a[href], button, input'), function (el) { return el.offsetParent !== null; });
-    }
-    function setOpen(open) {
-      menu.hidden = !open;
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      document.documentElement.style.overflow = open ? 'hidden' : '';
-      outside.forEach(function (el) { if (open) el.setAttribute('inert', ''); else el.removeAttribute('inert'); });
-      if (open) { menu.scrollTop = 0; close.focus(); } else { btn.focus(); }
-    }
-    btn.addEventListener('click', function (e) { e.preventDefault(); setOpen(true); });
-    btn.addEventListener('keydown', function (e) { if (e.key === ' ') { e.preventDefault(); setOpen(true); } });
-    close.addEventListener('click', function () { setOpen(false); });
-    menu.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { e.preventDefault(); setOpen(false); return; }
-      if (e.key !== 'Tab') return;
-      var f = focusables(); if (!f.length) return;
-      var first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    });
-    // choosing a link closes the menu (matters for same-page and back/forward-cache returns)
-    menu.addEventListener('click', function (e) {
-      if (e.target.closest('a[href]')) { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); document.documentElement.style.overflow = ''; outside.forEach(function (el) { el.removeAttribute('inert'); }); }
-    });
-  })();
-
   /* ---------- hero: one yard, six frames from one fixed camera, blended by scroll ----------
      boot.js put .hp-live on <html> before first paint when motion is allowed, so the stage is
      already laid out. Scroll position is the only input (scrub): it runs at the visitor's pace
@@ -144,14 +107,14 @@
       // It stops at the finished yard and never scrolls into the rest of the page.
       (function () {
         var IDLE = 5000, FULL = phone ? 18000 : 26000, idle = 0, raf = 0, running = false, lastY = -1,
-            menu = document.getElementById('hp-menu');
+            menu = document.getElementById('mega');
         function st() { return tl.scrollTrigger; }
         function inFilm() { var t = st(); return t && window.scrollY >= t.start - 4 && window.scrollY < t.end - 4; }
         function stop() { if (!running) return; running = false; cancelAnimationFrame(raf); root.classList.remove('hp-autoplay'); root.style.scrollBehavior = ''; }
         function arm() { clearTimeout(idle); idle = setTimeout(go, IDLE); }
         function go() {
           var t = st();
-          if (!t || document.hidden || (menu && !menu.hidden) || !inFilm()) return;
+          if (!t || document.hidden || (menu && menu.classList.contains('on')) || !inFilm()) return;
           var from = Math.max(window.scrollY, t.start), to = t.end, ms = FULL * (to - from) / (t.end - t.start), t0 = performance.now();
           if (ms < 300) return;
           running = true; root.classList.add('hp-autoplay'); root.style.scrollBehavior = 'auto';
@@ -192,8 +155,14 @@
     var ok = ends.length === 7, b1 = ok ? ends[1] / ends[6] : 2 / 9, b2 = ok ? ends[2] / ends[6] : 3 / 9;
     var RATES = [0.55, 0.4, 0.75], NAMES = ['Estate', 'Your builder', 'Estate'];
     var cap = document.createElement('div'); cap.className = 'hp-reel-cap';
-    var dots = document.createElement('div'); dots.className = 'hp-reel-dots'; dots.setAttribute('aria-hidden', 'true');
-    NAMES.forEach(function (n) { var s2 = document.createElement('span'); s2.innerHTML = '<i><b></b></i>' + n; dots.appendChild(s2); });
+    // The three segments are buttons: tap one and the film jumps back (or ahead) to the start of that stage.
+    var dots = document.createElement('div'); dots.className = 'hp-reel-dots'; dots.setAttribute('role', 'group'); dots.setAttribute('aria-label', 'Film stages');
+    NAMES.forEach(function (n, i) {
+      var s2 = document.createElement('button'); s2.type = 'button'; s2.innerHTML = '<i><b></b></i><span>' + n + '</span>';
+      var h = phases[i] && phases[i].querySelector('h3'); s2.setAttribute('aria-label', 'Play from: ' + (h ? h.textContent : n));
+      s2.addEventListener('click', function () { jump(i); });
+      dots.appendChild(s2);
+    });
     var segs = [].slice.call(dots.children);
     var intro = document.createElement('p'); intro.className = 'hp-reel-intro';
     intro.innerHTML = '<b>Why we start before the house</b><span>A 20-second film of the order we build in</span>';
@@ -265,6 +234,12 @@
         }, 2600);
       });
       v.addEventListener('error', function () { halt(); btn.hidden = true; stage.classList.remove('reel-playing'); show(-1, 0); v = null; });
+    }
+    function jump(k) {
+      if (!v || !v.duration) return;
+      clearTimeout(timer); stage.classList.remove('reel-wait');
+      try { v.currentTime = [0, b1, b2][k] * v.duration + 0.05; } catch (e) {}
+      userPaused = false; setBtn(true); show(k, 0); run();
     }
     function wake() { if (userPaused || !v) return; if (mode === 'play') run(); else begin(); }
     function sleep() { clearTimeout(timer); cancelAnimationFrame(raf); if (v && mode === 'play') v.pause(); }

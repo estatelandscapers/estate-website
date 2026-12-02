@@ -1293,3 +1293,21 @@ html.gs .prog{display:none!important}
 
 /* buttons: a press that you can feel */
 html.gs .btn:active{scale:.97}
+
+/* All finishes page: hero without a photo, one column set shared by every group table */
+.hero-solo .shell{grid-template-columns:minmax(0,820px)!important}
+.fin-h{font-size:clamp(1.15rem,1.6vw,1.4rem);margin:clamp(36px,5vw,56px) 0 14px}
+#compare h2 + .fin-h{margin-top:28px}
+.tierwrap.fin table{table-layout:fixed;width:100%}
+.tierwrap.fin th:first-child{width:22%}
+.tierwrap.fin tbody th a{display:block;color:var(--ink);text-decoration:none;font-weight:600}
+.tierwrap.fin tbody th a:hover{color:var(--blue)}
+.tierwrap.fin tbody th span{display:block;font-weight:500;color:var(--label);font-size:.875rem;margin-top:2px}
+#compare .bespoke{margin-top:28px}
+@media (max-width:700px){ .tierwrap.fin th:first-child{width:auto} .tierwrap.fin tbody th span{display:inline;margin:0 0 0 6px} .tierwrap.fin tbody th a{display:inline-block;padding:11px 0;margin:-11px 0} }
+
+/* Text: body copy is justified, with hyphenation and balanced last lines so no word is left alone on a line.
+   Centred blocks (dark close, infrastructure strip, estimator intro) and right-aligned figures keep their alignment. */
+main p, main li > p, main blockquote p, main figcaption, footer.foot p{text-align:justify;text-justify:inter-word;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:7 3 3;text-wrap:pretty}
+main h1, main h2, main h3{text-wrap:balance}
+.cta p, .infra p, .est-intro p{text-align:center}

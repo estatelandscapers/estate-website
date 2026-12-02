@@ -35,7 +35,7 @@ function pageSlug(p) { return p === '/' ? 'home' : p.replace(/^\/|\/$/g, '').rep
 // Visible breadcrumb trail on pages two or more levels deep. The JSON-LD
 // BreadcrumbList already exists on most; this is the human-readable half.
 const CRUMB_LABEL = { residential: 'Residential', turf: 'Turfing', 'decorative-pebbles': 'Decorative pebbles', 'concrete-driveways': 'Concrete works', commercial: 'Commercial', projects: 'Projects',
-  insights: 'Insights', areas: 'Service areas', 'retaining-walls': 'Retaining walls' };
+  insights: 'Insights', areas: 'Service areas', 'retaining-walls': 'Retaining walls', finishes: 'All finishes' };
 // Folders whose landing page lives at a different URL: link the crumb straight
 // there rather than through a redirect (Google flags "page with redirect").
 const CRUMB_HREF = { '/residential/turf': '/residential/turf-soft-landscaping' };
@@ -263,6 +263,8 @@ for (const f of walk(path.join(SRC, 'pages'))) {
   if (c.path === '/') {
     html = html.replace(/<link rel="stylesheet" href="\/assets\/home\/home\.css">/,
       () => '<style>' + fs.readFileSync(path.join(OUT, 'assets', 'home', 'home.css'), 'utf8') + '</style>');
+    html = html.replace(/<link rel="stylesheet" href="\/assets\/home\/mega\.css">/,
+      () => '<style>' + fs.readFileSync(path.join(OUT, 'assets', 'home', 'mega.css'), 'utf8') + '</style>');
     html = html.replace(/\/assets\/home\/(home\.js|scene\.js|boot\.js)(?!\?)/g,
       '/assets/home/$1?v=' + STAMP.replace(/[^0-9]/g, ''));
   }

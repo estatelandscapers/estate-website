@@ -75,14 +75,27 @@ function run() {
   });
 
   /* 3. Cards, steps, questions and rows arrive in a stagger, tipping up out of the page. */
-  var items = all('.card, .steps li, .faq li, .bespoke, .tierwrap, .g2 > div:not(.plate), .chips .chip, .facts > div, .gate > div, .review, .cmpcard, .statstrip li').filter(below);
+  /* 3a. Numbered steps always arrive in number order, 1 to the last, as one sequence per list
+     (row by row they could show step 7 before 4 to 6). On one-column phones each step comes in as it is reached. */
+  all('.steps').forEach(function (list) {
+    var lis = [].slice.call(list.children).filter(below); if (!lis.length) return;
+    g.set(lis, { y: 48, opacity: 0, rotationX: phone ? 0 : 7, transformPerspective: 1100, transformOrigin: '50% 0%', '--ln': 0 });
+    var oneCol = lis.length > 1 && Math.abs(lis[1].getBoundingClientRect().top - lis[0].getBoundingClientRect().top) > 4;
+    function show(els, d) {
+      g.to(els, { y: 0, opacity: 1, rotationX: 0, duration: 0.9, ease: EASE, stagger: 0.12, delay: d || 0, clearProps: 'transform,opacity' });
+      g.to(els, { '--ln': 1, duration: 0.9, ease: 'power3.inOut', stagger: 0.12, delay: (d || 0) + 0.1 });
+    }
+    if (oneCol) lis.forEach(function (li) { ST.create({ trigger: li, start: 'top 92%', once: true, onEnter: function () { show([li]); } }); });
+    else ST.create({ trigger: list, start: 'top 85%', once: true, onEnter: function () { show(lis); } });
+  });
+  var items = all('.card, .faq li, .bespoke, .tierwrap, .g2 > div:not(.plate), .chips .chip, .facts > div, .gate > div, .review, .cmpcard, .statstrip li').filter(below);
   if (items.length) {
     g.set(items, { y: 64, opacity: 0, rotationX: phone ? 0 : 7, transformPerspective: 1100, transformOrigin: '50% 0%' });
-    items.forEach(function (el) { if (el.matches('.steps li, .faq li')) g.set(el, { '--ln': 0 }); });
+    items.forEach(function (el) { if (el.matches('.faq li')) g.set(el, { '--ln': 0 }); });
     ST.batch(items, { start: 'top 90%', once: true, interval: 0.1, batchMax: 6,
       onEnter: function (batch) {
         g.to(batch, { y: 0, opacity: 1, rotationX: 0, duration: 1.1, ease: EASE, stagger: 0.1, overwrite: true, clearProps: 'transform,opacity' });
-        var lines = batch.filter(function (el) { return el.matches('.steps li, .faq li'); });
+        var lines = batch.filter(function (el) { return el.matches('.faq li'); });
         if (lines.length) g.to(lines, { '--ln': 1, duration: 1.1, ease: 'power3.inOut', stagger: 0.12, delay: 0.1 });
       } });
   }

@@ -279,13 +279,26 @@ window.elAttribution = function () {
   var mega = document.getElementById('mega');
   var close = document.getElementById('megaclose');
   if (!btn || !mega || !close) return;
+  // While it is open, everything behind it is inert and Tab stays inside the menu.
+  var outside = [].filter.call(document.body.children, function (el) { return el !== mega && el.tagName !== 'SCRIPT'; });
+  btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-controls', 'mega'); btn.setAttribute('aria-expanded', 'false');
   function setOpen(open) {
     mega.classList.toggle('on', open);
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     document.body.style.overflow = open ? 'hidden' : '';
-    if (open) close.focus(); else btn.focus();
+    outside.forEach(function (el) { if (open) el.setAttribute('inert', ''); else el.removeAttribute('inert'); });
+    if (open) { mega.scrollTop = 0; close.focus(); } else btn.focus();
   }
-  btn.addEventListener('click', function () { setOpen(true); showPane(0); });
+  btn.addEventListener('click', function (e) { e.preventDefault(); setOpen(true); showPane(0); });
+  if (btn.tagName === 'A') btn.addEventListener('keydown', function (e) { if (e.key === ' ') { e.preventDefault(); setOpen(true); showPane(0); } });
+  mega.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab') return;
+    var f = [].filter.call(mega.querySelectorAll('a[href], button, input'), function (el) { return el.offsetParent !== null && el.getBoundingClientRect().width > 0; });
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
   close.addEventListener('click', function () { setOpen(false); });
   // On phones the menu is three windows: Start, Residential, Commercial & company. It always
   // opens on Start; swipe, or tap a name, to move. The names follow the scroll position.
@@ -300,6 +313,7 @@ window.elAttribution = function () {
     if (e.key === 'Escape' && mega.classList.contains('on')) setOpen(false);
   });
   mega.addEventListener('click', function (e) { if (e.target.closest('a')) setOpen(false); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted && mega.classList.contains('on')) setOpen(false); });   // back/forward cache
 })();
 
 // The floating "Online estimate" button stays out of the way while the page's own estimate
@@ -356,8 +370,15 @@ window.elAttribution = function () {
 (function () {
   var grid = document.getElementById('igfeed');
   if (!grid) return;
+  // A reel whose Instagram cover was not returned by the API comes back as an automatic video frame
+  // (path /t15.5256-10/), often a black opening frame. Use a saved cover for it when there is one
+  // (/assets/img/instagram/<post code>.jpg, listed here), otherwise skip it and show the next post.
+  var COVERS = {};
+  function code(u) { var m = /\/(?:p|reel)\/([^\/?#]+)/.exec(u || ''); return m ? m[1] : ''; }
   function render(posts) {
     if (!posts || !posts.length) return false;
+    posts = posts.map(function (p) { var c = COVERS[code(p.permalink)]; return c ? { image: c, permalink: p.permalink, caption: p.caption } : p; })
+      .filter(function (p) { return p.image && !/\/t15\.5256-10\//.test(p.image); });
     var plates = grid.querySelectorAll('.plate');
     posts.slice(0, plates.length).forEach(function (p, i) {
       if (!p.image || !p.permalink) return;

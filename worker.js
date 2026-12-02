@@ -56,7 +56,9 @@ async function refreshFeed(env) {
       permalink: m.permalink,
       caption: (m.caption || '').split('\n')[0].slice(0, 140),
     }))
-    .filter((p) => p.image && p.permalink);
+    // Reels whose cover the API does not return come back as an automatic video frame (often black):
+    // leave those out so the site shows posts with a proper cover.
+    .filter((p) => p.image && p.permalink && !/\/t15\.5256-10\//.test(p.image));
 
   await env.IG.put(CACHE_KEY, JSON.stringify({ posts, updated: new Date().toISOString() }));
   return { ok: true, count: posts.length };

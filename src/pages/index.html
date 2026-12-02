@@ -32,6 +32,7 @@
 <link rel="preload" as="image" type="image/webp" href="/assets/home/build/yard-7-1376.webp" media="(max-width: 860px)" fetchpriority="high"><link rel="preload" media="(min-width: 861px)" as="image" type="image/webp" imagesrcset="/assets/home/build/yard-7-800.webp 800w, /assets/home/build/yard-7-1100.webp 1100w, /assets/home/build/yard-7-1376.webp 1376w, /assets/home/build/yard-7-1920.webp 1920w, /assets/home/build/yard-7-2560.webp 2560w" imagesizes="100vw" fetchpriority="high">
 <script src="/assets/home/boot.js"></script>
 <link rel="stylesheet" href="/assets/home/home.css">
+<link rel="stylesheet" href="/assets/home/mega.css">
 </head>
 <body class="hp">
 <a class="hp-skip" href="#main">Skip to content</a>
@@ -47,63 +48,12 @@
     </nav>
     <div class="hp-head-act">
       <a class="hp-btn hp-btn-sm" href="/residential/quote/">10-minute estimate</a>
-      <a class="hp-menubtn" id="hp-menubtn" href="#site-links"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M0 1h20M0 7h20M0 13h20" stroke="currentColor" stroke-width="1.8"/></svg><span>Menu</span></a>
+      <a class="hp-menubtn" id="megabtn" href="#site-links"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M0 1h20M0 7h20M0 13h20" stroke="currentColor" stroke-width="1.8"/></svg><span>Menu</span></a>
     </div>
   </div>
 </header>
 
-<div class="hp-menu" id="hp-menu" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
-  <div class="hp-menu-top">
-    <img src="/assets/logo-horizontal.png" srcset="/assets/img/r/logo-horizontal-480.webp 480w" sizes="170px" width="640" height="115" alt="" loading="lazy">
-    <button type="button" class="hp-menu-close" id="hp-menuclose">Close</button>
-  </div>
-  <div class="hp-menu-body">
-    <form class="hp-search" role="search" id="msearch" autocomplete="off">
-      <label for="mq">Search the site</label>
-      <div class="hp-search-row"><input id="mq" type="search" placeholder="Retaining walls, turf, driveways"><button type="submit">Search</button></div>
-    </form>
-    <div class="hp-search-results" id="msresults" hidden></div>
-    <div class="hp-menu-cols">
-      <div>
-        <h2>Residential landscaping, Sydney</h2>
-        <a href="/residential/">Residential overview</a>
-        <a href="/residential/quote/">Online estimate</a>
-        <a href="/residential/new-build-landscaping/">New build landscaping</a>
-        <a href="/residential/landscape-design/">Design</a>
-        <a href="/residential/bespoke/">Bespoke</a>
-        <a href="/residential/retaining-walls/">Retaining walls</a>
-        <a href="/residential/turf-soft-landscaping/">Turfing</a>
-        <a href="/residential/care/">Aftercare</a>
-        <a href="/residential/#services">All services</a>
-        <a href="/areas/">Areas we work in</a>
-        <a href="/residential/garden-care/">DIY garden care guide</a>
-      </div>
-      <div>
-        <h2>Commercial in NSW and Queensland</h2>
-        <a href="/commercial/">Commercial landscaping</a>
-        <a href="/commercial/builders-developers/">Builders and developers</a>
-        <a href="/commercial/councils-government/">Councils and government</a>
-        <a href="/commercial/strata-body-corporate/">Strata and body corporate</a>
-        <a href="/commercial/commercial-property/">Commercial property</a>
-        <a href="/commercial/capabilities/">Capability statement</a>
-      </div>
-      <div>
-        <h2>Company</h2>
-        <a href="/projects/">Projects</a>
-        <a href="/the-estate-standard/">The Estate Standard</a>
-        <a href="/insights/why-compliance-matters/">Why compliance matters</a>
-        <a href="/about/">About</a>
-        <a href="/insights/">Insights</a>
-        <a href="/contact/">Contact</a>
-      </div>
-    </div>
-    <p class="hp-menu-lic">Licensed Landscapers. LIC 487076C. Landscape Association 41219. Est. 2019. 300+ projects delivered.</p>
-    <div class="hp-menu-cta">
-      <a class="hp-btn" href="/residential/quote/">Get my 10-minute estimate</a>
-      <a class="hp-btn hp-btn-line" href="/commercial/tender/">Commercial tenders</a>
-    </div>
-  </div>
-</div>
+{{include mega}}
 
 <main id="main">
 
@@ -251,7 +201,7 @@
     <h2 id="hp-paths-h">Licensed landscapers for Sydney homes and commercial sites</h2>
     <div class="hp-intro-tx">
       <p class="hp-say">Estate Landscapers is a licensed landscaping company based in the Hills Shire. We design, build and care for residential landscapes across Greater Sydney, and deliver landscape construction for commercial, industrial and government projects across NSW and QLD. Licensed (LIC 487076C), insured and a Landscape Association member, with 300+ projects delivered since 2019.</p>
-      <p class="hp-intro-note">Where a wall or drain needs engineering, inspection or certification, we plan for it and hand over the paperwork. Read <a href="/the-estate-standard/">The Estate Standard</a> and <a href="/insights/why-compliance-matters/">why compliance matters</a>. See more finished yards in <a href="/projects/">our projects</a>.</p>
+      <p class="hp-intro-note">Where a wall or drain needs engineering, inspection or certification, we plan for it and hand over the paperwork. Read <a href="/the-estate-standard/">The Estate Standard</a> and <a href="/insights/why-compliance-matters/">why compliance matters</a>. <span class="hp-nl">See more finished yards in <a href="/projects/">our projects</a>.</span></p>
     </div>
   </div>
 </section>
@@ -327,35 +277,35 @@
 <section class="hp-yard" aria-labelledby="hp-build-h">
   <div class="hp-wrap hp-yard-grid">
     <figure class="hp-yard-ph">
-      <span class="hp-frame hp-zoom"><img src="/assets/home/build/yard-frontage-1376.webp" srcset="/assets/home/build/yard-frontage-800.webp 800w, /assets/home/build/yard-frontage-1376.webp 1376w, /assets/home/build/yard-frontage-1600.webp 1600w" sizes="(max-width: 860px) 100vw, 60vw" width="1600" height="800" alt="Front of a new two-storey home with a stone feature wall, slatted timber front fence, sculpted trees, lavender and low planting, a concrete driveway and lawn verges" loading="lazy" decoding="async"><i class="hp-ring" aria-hidden="true"></i></span>
+      <span class="hp-frame hp-zoom"><img src="/assets/home/build/yard-pergola-1376.webp" srcset="/assets/home/build/yard-pergola-800.webp 800w, /assets/home/build/yard-pergola-1376.webp 1376w, /assets/home/build/yard-pergola-1920.webp 1920w" sizes="(max-width: 860px) 100vw, 60vw" width="2000" height="1116" alt="Back yard with lawn, sandstone retaining walls, wide steps, a composite deck and a timber pergola over an outdoor kitchen" loading="lazy" decoding="async"><i class="hp-ring" aria-hidden="true"></i></span>
       <span class="hp-tag">The finished yard</span>
     </figure>
     <div class="hp-yard-tx">
       <h2 id="hp-build-h">What we can build</h2>
       <p class="hp-sub">Design, build and care. Most yards need several of these at once, so we build them in the right order, as one landscape construction job with one team.</p>
       <dl class="hp-rows">
-        <div data-view="lawn" data-x="66" data-y="88" data-s="1.8">
+        <div data-view="lawn" data-x="30" data-y="82" data-s="1.8">
           <dt>Lawns and gardens</dt>
           <dd>New turf on prepared soil, garden beds, planting and watering systems.
             <span class="hp-links"><a href="/residential/turf-soft-landscaping/">Turf</a><a href="/residential/planting-gardens/">Planting and gardens</a><a href="/residential/irrigation/">Irrigation</a></span></dd>
         </div>
-        <div data-view="drive" data-x="12" data-y="88" data-s="1.9">
-          <dt>Driveways and paths</dt>
+        <div data-view="drive" data-x="62" data-y="80" data-s="1.9">
+          <dt>Steps, paths and driveways</dt>
           <dd>Concrete driveways and crossovers, paving, steps and side access.
             <span class="hp-links"><a href="/residential/concrete-driveways/">Concrete driveways</a><a href="/residential/paving/">Paving</a></span></dd>
         </div>
-        <div data-view="wall" data-x="29" data-y="82" data-s="2.1">
+        <div data-view="wall" data-x="22" data-y="62" data-s="2.1">
           <dt>Retaining walls and drainage</dt>
           <dd>Levelling the block, holding it up and getting water away from the house.
             <span class="hp-links"><a href="/residential/retaining-walls/">Retaining walls</a><a href="/residential/landscape-drainage/">Drainage</a><a href="/residential/earthworks-excavation/">Earthworks</a></span></dd>
         </div>
-        <div data-view="deck" data-x="90" data-y="80" data-s="1.9">
+        <div data-view="deck" data-x="70" data-y="44" data-s="1.9">
           <dt>Fences, decks and outdoor areas</dt>
           <dd>Boundary fences and gates, decks, pergolas and places to sit outside.
             <span class="hp-links"><a href="/residential/fencing-gates/">Fencing and gates</a><a href="/residential/decking-outdoor-structures/">Decks and outdoor structures</a></span></dd>
         </div>
       </dl>
-      <p class="hp-also">Need a plan first? We offer <a href="/residential/landscape-design/">landscape design</a>. After handover, <a href="/residential/care/">aftercare</a> is available for yards we have built. We do not take on general garden maintenance. <a href="/residential/">See everything we do for homes</a>.</p>
+      <p class="hp-also">Need a plan first? We offer <a href="/residential/landscape-design/">landscape design</a>. After handover, <a href="/residential/care/">care</a> is available for yards we have built. We do not take on general garden maintenance. <a href="/residential/">See everything we do for homes</a>.</p>
     </div>
   </div>
 </section>
@@ -436,7 +386,7 @@
             <li><a href="/residential/landscape-design/">Design</a></li><li><a href="/residential/bespoke/">Bespoke</a></li>
             <li><a href="/residential/#services">All services</a></li>
             <li><a href="/residential/pools/">Pools</a></li>
-            <li><a href="/residential/care/">Aftercare</a></li>
+            <li><a href="/residential/care/">Care</a></li>
             <li><a href="/residential/garden-care/">DIY garden care guide</a></li>
             <li><a href="/areas/">Areas we work in</a></li>
             <li><a href="/residential/quote/">Online estimate</a></li>
