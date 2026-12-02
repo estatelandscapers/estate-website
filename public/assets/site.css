@@ -1227,3 +1227,69 @@ a.card:hover .plate img{transform:scale(1.05)}
 
 /* The scrollbar keeps its space when the menu locks the page, so the header (and its logo) never shifts sideways. */
 html{scrollbar-gutter:stable}
+
+/* =====================================================================
+   MOTION, second pass: bolder and more interactive. Same rules as before:
+   nothing that is on screen hides; every effect ends in the normal layout;
+   Reduce Motion gets none of it.
+   ===================================================================== */
+@keyframes mUp{from{opacity:0;transform:translateY(38px)}}
+@keyframes mOpen{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes mSettle{from{transform:scale(1.2)}}
+@media (prefers-reduced-motion:no-preference){
+  /* page opening, on first paint (CSS, so it never waits for a script): the hero's lines rise in turn
+     and its photo opens from the top. "backwards" fill: once done, the element is fully back to normal. */
+  html.js .hero .shell > div:first-child > *{animation:mUp 1s cubic-bezier(.16,.84,.24,1) backwards}
+  html.js .hero .shell > div:first-child > :nth-child(1){animation-delay:.05s}
+  html.js .hero .shell > div:first-child > :nth-child(2){animation-delay:.15s}
+  html.js .hero .shell > div:first-child > :nth-child(3){animation-delay:.27s}
+  html.js .hero .shell > div:first-child > :nth-child(4){animation-delay:.38s}
+  html.js .hero .shell > div:first-child > :nth-child(n+5){animation-delay:.46s}
+  html.js .hero .plate{animation:mOpen 1.25s cubic-bezier(.76,0,.24,1) .12s backwards}
+  html.js .hero .plate > img{animation:mSettle 1.9s cubic-bezier(.16,.84,.24,1) .12s backwards}
+  html.js .creds li{animation:mUp .9s cubic-bezier(.16,.84,.24,1) backwards}
+  html.js .creds li:nth-child(1){animation-delay:.5s}
+  html.js .creds li:nth-child(2){animation-delay:.58s}
+  html.js .creds li:nth-child(3){animation-delay:.66s}
+  html.js .creds li:nth-child(n+4){animation-delay:.74s}
+}
+
+/* headings split into words by the motion script; each word rises out of its own line */
+.w{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .04em .12em;margin:0 -.04em -.12em}
+.w > span{display:inline-block}
+
+/* section labels carry a short rule that draws in with the heading */
+.band .shell > .eyebrow::before{content:"";display:inline-block;width:28px;height:2px;border-radius:2px;background:currentColor;
+  vertical-align:middle;margin:-.18em 12px 0 0;transform-origin:left center;transform:scaleX(var(--ln,1))}
+
+/* steps and questions: their dividing lines draw across as they arrive */
+.steps li,.faq li{position:relative}
+.steps li{border-top-color:transparent}
+.steps li::after{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:var(--ink);transform-origin:left;transform:scaleX(var(--ln,1))}
+.faq li{border-top-color:transparent}
+.faq li::after{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:var(--line);transform-origin:left;transform:scaleX(var(--ln,1))}
+
+/* scroll progress: a thin blue line along the bottom of the header (replaces the phone side bar) */
+.hd-prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--blue);transform-origin:left;transform:scaleX(0);pointer-events:none}
+html.gs .prog{display:none!important}
+
+/* cards: tilt towards the pointer with a soft light across the face (mouse and trackpad only) */
+@media (hover:hover) and (pointer:fine){
+  html.gs .card{transition:border-color .3s,box-shadow .3s;transform-style:preserve-3d}
+  html.gs a.card:hover{transform:none}
+  html.gs a.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;
+    background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.55),transparent 45%)}
+  html.gs a.card:hover::after{opacity:1}
+  html.gs a.card{position:relative}
+  /* tier tables: the row under the pointer lifts out */
+  .tiers tbody tr{transition:background-color .25s}
+  .tiers tbody tr:hover{background:var(--paper)}
+}
+
+/* closing call to action: a blue glow that follows the pointer and drifts with the scroll */
+.cta{position:relative;overflow:hidden;isolation:isolate}
+.cta::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60vmax circle at var(--gx,50%) var(--gy,120%),rgba(30,91,255,.30),rgba(30,91,255,0) 55%)}
+
+/* buttons: a press that you can feel */
+html.gs .btn:active{scale:.97}
