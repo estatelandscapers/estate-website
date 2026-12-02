@@ -2,7 +2,7 @@
 
 Save an image as `public/assets/img/<name>.jpg` (or .webp/.png), push, and it
 appears in its slot automatically on the next build. This file regenerates on
-every build and ticks itself: 164 of 211 slots filled.
+every build and ticks itself: 165 of 212 slots filled.
 
 Best size: 1600px wide, JPG/WebP, under 400 KB (squoosh.app does this in-browser).
 Height is flexible — every slot crops to fit, so keep the subject centred.
@@ -338,6 +338,10 @@ added to the image sitemap automatically.
 ## /residential/artificial-turf/
 
 - [x] `residential-artificial-turf-hero.jpg` — Artificial turf laid on a compacted base, join invisible
+
+## /residential/bespoke/
+
+- [x] `project-north-kellyville-boutique-home-landscaping-hero.jpg` — A finished boutique home frontage: cobblestone driveway and Sir Grange lawn
 
 ## /residential/care/
 
