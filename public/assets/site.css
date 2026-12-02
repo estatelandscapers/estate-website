@@ -1113,8 +1113,8 @@ footer.foot{background:var(--night);color:#C9C5BD;border-top:0;padding:clamp(44p
 .mega-brand a{color:var(--ink)}
 .mega-brand .cred{font-size:.75rem;letter-spacing:0;text-transform:none;font-weight:500}
 body:has(.hd) .mega-top{width:var(--shell);height:var(--headh);padding:0}
-body:has(.hd) .mega-top>a img{width:190px}
-@media (max-width:900px){ body:has(.hd) .mega-top{height:auto;padding:12px 0} }
+@media (min-width:861px){ body:has(.hd) .mega-top>a img{width:190px} }
+@media (max-width:900px){ body:has(.hd) .mega-top{height:auto;padding:0 0 12px;grid-template-rows:var(--headh) auto;row-gap:0;align-items:center} }
 
 /* sentence-case labels everywhere (the homepage never shouts) */
 .review .who,.review .job,.review a,.slot b,.stepbar span,legend,.field label,.fd-row .k,.fd-hint,.fdh-top .r,.fdh-cap span,
@@ -1224,3 +1224,6 @@ a.card:hover .plate img{transform:scale(1.05)}
 
 /* "We'll refer you on" note: a quiet line under the list (it shares the class name "foot" with the footer) */
 .gate .foot{border-top:1px solid var(--line);padding:16px 0 0;margin-top:18px;background:none;font-size:.875rem;line-height:1.6;color:var(--body)}
+
+/* The scrollbar keeps its space when the menu locks the page, so the header (and its logo) never shifts sideways. */
+html{scrollbar-gutter:stable}

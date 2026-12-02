@@ -1270,3 +1270,6 @@ body.hp{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6
 }
 /* phones: the review link gets a taller touch area without moving the layout */
 @media (max-width:760px){a[href*="search.google.com/local/reviews"]{display:inline-block;padding:10px 0;margin:-10px 0}}
+
+/* The scrollbar keeps its space when the menu locks the page, so the header (and its logo) never shifts sideways. */
+html{scrollbar-gutter:stable}
