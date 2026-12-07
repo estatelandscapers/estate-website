@@ -91,9 +91,9 @@
       var saved = !!S.token || S.screen === 'code';
       var m = document.createElement('div'); m.className = 'est-leave'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
       m.innerHTML = '<div class="est-leave-box"><h2>' + (saved ? 'Leave your estimate?' : 'Leave now? Your details will be lost.') + '</h2><p>' +
-        (S.token ? 'Your answers so far are saved. To pick up where you left off, use the 4-digit code we emailed you. You will not see your price range until you finish.'
-               : saved ? 'Your 4-digit code is in your email. Use it any time to come back and answer the questions. You will not see your price range until you finish.'
-               : 'Nothing is saved until you enter the code we email you, so what you have typed will be cleared. It takes under 10 minutes to see your price range.') +
+        (S.token ? 'Your answers so far are saved. To pick up where you left off, use the 4-digit code we sent you. You will not see your price range until you finish.'
+               : saved ? 'Your 4-digit code is in your email and your texts. Use it any time to come back and answer the questions. You will not see your price range until you finish.'
+               : 'Nothing is saved until you enter the code we send you, so what you have typed will be cleared. It takes under 10 minutes to see your price range.') +
         '</p><div class="est-leave-row"><button type="button" class="btn" id="lStay">Keep going</button><button type="button" class="btn btn-o" id="lGo">Leave anyway</button></div></div>';
       document.body.appendChild(m);
       var close = function () { m.remove(); };
@@ -148,28 +148,30 @@
     setScreen('gate');
     mode = mode || (S.email ? 'code' : 'code');
     var codeForm = '<p class="eyebrow">Free online estimate</p><h1>Enter your 4-digit code</h1>' +
-      '<p class="est-hint">It is in the email we sent you. Your answers are saved, so you can come back any time.</p>' +
+      '<p class="est-hint">It is in the email and the text we sent you. Your answers are saved, so you can come back any time.</p>' +
       (msg ? '<p class="est-err">' + esc(msg) + '</p>' : '') +
       '<div class="field"><label for="gEmail">Email the code was sent to</label><input id="gEmail" type="email" inputmode="email" autocomplete="email" value="' + esc(S.email) + '" placeholder="you@example.com"></div>' +
       '<div class="field"><label for="gCode">Access code</label><input id="gCode" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" class="est-code" placeholder="0000"></div>' +
       '<div class="btn-row"><button type="button" class="btn" id="gGo">Continue</button></div>' +
       '<p class="est-links"><a href="#" id="gNo">I don\'t have a code yet</a> · <a href="#" id="gResend">Resend my code</a></p>';
     var getForm = '<p class="eyebrow">Free online estimate</p><h1>Get your code</h1>' +
-      '<p class="est-hint">We email you a 4-digit code straight away. It opens the estimator, and your answers are saved as you go.</p>' +
+      '<p class="est-hint">We send you a 4-digit code straight away, by email and by text if you give your mobile. It opens the estimator, and your answers are saved as you go.</p>' +
       (msg ? '<p class="est-err">' + esc(msg) + '</p>' : '') +
       '<div class="field"><label for="sName">Your name</label><input id="sName" autocomplete="name"></div>' +
       '<div class="field"><label for="sEmail">Email</label><input id="sEmail" type="email" inputmode="email" autocomplete="email" value="' + esc(S.email) + '"></div>' +
       '<div class="field"><label for="sPhone">Mobile <span class="opt">optional</span></label><input id="sPhone" type="tel" inputmode="tel" autocomplete="tel"></div>' +
       '<div class="field"><label for="sSuburb">Suburb</label><input id="sSuburb" autocomplete="address-level2"></div>' +
       '<input type="text" name="website" id="sWeb" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">' +
-      '<div class="btn-row"><button type="button" class="btn" id="sGo">Email me the code</button></div>' +
+      '<div class="btn-row"><button type="button" class="btn" id="sGo">Send me the code</button></div>' +
       '<p class="est-links"><a href="#" id="sHave">I already have a code</a></p>';
     h(frame({ body: mode === 'get' ? getForm : codeForm }));
     if (mode === 'get') {
       document.getElementById('sHave').addEventListener('click', function (e) { e.preventDefault(); gate(null, 'code'); });
       document.getElementById('sGo').addEventListener('click', function () {
         var b = { name: document.getElementById('sName').value.trim(), email: document.getElementById('sEmail').value.trim(), phone: document.getElementById('sPhone').value.trim(), suburb: document.getElementById('sSuburb').value.trim(), website: document.getElementById('sWeb').value };
-        if (!b.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email)) return gate('Your name and a valid email are needed: the code is emailed to you.', 'get');
+        if (!b.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email)) return gate('Your name and a valid email are needed: the code is sent to you.', 'get');
+        if (b.phone && !mobile(b.phone)) return gate(MOBILE_MSG, 'get');
+        if (b.phone) b.phone = mobile(b.phone);
         this.disabled = true; this.textContent = 'Sending…';
         api('/start', b).then(function (r) { S.email = b.email; ga('estimate_code_requested'); conv('lead', b); meta('lead'); sent(r.email); })
           .catch(function (e) { if (!e.paused) gate(e.message, 'get'); });
@@ -183,7 +185,7 @@
       });
       var go = function () {
         var em = document.getElementById('gEmail').value.trim(), code = document.getElementById('gCode').value.replace(/\D/g, '');
-        if (!em || code.length !== 4) return gate('Enter the email and the 4-digit code from it.');
+        if (!em || code.length !== 4) return gate('Enter your email and the 4-digit code we sent you.');
         document.getElementById('gGo').disabled = true;
         api('/auth', { code: code, email: em, vk: S.vk, touch: 'ontouchstart' in window }).then(function (r) {
           S.token = r.token; try { sessionStorage.setItem('el_est_token', r.token); } catch (x) {}
@@ -200,8 +202,8 @@
   }
   function sent(masked) {
     setScreen('gate');
-    h(frame({ body: '<p class="eyebrow">Check your email</p><h1>Your code is on its way</h1>' +
-      '<p class="est-hint">We sent a 4-digit code to <b>' + esc(masked || S.email) + '</b>. It can take a minute. Check junk if it is not there.</p>' +
+    h(frame({ body: '<p class="eyebrow">Check your email and phone</p><h1>Your code is on its way</h1>' +
+      '<p class="est-hint">We sent a 4-digit code to <b>' + esc(masked || S.email) + '</b>, and by text if you gave your mobile. It can take a minute. Check junk if the email is not there.</p>' +
       '<div class="btn-row"><button type="button" class="btn" id="sBack">I have the code</button></div>' }));
     document.getElementById('sBack').addEventListener('click', function () { gate(null, 'code'); });
   }
@@ -220,25 +222,36 @@
     document.getElementById('iGo').addEventListener('click', function () { details(); });
     document.getElementById('iGuide').addEventListener('click', function (e) { e.preventDefault(); guide(function () { intro(); }); });
   }
+  // An Australian mobile: 04 and eight more digits (10 in all). Spaces, dashes and a
+  // +61 / 61 prefix are accepted and tidied to 04XXXXXXXX. Returns '' when it is not one.
+  function mobile(v) {
+    var d = String(v || '').replace(/\D/g, '');
+    if (/^614\d{8}$/.test(d)) d = '0' + d.slice(2);
+    else if (/^6104\d{8}$/.test(d)) d = d.slice(2);
+    return /^04\d{8}$/.test(d) ? d : '';
+  }
+  var MOBILE_MSG = 'Please enter a valid Australian mobile number: 10 digits starting with 04, for example 0412 345 678.';
   function details(msg, keep) {
     setScreen('details');
     keep = keep || {};
     var body = '<p class="est-sec">Your details</p><h2 class="est-q">Who are we quoting for?</h2>' +
       (msg ? '<p class="est-err">' + esc(msg) + '</p>' : '') +
       '<div class="field"><label for="dName">Your name</label><input id="dName" autocomplete="name" value="' + esc(keep.name || '') + '"></div>' +
-      '<div class="field"><label for="dPhone">Phone</label><input id="dPhone" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(keep.phone || '') + '"><span class="est-fine">We call to confirm the details before your quote.</span></div>' +
+      '<div class="field"><label for="dPhone">Phone</label><input id="dPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="04XX XXX XXX" value="' + esc(keep.phone || '') + '"><span class="est-fine">Your mobile. We text your code here and call to confirm the details before your quote.</span></div>' +
       '<div class="field"><label for="dEmail">Email</label><input id="dEmail" type="email" inputmode="email" autocomplete="email" value="' + esc(keep.email || S.email) + '"><span class="est-fine">Your ballpark and your quote go here.</span></div>' +
       '<div class="field"><label for="dSuburb">Suburb</label><input id="dSuburb" autocomplete="address-level2" value="' + esc(keep.suburb || '') + '"></div>' +
       '<div class="field"><label for="dAddr">Site address <span class="opt">optional</span></label><input id="dAddr" autocomplete="street-address" value="' + esc(keep.address || '') + '" placeholder="If you have it"></div>' +
       '<input type="text" name="website" id="dWeb" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">' +
       '<p class="est-fine">By continuing you agree to be contacted about your enquiry. Details go to our team only, see the <a href="/privacy/">privacy policy</a>.</p>';
-    h(frame({ count: 'Your details', pct: 4, body: body, foot: BTN('dBack', 'Back', true) + BTN('dGo', 'Email me the code') }));
+    h(frame({ count: 'Your details', pct: 4, body: body, foot: BTN('dBack', 'Back', true) + BTN('dGo', 'Send me the code') }));
     document.getElementById('dBack').addEventListener('click', function () { intro(); });
     document.getElementById('dName').focus();
     document.getElementById('dGo').addEventListener('click', function () {
       var b = { name: document.getElementById('dName').value.trim(), phone: document.getElementById('dPhone').value.trim(), email: document.getElementById('dEmail').value.trim(),
         suburb: document.getElementById('dSuburb').value.trim(), address: document.getElementById('dAddr').value.trim(), website: document.getElementById('dWeb').value, vk: S.vk, touch: 'ontouchstart' in window };
-      if (!b.name || !b.phone || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email) || !b.suburb) return details('Your name, phone, a valid email and your suburb are needed so we can save your answers and call you back.', b);
+      if (!b.name || !b.phone || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email) || !b.suburb) return details('Your name, mobile, a valid email and your suburb are needed so we can save your answers and call you back.', b);
+      if (!mobile(b.phone)) return details(MOBILE_MSG, b);
+      b.phone = mobile(b.phone);
       var btn = this; btn.disabled = true; btn.textContent = 'One moment…';
       api('/start-now', b).then(function (r) {
         S.email = b.email; S.detail = b; ga('estimate_code_requested', { via: 'quote_page' }); conv('lead', b); meta('lead');
@@ -249,8 +262,8 @@
   // The code we just emailed is the gate: it proves the email is real before the questions start.
   function codeScreen(masked, msg) {
     setScreen('code');
-    var body = '<p class="est-sec">Check your email</p><h2 class="est-q">Enter the 4-digit code we just sent you.</h2>' +
-      '<p class="est-hint">It went to <b>' + esc(masked || S.email) + '</b>. It can take a minute; check junk if it is not there. The code also lets you come back later to change your answers.</p>' +
+    var body = '<p class="est-sec">Check your email and phone</p><h2 class="est-q">Enter the 4-digit code we just sent you.</h2>' +
+      '<p class="est-hint">It went to <b>' + esc(masked || S.email) + '</b> and by text to your mobile. It can take a minute; check junk if the email is not there. The code also lets you come back later to change your answers.</p>' +
       (msg ? '<p class="est-err">' + esc(msg) + '</p>' : '') +
       '<div class="field"><label for="cCode">Access code</label><input id="cCode" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" class="est-code" placeholder="0000"></div>' +
       '<p class="est-links"><a href="#" id="cResend">Resend the code</a> · <a href="#" id="cEdit">Wrong email? Change it</a></p>';
@@ -263,7 +276,7 @@
     });
     var go = function () {
       var code = inp.value.replace(/\D/g, '');
-      if (code.length !== 4) return codeScreen(masked, 'Enter the 4 digits from the email.');
+      if (code.length !== 4) return codeScreen(masked, 'Enter the 4 digits from the email or text.');
       document.getElementById('cGo').disabled = true;
       api('/auth', { code: code, email: S.email, vk: S.vk, touch: 'ontouchstart' in window }).then(function (r) {
         S.token = r.token; try { sessionStorage.setItem('el_est_token', r.token); } catch (x) {}
