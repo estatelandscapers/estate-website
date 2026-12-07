@@ -222,22 +222,23 @@
     document.getElementById('iGo').addEventListener('click', function () { details(); });
     document.getElementById('iGuide').addEventListener('click', function (e) { e.preventDefault(); guide(function () { intro(); }); });
   }
-  // An Australian mobile: 04 and eight more digits (10 in all). Spaces, dashes and a
-  // +61 / 61 prefix are accepted and tidied to 04XXXXXXXX. Returns '' when it is not one.
+  // An Australian phone number, 10 digits: a mobile (04) or a landline with its area code
+  // (02, 03, 07, 08). Spaces, dashes and a +61 / 61 prefix are accepted and tidied to
+  // 0XXXXXXXXX. Returns '' when it is not one.
   function mobile(v) {
     var d = String(v || '').replace(/\D/g, '');
-    if (/^614\d{8}$/.test(d)) d = '0' + d.slice(2);
-    else if (/^6104\d{8}$/.test(d)) d = d.slice(2);
-    return /^04\d{8}$/.test(d) ? d : '';
+    if (/^61[23478]\d{8}$/.test(d)) d = '0' + d.slice(2);
+    else if (/^610[23478]\d{8}$/.test(d)) d = d.slice(2);
+    return /^0[23478]\d{8}$/.test(d) ? d : '';
   }
-  var MOBILE_MSG = 'Please enter a valid Australian mobile number: 10 digits starting with 04, for example 0412 345 678.';
+  var MOBILE_MSG = 'Please enter a valid Australian phone number: 10 digits, a mobile starting with 04 (for example 0412 345 678) or a landline with its area code (for example 02 9876 5432).';
   function details(msg, keep) {
     setScreen('details');
     keep = keep || {};
     var body = '<p class="est-sec">Your details</p><h2 class="est-q">Who are we quoting for?</h2>' +
       (msg ? '<p class="est-err">' + esc(msg) + '</p>' : '') +
       '<div class="field"><label for="dName">Your name</label><input id="dName" autocomplete="name" value="' + esc(keep.name || '') + '"></div>' +
-      '<div class="field"><label for="dPhone">Phone</label><input id="dPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="04XX XXX XXX" value="' + esc(keep.phone || '') + '"><span class="est-fine">Your mobile. We text your code here and call to confirm the details before your quote.</span></div>' +
+      '<div class="field"><label for="dPhone">Phone</label><input id="dPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="04XX XXX XXX" value="' + esc(keep.phone || '') + '"><span class="est-fine">A mobile is best: we text your code to it. We call to confirm the details before your quote.</span></div>' +
       '<div class="field"><label for="dEmail">Email</label><input id="dEmail" type="email" inputmode="email" autocomplete="email" value="' + esc(keep.email || S.email) + '"><span class="est-fine">Your ballpark and your quote go here.</span></div>' +
       '<div class="field"><label for="dSuburb">Suburb</label><input id="dSuburb" autocomplete="address-level2" value="' + esc(keep.suburb || '') + '"></div>' +
       '<div class="field"><label for="dAddr">Site address <span class="opt">optional</span></label><input id="dAddr" autocomplete="street-address" value="' + esc(keep.address || '') + '" placeholder="If you have it"></div>' +
@@ -249,7 +250,7 @@
     document.getElementById('dGo').addEventListener('click', function () {
       var b = { name: document.getElementById('dName').value.trim(), phone: document.getElementById('dPhone').value.trim(), email: document.getElementById('dEmail').value.trim(),
         suburb: document.getElementById('dSuburb').value.trim(), address: document.getElementById('dAddr').value.trim(), website: document.getElementById('dWeb').value, vk: S.vk, touch: 'ontouchstart' in window };
-      if (!b.name || !b.phone || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email) || !b.suburb) return details('Your name, mobile, a valid email and your suburb are needed so we can save your answers and call you back.', b);
+      if (!b.name || !b.phone || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email) || !b.suburb) return details('Your name, phone, a valid email and your suburb are needed so we can save your answers and call you back.', b);
       if (!mobile(b.phone)) return details(MOBILE_MSG, b);
       b.phone = mobile(b.phone);
       var btn = this; btn.disabled = true; btn.textContent = 'One moment…';
@@ -263,7 +264,7 @@
   function codeScreen(masked, msg) {
     setScreen('code');
     var body = '<p class="est-sec">Check your email and phone</p><h2 class="est-q">Enter the 4-digit code we just sent you.</h2>' +
-      '<p class="est-hint">It went to <b>' + esc(masked || S.email) + '</b> and by text to your mobile. It can take a minute; check junk if the email is not there. The code also lets you come back later to change your answers.</p>' +
+      '<p class="est-hint">It went to <b>' + esc(masked || S.email) + '</b>, and by text if you gave a mobile. It can take a minute; check junk if the email is not there. The code also lets you come back later to change your answers.</p>' +
       (msg ? '<p class="est-err">' + esc(msg) + '</p>' : '') +
       '<div class="field"><label for="cCode">Access code</label><input id="cCode" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" class="est-code" placeholder="0000"></div>' +
       '<p class="est-links"><a href="#" id="cResend">Resend the code</a> · <a href="#" id="cEdit">Wrong email? Change it</a></p>';
