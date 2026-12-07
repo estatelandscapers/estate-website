@@ -238,7 +238,7 @@
     var body = '<p class="est-sec">Your details</p><h2 class="est-q">Who are we quoting for?</h2>' +
       (msg ? '<p class="est-err">' + esc(msg) + '</p>' : '') +
       '<div class="field"><label for="dName">Your name</label><input id="dName" autocomplete="name" value="' + esc(keep.name || '') + '"></div>' +
-      '<div class="field"><label for="dPhone">Phone</label><input id="dPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="04XX XXX XXX" value="' + esc(keep.phone || '') + '"><span class="est-fine">A mobile is best: we text your code to it. We call to confirm the details before your quote.</span></div>' +
+      '<div class="field"><label for="dPhone">Phone</label><input id="dPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="04XX XXX XXX" value="' + esc(keep.phone || '') + '"></div>' +
       '<div class="field"><label for="dEmail">Email</label><input id="dEmail" type="email" inputmode="email" autocomplete="email" value="' + esc(keep.email || S.email) + '"><span class="est-fine">Your ballpark and your quote go here.</span></div>' +
       '<div class="field"><label for="dSuburb">Suburb</label><input id="dSuburb" autocomplete="address-level2" value="' + esc(keep.suburb || '') + '"></div>' +
       '<div class="field"><label for="dAddr">Site address <span class="opt">optional</span></label><input id="dAddr" autocomplete="street-address" value="' + esc(keep.address || '') + '" placeholder="If you have it"></div>' +
