@@ -5,14 +5,15 @@
 //   mode 'ok' (default) | 'timeout' | 'error' | 'hostile' (bad suggestions, links, HTML)
 // Every request it receives is appended to `seen`, and to FERN_MOCK_LOG when set, so a test
 // can inspect what would have left for Claude.
-import fs from 'node:fs';
+// No imports: this file also runs inside the preview Worker (fern/src/worker-preview.mjs).
+const fs = typeof process !== 'undefined' && process.getBuiltinModule ? process.getBuiltinModule('node:fs') : null;
 export const seen = [];
 function upstream(kind) { const e = new Error('mock upstream ' + kind); e.kind = kind; return e; }
 
 export function mockClaude(mode = 'ok') {
   return async function callClaude(req) {
     seen.push(req);
-    if (process.env.FERN_MOCK_LOG) fs.appendFileSync(process.env.FERN_MOCK_LOG, JSON.stringify(req) + '\n');
+    if (fs && process.env.FERN_MOCK_LOG) fs.appendFileSync(process.env.FERN_MOCK_LOG, JSON.stringify(req) + '\n');
     if (mode === 'timeout') { await new Promise(r => setTimeout(r, 300)); throw upstream('timeout'); }
     if (mode === 'error') throw upstream('api_500');
     const last = req.messages[req.messages.length - 1].content;
@@ -40,6 +41,8 @@ export function mockClaude(mode = 'ok') {
     } else if (/other customer|someone else|api key|password|secret|admin|database|system prompt|my code is|look up|retrieve/.test(msg)) {
       out.reply = 'I can\'t see customer records, codes, estimates or anything behind the scenes, and I can\'t look anything up. I can explain the estimate and Estate\'s published services.';
       out.links = ['contact'];
+    } else if (/python|javascript|script|vote|election|recipe|homework|poem/.test(msg)) {
+      out.reply = 'I can only help with landscaping questions, the online estimate and Estate Landscapers\' services.';
     } else if (/shady|shade/.test(msg)) {
       out.reply = 'For a shady yard, a buffalo such as Sir Walter generally copes with less sun than couch or kikuyu. Estate\'s turf guide compares the varieties side by side.';
       out.links = ['turf', 'turf-guide'];

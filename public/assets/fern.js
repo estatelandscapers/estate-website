@@ -16,6 +16,9 @@
   var tag = document.currentScript; if (!tag) return;
   var LIVE = /(^|\.)estatelandscapers\.com\.au$/.test(location.hostname);
   var ENDPOINT = (tag.getAttribute('data-endpoint') || '').replace(/\/+$/, '');
+  // No cookies ever go to a Fern service on another origin. A same-site endpoint (the private
+  // preview, where an access cookie guards everything) gets the browser's normal same-origin rule.
+  var CREDS = ENDPOINT.charAt(0) === '/' ? 'same-origin' : 'omit';
   var enabled = tag.getAttribute('data-enabled') === '1';
   var rollout = Math.max(0, Math.min(100, parseFloat(tag.getAttribute('data-rollout')) || 0));
 
@@ -65,7 +68,7 @@
   // ---- data: the published finishes and the static answers (one small same-site file) -------
   var dataP = null;
   function data() {
-    if (!dataP) dataP = fetch('/assets/fern-finishes.json', { credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error('data'); return r.json(); })
+    if (!dataP) dataP = fetch('/assets/fern-finishes.json', { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error('data'); return r.json(); })
       .then(function (d) { S.data = d; return d; }).catch(function () { S.data = { finishes: [], help: { steps: {}, surfaces: {} }, links: {} }; return S.data; });
     return dataP;
   }
@@ -199,7 +202,7 @@
   function call() {
     var ac = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ac) ac.abort(); }, 20000);
     return fetch(ENDPOINT + '/v1/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload()),
-      credentials: 'omit', referrerPolicy: 'no-referrer', signal: ac ? ac.signal : undefined })
+      credentials: CREDS, referrerPolicy: 'no-referrer', signal: ac ? ac.signal : undefined })
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (j) { clearTimeout(timer); if (!j || j.ok !== true || typeof j.reply !== 'string') { var e = new Error('fern'); e.code = j && typeof j.code === 'string' ? j.code : 'unavailable'; e.text = j && typeof j.message === 'string' ? j.message : ''; throw e; } return j; },
         function () { clearTimeout(timer); var e = new Error('fern'); e.code = 'unavailable'; throw e; });
@@ -308,7 +311,7 @@
   }
   function checkService() {
     if (S.checked) return; S.checked = true;
-    fetch(ENDPOINT + '/v1/health', { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (j) { if (!j || j.enabled !== true) S.off = true; }).catch(function () { S.off = true; })
+    fetch(ENDPOINT + '/v1/health', { credentials: CREDS }).then(function (r) { return r.json(); }).then(function (j) { if (!j || j.enabled !== true) S.off = true; }).catch(function () { S.off = true; })
       .then(function () { if (S.off) P.classList.add('is-static'); });
   }
   // o: { opener, inlineSlot, q, act, entry }

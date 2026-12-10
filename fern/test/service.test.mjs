@@ -256,11 +256,26 @@ test('isolation: the Fern Worker config binds a rate limiter and nothing else, a
   const banned = ['kv_namespaces', 'd1_databases', 'r2_buckets', 'services', 'queues', 'durable_objects', 'hyperdrive', 'vectorize', 'vpc_services', 'analytics_engine_datasets', 'ai', 'browser', 'routes', 'route', 'triggers', 'unsafe'];
   for (const c of [cfg, ...Object.values(cfg.env)]) {
     for (const k of banned) assert.equal(c[k], undefined, k + ' must not be bound to Fern');
-    assert.equal(c.vars.FERN_ENABLED, '0'); assert.doesNotMatch(JSON.stringify(c), /sk-ant|IG_TOKEN|1bd6949b/);
+    assert.doesNotMatch(JSON.stringify(c), /sk-ant|IG_TOKEN|1bd6949b/);
   }
+  assert.equal(cfg.vars.FERN_ENABLED, '0', 'production ships switched off');
+  // The preview service is on, but has no public address: only the gated preview site reaches it.
+  assert.equal(cfg.env.preview.workers_dev, false); assert.equal(cfg.env.preview.preview_urls, false);
+  assert.equal(cfg.main, 'src/worker.mjs', 'production never uses the preview entry point');
+  assert.doesNotMatch(fs.readFileSync(path.join(here, '..', 'src', 'worker.mjs'), 'utf8'), /mock|Debug/, 'no mock or debug path in the production entry');
   assert.notEqual(cfg.name, 'estate-website');
   const site = fs.readFileSync(path.join(here, '..', '..', 'wrangler.jsonc'), 'utf8') + fs.readFileSync(path.join(here, '..', '..', 'worker.js'), 'utf8');
   assert.doesNotMatch(site, /ANTHROPIC|anthropic|fern/i, 'the website Worker holds no Fern key or code');
+});
+test('isolation: the preview site Worker can reach Fern and static files only, and never production systems', () => {
+  const dir = path.join(here, '..', '..', 'preview');
+  const cfg = JSON.parse(fs.readFileSync(path.join(dir, 'wrangler.jsonc'), 'utf8').replace(/\/\/.*$/gm, ''));
+  for (const k of ['kv_namespaces', 'd1_databases', 'r2_buckets', 'queues', 'durable_objects', 'hyperdrive', 'triggers', 'routes', 'route', 'vars']) assert.equal(cfg[k], undefined, k);
+  assert.deepEqual(cfg.services, [{ binding: 'FERN', service: 'estate-fern-preview' }]);
+  assert.notEqual(cfg.name, 'estate-website'); assert.equal(cfg.preview_urls, false);
+  const src = fs.readFileSync(path.join(dir, 'worker.mjs'), 'utf8');
+  assert.doesNotMatch(src, /quotes\.estatelandscapers|ANTHROPIC|IG_TOKEN|googletagmanager|fetch\(\s*['"`]https?:/, 'no production host, key or outbound fetch in the preview site Worker');
+  assert.match(src, /if \(!env\.PREVIEW_PASS \|\| env\.PREVIEW_PASS\.length < 8\) return loginPage\('', true\)/, 'locked when no passphrase is set');
 });
 test('no credential or key-shaped string anywhere in what the browser is served', () => {
   const dir = path.join(here, '..', '..', 'public', 'assets');

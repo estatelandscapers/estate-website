@@ -61,7 +61,7 @@ when the page is left. Logs hold a timestamp, status, step id, token counts and 
 Either switch works alone and neither touches the estimator. `rollout` in `data/fern.json` is
 the share of browsers that see Fern; the rest are the control group.
 
-## Deploying the service (not done yet)
+## Deploying the production service (not done yet)
 
 ```bash
 cd fern && npm ci && npm test
@@ -96,6 +96,27 @@ preview. Never put it in `data/`, `public/`, a `vars` block or chat. Then set
 - [ ] GA4: register `fern_variant`, `step_id`, `est_mode` as event-scoped custom dimensions.
 - [ ] Re-run `node tools/fern-sync-schema.js ../estate-quote-tool` whenever the estimator's
       questions change (a unit test fails when the snapshot drifts).
+
+## Private hosted preview
+
+`preview/README.md`. A separate, passphrase-gated Worker serving a preview copy of the site
+with Fern on, a synthetic estimator and no analytics, plus a Fern preview Worker with no public
+address. Deployed by hand from the branch; nothing in production changes.
+
+Note on branch pushes: Workers Builds is connected to this repository, so every push to any
+branch uploads a preview *version* of the live `estate-website` Worker at
+`https://<branch>-estate-website.estatelandscapers.workers.dev`. That version is not
+deployed to the live site, but it is public, uses the live Worker's bindings and points at
+the production estimator. It is not the Fern preview and should not be used for testing Fern.
+
+## Decision for production: `estimate_ballpark` sends dollar figures to GA4
+
+The existing `estimate_ballpark` event sends the low and high dollar amounts of each estimate
+to GA4 (`lo`, `hi`), `estimate_small_job` does the same, and `estimate_qualified` sends a
+value for Google Ads bidding. This predates Fern and is unchanged. The new `est_*` and
+`fern_*` events carry no amounts. To decide before launch: keep as is (the Ads conversion
+value depends on it), keep only the Ads value and drop `lo`/`hi` from `estimate_ballpark`, or
+replace the amounts with a size band. In the preview none of these events leave the browser.
 
 ## Measuring
 

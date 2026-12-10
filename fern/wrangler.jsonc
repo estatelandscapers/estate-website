@@ -27,15 +27,22 @@
     "ALLOWED_ORIGINS": "https://www.estatelandscapers.com.au,https://estatelandscapers.com.au"
   },
   "env": {
+    // PREVIEW: the service behind the private Fern preview site (../preview/).
+    // It has NO public address: workers_dev and preview URLs are off, so the only way in is
+    // the preview site Worker's service binding, which sits behind the preview's access gate.
+    // Its entry point (worker-preview.mjs) answers from a canned mock until the preview key
+    // is added, then calls Claude for real. Bindings: the rate limiter and that one secret.
     "preview": {
       "name": "estate-fern-preview",
+      "main": "src/worker-preview.mjs",
+      "workers_dev": false,
+      "preview_urls": false,
       "ratelimits": [
         { "name": "FERN_RL", "namespace_id": "4108", "simple": { "limit": 8, "period": 60 } }
       ],
       "vars": {
-        "FERN_ENABLED": "0",
-        // Set to the website's staging (workers.dev) origin before a preview deploy.
-        "ALLOWED_ORIGINS": ""
+        "FERN_ENABLED": "1",
+        "ALLOWED_ORIGINS": "https://estate-fern-site-preview.estatelandscapers.workers.dev"
       }
     }
   }
