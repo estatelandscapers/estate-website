@@ -73,7 +73,7 @@
   setInterval(flush, 15000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); else hb.since = Date.now(); });
   window.addEventListener('pagehide', flush);
-  function setScreen(name) { tick(); hb.screen = name; S.screen = name; focus(name); }
+  function setScreen(name) { tick(); hb.screen = name; S.screen = name; shown = null; focus(name); }
 
   // ---- focus mode (quote page only) ------------------------------------------------------
   // Once someone starts, the page becomes just the estimator: the sections below, the menu and the
@@ -132,7 +132,7 @@
   }
 
   // ---- render ---------------------------------------------------------------------------
-  function h(html) { app.innerHTML = html; remember(); app.classList.toggle('is-intro', !!app.querySelector('.est-intro')); window.scrollTo({ top: Math.max(0, app.getBoundingClientRect().top + window.scrollY - 90), behavior: 'smooth' }); }
+  function h(html) { app.innerHTML = html; remember(); setTimeout(announce, 0); app.classList.toggle('is-intro', !!app.querySelector('.est-intro')); window.scrollTo({ top: Math.max(0, app.getBoundingClientRect().top + window.scrollY - 90), behavior: 'smooth' }); }
   function frame(opts) {
     var pct = opts.pct == null ? null : Math.round(opts.pct);
     return '<div class="est-card">' +
@@ -147,6 +147,7 @@
   function gate(msg, mode) {
     setScreen('gate');
     mode = mode || (S.email ? 'code' : 'code');
+    if (mode === 'code' && !msg) funnel('est_code_view');
     var codeForm = '<p class="eyebrow">Free online estimate</p><h1>Enter your 4-digit code</h1>' +
       '<p class="est-hint">It is in the email and the text we sent you. Your answers are saved, so you can come back any time.</p>' +
       (msg ? '<p class="est-err">' + esc(msg) + '</p>' : '') +
@@ -191,7 +192,7 @@
           S.token = r.token; try { sessionStorage.setItem('el_est_token', r.token); } catch (x) {}
           S.email = em; S.first = r.first || ''; S.steps = r.steps; S.sizes = r.sizes; S.answers = r.answers || {}; S.reactions = r.reactions; S.small = !!r.small; S.expires = r.expires;
           S.completed = !!r.completed; S.booked = !!r.booked; S.saved = r.saved || 0;
-          ga('estimate_opened');
+          ga('estimate_opened'); funnel('est_code_ok'); began(S.saved > 0 || S.completed ? 'return' : 'code');
           welcome();
         }).catch(function (e) { if (!e.paused) gate(e.message); });
       };
@@ -262,7 +263,7 @@
   }
   // The code we just emailed is the gate: it proves the email is real before the questions start.
   function codeScreen(masked, msg) {
-    setScreen('code');
+    setScreen('code'); if (!msg) funnel('est_code_view');
     var body = '<p class="est-sec">Check your email and phone</p><h2 class="est-q">Enter the 4-digit code we just sent you.</h2>' +
       '<p class="est-hint">It went to <b>' + esc(masked || S.email) + '</b>, and by text if you gave a mobile. It can take a minute; check junk if the email is not there. The code also lets you come back later to change your answers.</p>' +
       (msg ? '<p class="est-err">' + esc(msg) + '</p>' : '') +
@@ -283,7 +284,7 @@
         S.token = r.token; try { sessionStorage.setItem('el_est_token', r.token); } catch (x) {}
         S.first = r.first || ''; S.steps = r.steps; S.sizes = r.sizes; S.answers = r.answers || {}; S.reactions = r.reactions; S.small = !!r.small; S.expires = r.expires;
         S.completed = !!r.completed; S.booked = !!r.booked; S.saved = r.saved || 0;
-        ga('estimate_opened', { via: 'quote_page' });
+        ga('estimate_opened', { via: 'quote_page' }); funnel('est_code_ok'); began('new');
         if (S.completed || S.saved > 1) return welcome();
         S.i = 0; preUpload();
       }).catch(function (e) { if (!e.paused) codeScreen(masked, e.message); });
@@ -341,6 +342,78 @@
   function firstUnanswered() { var list = applicable(); for (var i = 0; i < list.length; i++) if (!answered(list[i]) && !list[i].optional) return i; return 0; }
 
   // ---- questions --------------------------------------------------------------------------
+  // ---- funnel measurement and the Fern guide ---------------------------------------------
+  // Funnel events carry a step id and the Fern variant, never an answer, a price, a code or
+  // anything typed. The Fern script (assets/fern.js) is optional: this file only announces
+  // which screen is showing and offers one narrow way to set a value on the question that is
+  // on screen. Nothing here depends on Fern being loaded, enabled or reachable.
+  var shown = null, begun = false;
+  function funnel(name, p) { p = p || {}; p.fern_variant = window.EstateFernVariant || 'off'; p.est_mode = MODE; ga(name, p); }
+  function began(how) { if (begun) return; begun = true; funnel('est_start', { how: how }); }
+  function fernCtx() {
+    var out = { screen: S.screen, mode: MODE, step: null, type: null, sizes: [], notSure: false, result: null };
+    var s = shown && shown.step;
+    if (s && s.id === S.screen) {
+      out.step = s.id; out.type = s.type;
+      if (s.type === 'sizes') out.sizes = (S.answers.scope || []).filter(function (id) { return S.sizes.some(function (z) { return z.id === id; }); });
+      out.notSure = !!app.querySelector('.est-unk');
+    }
+    if (shown && shown.result && S.screen === 'ballpark') out.result = resultSummary(shown.result);
+    return out;
+  }
+  // The only part of a result that may leave this file: what is printed on the screen, mapped
+  // field by field to fixed identifiers. Never the raw response.
+  function resultSummary(r) {
+    var ok = !r.decline && !r.tooUnknown && r.lo > 0 && r.hi > 0;
+    var sz = S.answers.sizes || {}, inc = [], exc = [];
+    (S.answers.scope || []).forEach(function (id) {
+      if (!S.sizes.some(function (z) { return z.id === id; })) return;
+      if (typeof sz[id] === 'number' && sz[id] > 0) inc.push({ id: id, qty: sz[id] }); else if (sz[id] === 'unknown') exc.push('size:' + id);
+    });
+    var pick = function (list, table) { var hit = []; (list || []).forEach(function (n) { n = String(n && n.name || n || ''); Object.keys(table).forEach(function (k) { if (table[k].test(n) && hit.indexOf(k) < 0) hit.push(k); }); }); return hit; };
+    return { state: r.decline ? 'decline' : r.tooUnknown ? 'unknown' : S.small ? 'small' : 'range',
+      lo: ok ? Math.round(r.lo) : null, hi: ok ? Math.round(r.hi) : null, included: inc,
+      allowed: pick(r.allowed, { narrow: /narrow/i, steep: /steep|slope/i, novehicle: /vehicle/i, difficult: /difficult/i }),
+      excluded: exc.concat(pick(r.excluded, { planting: /plant/i, drainage: /drain/i, sewer: /sewer|stormwater/i, engineering: /engineer/i })) };
+  }
+  function announce() { try { document.dispatchEvent(new CustomEvent('est:screen', { detail: fernCtx() })); } catch (e) {} }
+  // Set one value on the question that is on screen, after the customer tapped "Use …".
+  // Checked here against the live step, not trusted from the caller: right step, a field that
+  // step owns, a value the control itself could produce. It never presses Next.
+  function fernApply(x) {
+    var s = shown && shown.step;
+    if (!x || !s || s.id !== S.screen || x.stepId !== s.id) return false;
+    var f = String(x.field || ''), v = x.value;
+    var slide = function (input, min, max, step) {
+      if (!input || typeof v !== 'number' || !isFinite(v) || v < min || v > max || Math.abs((v - min) / step - Math.round((v - min) / step)) > 1e-9) return false;
+      input.value = v; input.dispatchEvent(new Event('input', { bubbles: true })); return +input.value === v;
+    };
+    if (s.type === 'sizes' && f.indexOf('sizes.') === 0) {
+      var z = S.sizes.filter(function (q) { return q.id === f.slice(6); })[0]; if (!z) return false;
+      var box = [].filter.call(app.querySelectorAll('.est-size'), function (d) { return d.dataset.id === z.id; })[0];
+      return !!box && slide(box.querySelector('input[type=range]'), z.step, z.max, z.step);
+    }
+    if (s.type === 'slider' && f === s.key) return slide(document.querySelector('#qSlider input'), s.min, s.max, s.step);
+    if (s.type === 'scale' && f === s.key) {
+      var b = [].filter.call(app.querySelectorAll('.est-scale .est-opt'), function (q) { return typeof v === 'number' && +q.dataset.v === v; })[0]; if (!b) return false;
+      app.querySelectorAll('.est-scale .est-opt').forEach(function (q) { q.setAttribute('aria-pressed', 'false'); });
+      b.setAttribute('aria-pressed', 'true'); document.getElementById('qUnk').setAttribute('aria-pressed', 'false');
+      var nd = app.querySelector('.est-nudge'); if (nd) nd.hidden = true;
+      S.answers.fallMm = v; if (v === 0) S.answers.fallDir = '';
+      document.getElementById('qDir').style.display = v > 0 ? '' : 'none';
+      return true;
+    }
+    if (s.type === 'single' && f === s.key) {
+      var o = [].filter.call(app.querySelectorAll('.est-opt'), function (q) { return !q.dataset.other && q.dataset.v === v && v !== 'unknown'; })[0]; if (!o) return false;
+      app.querySelectorAll('.est-opt').forEach(function (q) { q.setAttribute('aria-pressed', 'false'); });
+      o.setAttribute('aria-pressed', 'true'); var ow = document.getElementById('qOtherWrap'); if (ow) ow.style.display = 'none';
+      S.answers[s.key] = v;
+      return true;
+    }
+    return false;
+  }
+  window.EstateEstimator = { ctx: fernCtx, apply: fernApply };
+
   function question() {
     var list = applicable();
     if (S.i >= list.length) return review();
@@ -386,6 +459,8 @@
     }
     var foot = BTN('qBack', 'Back', true) + BTN('qNext', s.optional && !answered(s) ? 'Skip' : 'Next');
     h(frame({ count: (S.i + 1) + ' of ' + list.length, pct: 100 * S.i / list.length, body: body, foot: foot }));
+    shown = { step: s };
+    funnel('est_step_view', { step_id: s.id, step_index: S.i + 1 });
     wire(s);
   }
   function binHint(mm) { mm = +mm; return mm < 600 ? 'narrower than a wheelie bin' : mm < 700 ? 'about a wheelie bin' : mm < 1000 ? 'a bin and a bit' : mm < 1500 ? 'a wheelbarrow passes easily' : 'a small machine fits'; }
@@ -492,6 +567,7 @@
       }
       Object.keys(patch).forEach(function (k) { S.answers[k] = patch[k]; });
       api('/answers', { step: s.id, answers: patch, unknown: unknownTapped || Object.keys(patch).some(function (k) { return patch[k] === 'unknown'; }) }).catch(function (e) { if (e.status === 401) return expired(); });
+      funnel('est_step_complete', { step_id: s.id, step_index: S.i + 1 });
       S.i++; question();
     });
   }
@@ -562,6 +638,9 @@
         ? BTN('bEdit', 'Change answers', true) + '<a class="btn" href="mailto:enquiry@estatelandscapers.com.au?subject=Advice%20on%20my%20project">Email us</a>'
         : BTN('bEdit', 'Change answers', true) + BTN('bNext', r.decline ? 'Book a visit anyway' : 'Next');
       h(frame({ count: 'Your ballpark', body: body, foot: foot }));
+      shown = { result: r };
+      if (range && r.lo > 0 && r.hi > 0) funnel('est_price_range', { size_tier: tier });
+      else funnel('est_no_range', { reason: r.decline ? 'access' : 'unknowns' });
       document.getElementById('bEdit').addEventListener('click', review);
       var bn = document.getElementById('bNext');
       if (bn) bn.addEventListener('click', function () { if (!r.askReaction) return book(); reaction(); });
@@ -691,7 +770,7 @@
   function first() { if (MODE === 'start') { holdTop(); return intro(); } gate(null, qs.get('get') ? 'get' : 'code'); }
   if (S.token) {
     // A token from this browser session: try to resume without the code screen.
-    api('/auth-resume', {}).then(function (r) { S.first = r.first || ''; S.steps = r.steps; S.sizes = r.sizes; S.answers = r.answers || {}; S.reactions = r.reactions; S.small = !!r.small; S.expires = r.expires; S.completed = !!r.completed; S.booked = !!r.booked; S.saved = r.saved || 0; S.email = r.email || S.email; welcome(); })
+    api('/auth-resume', {}).then(function (r) { S.first = r.first || ''; S.steps = r.steps; S.sizes = r.sizes; S.answers = r.answers || {}; S.reactions = r.reactions; S.small = !!r.small; S.expires = r.expires; S.completed = !!r.completed; S.booked = !!r.booked; S.saved = r.saved || 0; S.email = r.email || S.email; began('return'); welcome(); })
       .catch(function (e) { S.token = null; if (!e.paused) first(); });
   } else first();
 })();

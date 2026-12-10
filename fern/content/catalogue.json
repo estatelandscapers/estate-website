@@ -1,0 +1,972 @@
+{
+ "version": "2026-12-10.1",
+ "reviewed": null,
+ "tiers": [
+  "Essential",
+  "Premium",
+  "Luxe"
+ ],
+ "links": {
+  "estimate": {
+   "href": "/residential/quote/",
+   "label": "Start the 10-minute estimate"
+  },
+  "resume": {
+   "href": "/estimate/",
+   "label": "Enter my estimate code"
+  },
+  "finishes": {
+   "href": "/residential/finishes/",
+   "label": "Compare all finishes"
+  },
+  "residential": {
+   "href": "/residential/",
+   "label": "Residential services"
+  },
+  "turf": {
+   "href": "/residential/turf-soft-landscaping/",
+   "label": "Turfing"
+  },
+  "artificial-turf": {
+   "href": "/residential/artificial-turf/",
+   "label": "Artificial turf"
+  },
+  "concrete": {
+   "href": "/residential/concrete-driveways/",
+   "label": "Concrete driveways"
+  },
+  "paving": {
+   "href": "/residential/paving/",
+   "label": "Paving"
+  },
+  "retaining-walls": {
+   "href": "/residential/retaining-walls/",
+   "label": "Retaining walls"
+  },
+  "fencing": {
+   "href": "/residential/fencing-gates/",
+   "label": "Fencing and gates"
+  },
+  "decking": {
+   "href": "/residential/decking-outdoor-structures/",
+   "label": "Decks and outdoor structures"
+  },
+  "planting": {
+   "href": "/residential/planting-gardens/",
+   "label": "Planting and gardens"
+  },
+  "pebbles": {
+   "href": "/residential/decorative-pebbles/",
+   "label": "Decorative pebbles"
+  },
+  "edging": {
+   "href": "/residential/garden-edging/",
+   "label": "Garden edging"
+  },
+  "irrigation": {
+   "href": "/residential/irrigation/",
+   "label": "Irrigation"
+  },
+  "drainage": {
+   "href": "/residential/landscape-drainage/",
+   "label": "Landscape drainage"
+  },
+  "design": {
+   "href": "/residential/landscape-design/",
+   "label": "Landscape design"
+  },
+  "new-build": {
+   "href": "/residential/new-build-landscaping/",
+   "label": "New build landscaping"
+  },
+  "bespoke": {
+   "href": "/residential/bespoke/",
+   "label": "Bespoke"
+  },
+  "turf-guide": {
+   "href": "/insights/sir-walter-vs-kikuyu-sydney/",
+   "label": "Sir Walter vs Kikuyu guide"
+  },
+  "cost-guide": {
+   "href": "/insights/landscaping-cost-sydney/",
+   "label": "Landscaping cost guide"
+  },
+  "wall-guide": {
+   "href": "/insights/retaining-walls/",
+   "label": "Retaining wall guides"
+  },
+  "projects": {
+   "href": "/projects/",
+   "label": "See our projects"
+  },
+  "areas": {
+   "href": "/areas/",
+   "label": "Areas we serve"
+  },
+  "standard": {
+   "href": "/the-estate-standard/",
+   "label": "The Estate Standard"
+  },
+  "contact": {
+   "href": "/contact/",
+   "label": "Contact the team"
+  },
+  "commercial": {
+   "href": "/commercial/",
+   "label": "Commercial overview"
+  },
+  "tender": {
+   "href": "/commercial/tender/",
+   "label": "Request a tender"
+  },
+  "capabilities": {
+   "href": "/commercial/capabilities/",
+   "label": "Capability statement"
+  },
+  "builders": {
+   "href": "/commercial/builders-developers/",
+   "label": "Builders and developers"
+  },
+  "councils": {
+   "href": "/commercial/councils-government/",
+   "label": "Councils and government"
+  },
+  "strata": {
+   "href": "/commercial/strata-body-corporate/",
+   "label": "Strata and body corporate"
+  },
+  "commercial-property": {
+   "href": "/commercial/commercial-property/",
+   "label": "Commercial property"
+  },
+  "privacy": {
+   "href": "/privacy/",
+   "label": "Privacy policy"
+  }
+ },
+ "facts": [
+  {
+   "id": "who",
+   "topic": "About Estate",
+   "source": "/llms.txt",
+   "text": "Estate Landscapers is a landscape construction contractor based in Rouse Hill, NSW, established in 2019. Residential landscape packages across Sydney; commercial landscape packages across New South Wales and Queensland. Work is self-performed by in-house crews."
+  },
+  {
+   "id": "credentials",
+   "topic": "Licence and insurance",
+   "source": "/llms.txt",
+   "text": "NSW Fair Trading licence LIC 487076C. $20M public liability. Landscape Association member 41219. Home Building Compensation cover where required on residential projects over $20,000. 300+ projects delivered."
+  },
+  {
+   "id": "hours",
+   "topic": "Hours and contact",
+   "source": "/llms.txt",
+   "text": "Monday to Saturday, 7am to 5pm. Phone 0414 147 008. Email enquiry@estatelandscapers.com.au. The contact page has the enquiry form."
+  },
+  {
+   "id": "services",
+   "topic": "What Estate builds",
+   "source": "/llms.txt",
+   "text": "Site preparation, earthworks and excavation; retaining walls including engineered walls with certification; landscape drainage; concrete driveways, paths and slabs; paving; fencing and gates; turf and soft landscaping; planting and gardens; decking, pergolas and outdoor structures; landscape design; new irrigation installation."
+  },
+  {
+   "id": "not-offered",
+   "topic": "What Estate does not do",
+   "source": "/llms.txt",
+   "text": "Ongoing garden maintenance for landscapes Estate did not build, lawn mowing, hedging and weeding; repairs to existing irrigation systems; pressure washing and rubbish removal. Road, bridge and highway landscaping is delivered by Infra Landscapers, not Estate."
+  },
+  {
+   "id": "areas",
+   "topic": "Residential areas",
+   "source": "/areas/",
+   "text": "Residential work across Greater Sydney: The Hills, Ryde and Parramatta, Upper North Shore, Lower North Shore, Northern Beaches, Inner West and City, Eastern Suburbs, St George, Bayside and Sutherland Shire. Concentrated in the Hills District and North West."
+  },
+  {
+   "id": "process",
+   "topic": "How a residential job runs",
+   "source": "/llms.txt",
+   "text": "Enquiry, online estimate or discovery call, site visit and measure, itemised quote within 48 hours of the site visit, written contract, construction with set-out and drainage completed before surfaces, handover with engineer certification where required."
+  },
+  {
+   "id": "estimator",
+   "topic": "The 10-minute online estimate",
+   "source": "/residential/quote/",
+   "text": "The online estimate takes under 10 minutes. The customer gives their details, is emailed a 4-digit code, answers a few plain questions about the yard, and sees a price range from Essential to Luxe finishes. Rough answers are fine. Everything is checked on a free site visit before the itemised quote. The range includes GST and is subject to the site visit, final measurements and the finishes chosen."
+  },
+  {
+   "id": "packages",
+   "topic": "Finish packages",
+   "source": "/residential/finishes/",
+   "text": "There are three set packages, Essential, Premium and Luxe, plus Bespoke. Essential: set list with entry finishes, best for a complete yard on a clear budget. Premium: set list with upgraded finishes, suits most Sydney new builds. Luxe: set list with top finishes, for outdoor rooms and statement frontages. Bespoke: chosen item by item with the customer and priced from approved plans, not through the online estimate. The online estimate shows a range with Essential finishes at the low end and Luxe at the high end."
+  },
+  {
+   "id": "site-visit",
+   "topic": "Site visit",
+   "source": "/estimate/",
+   "text": "Site visits are booked for a Friday, morning or afternoon. The team measures, checks access and falls, and photographs the site. The itemised quote follows within 48 hours. Estate confirms the visit the day before with an ETA."
+  },
+  {
+   "id": "code",
+   "topic": "Estimate code and coming back",
+   "source": "/estimate/",
+   "text": "The 4-digit code is sent by email, and by text when a mobile number was given, straight after the customer's details are submitted. It can take a minute; check junk mail. The code is entered together with the email address it was sent to, on the estimate page. Answers are saved as the customer goes, once the code has been entered. The same code lets the customer come back later to change answers or see the range again. Resend my code on the estimate page sends the same code again. Codes expire; the final screen shows the date. Fern cannot look up, check or resend a code."
+  },
+  {
+   "id": "measuring",
+   "topic": "Measuring a yard",
+   "source": "/residential/quote/",
+   "text": "One big step is about a metre. Pace the length and width and multiply for area: 10 steps by 8 steps is roughly 80 m². Count steps along a wall or fence line for its length. A wheelie bin is about 600 mm wide, useful for judging side access. A rough guess is more useful than Not sure, because anything marked Not sure is left out of the range and measured on the site visit."
+  },
+  {
+   "id": "typical-sizes",
+   "topic": "Typical sizes",
+   "source": "/residential/quote/",
+   "text": "A typical Sydney backyard lawn is 60 to 120 m². A courtyard of artificial turf is usually 20 to 50 m². A garden bed along one fence is usually 10 to 30 m². A retaining wall across the back of a block is usually 10 to 15 m. A double driveway is usually 40 to 70 m². One side boundary fence is usually 30 to 40 m."
+  },
+  {
+   "id": "access",
+   "topic": "Access and slope",
+   "source": "/residential/quote/",
+   "text": "The estimate asks for the narrowest point of the side access (usually the gate), how many steps the crew must work across, how much higher or lower the back boundary is than the front, and whether a ute and trailer can reach the work. Tight access, many steps or a steep fall are allowed for in the range. Where side access is very narrow, machinery may not fit and Estate will say so plainly; a site visit can still be requested."
+  },
+  {
+   "id": "commercial",
+   "topic": "Commercial work",
+   "source": "/commercial/",
+   "text": "Estate works as a subcontractor to builders, developers, councils and strata managers across NSW and QLD: pricing off drawings, holding dates, and handing over with the documentation the principal contractor or superintendent needs. Sectors: builders and developers, councils and government, strata and body corporate, commercial property. Commercial jobs are not priced through the online estimate: use Request a tender. A capability statement is published as a page, with a PDF available on request for tender submissions."
+  },
+  {
+   "id": "commercial-scope",
+   "topic": "Commercial scope guide",
+   "source": "/llms.txt",
+   "text": "Complete packages generally start from $25,000; individual engineered elements are assessed by scope. Retaining walls from 20 linear metres. Turf, paving and garden areas from 100 square metres. Establishment and maintenance periods are offered on commercial contracts."
+  },
+  {
+   "id": "privacy",
+   "topic": "Privacy",
+   "source": "/privacy/",
+   "text": "Customer details given in the estimate or enquiry forms go to the Estate team only, as described in the privacy policy. Fern is an AI guide and does not have access to customer details, estimates or codes."
+  }
+ ],
+ "projects": [
+  {
+   "id": "ermington",
+   "href": "/projects/ermington-duplex-landscaping-retaining-wall/",
+   "title": "Ermington duplex",
+   "summary": "262 m² Sir Walter Buffalo turf, 66 m Colorbond fencing and a 41 m engineered retaining wall with drainage and sign-off.",
+   "source": "/llms.txt"
+  },
+  {
+   "id": "rouse-hill",
+   "href": "/projects/rouse-hill-boutique-home-landscaping/",
+   "title": "Rouse Hill boutique home",
+   "summary": "92 m² turf, 36.5 m fencing, pebbled side areas, aluminium edging and a 21 m² composite deck with timber pergola.",
+   "source": "/llms.txt"
+  },
+  {
+   "id": "north-kellyville",
+   "href": "/projects/north-kellyville-boutique-home-landscaping/",
+   "title": "North Kellyville boutique home",
+   "summary": "63 m garden walls, 118 m² concrete, floating steps, Buffalo turf and 22 m of Colorbond fencing.",
+   "source": "/llms.txt"
+  },
+  {
+   "id": "rydalmere",
+   "href": "/projects/rydalmere-new-home-landscaping/",
+   "title": "Rydalmere new home",
+   "summary": "220 m² Buffalo turf, 106.5 m² concrete, Colorbond and aluminium fencing, garden beds, edging and decorative stone.",
+   "source": "/llms.txt"
+  },
+  {
+   "id": "dural",
+   "href": "/projects/dural-acreage-landscaping-native-planting/",
+   "title": "Dural acreage",
+   "summary": "Native planting, Sir Grange Zoysia turf, a sandstone log wall, timber pergola and supporting earthworks.",
+   "source": "/llms.txt"
+  },
+  {
+   "id": "north-ryde",
+   "href": "/projects/north-ryde-duplex-landscaping/",
+   "title": "North Ryde duplex",
+   "summary": "200 m² Buffalo turf, 103 m fencing, 104 m² concrete, decorative stone, a sleeper wall and heavy-duty driveway drainage.",
+   "source": "/llms.txt"
+  }
+ ],
+ "finishes": [
+  {
+   "id": "landscape-design.drawings.essential",
+   "row": "landscape-design.drawings",
+   "group": "Design",
+   "service": "Design",
+   "aspect": "Drawings",
+   "tier": "Essential",
+   "text": "2D landscape plan: layout, levels, materials and planting palette",
+   "page": "/residential/landscape-design/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "landscape-design.drawings.premium",
+   "row": "landscape-design.drawings",
+   "group": "Design",
+   "service": "Design",
+   "aspect": "Drawings",
+   "tier": "Premium",
+   "text": "2D plan plus 3D renders of the landscaping and all structures",
+   "page": "/residential/landscape-design/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "landscape-design.drawings.luxe",
+   "row": "landscape-design.drawings",
+   "group": "Design",
+   "service": "Design",
+   "aspect": "Drawings",
+   "tier": "Luxe",
+   "text": "2D plan plus 3D renders of everything, landscaping, structures, lighting design and irrigation design",
+   "page": "/residential/landscape-design/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "concrete-driveways.finish.essential",
+   "row": "concrete-driveways.finish",
+   "group": "Driveways, paths and walls",
+   "service": "Concrete driveways",
+   "aspect": "Finish",
+   "tier": "Essential",
+   "text": "Plain grey concrete",
+   "page": "/residential/concrete-driveways/",
+   "source": "/residential/finishes/",
+   "photo": {
+    "src": "/assets/img/r/residential-concrete-plain-concrete-hero--new-concrete-footpath-and-slab-panels-finished-between-red-formwork-480.webp",
+    "alt": "New concrete footpath and slab panels finished between red formwork"
+   }
+  },
+  {
+   "id": "concrete-driveways.finish.premium",
+   "row": "concrete-driveways.finish",
+   "group": "Driveways, paths and walls",
+   "service": "Concrete driveways",
+   "aspect": "Finish",
+   "tier": "Premium",
+   "text": "Colour concrete with sealer",
+   "page": "/residential/concrete-driveways/",
+   "source": "/residential/finishes/",
+   "photo": {
+    "src": "/assets/img/r/residential-concrete-colour-concrete-hero--colour-concrete-driveway-with-swirl-broom-finish-close-up-480.webp",
+    "alt": "Colour concrete driveway with swirl broom finish close up"
+   }
+  },
+  {
+   "id": "concrete-driveways.finish.luxe",
+   "row": "concrete-driveways.finish",
+   "group": "Driveways, paths and walls",
+   "service": "Concrete driveways",
+   "aspect": "Finish",
+   "tier": "Luxe",
+   "text": "Exposed aggregate with sealer",
+   "page": "/residential/concrete-driveways/",
+   "source": "/residential/finishes/",
+   "photo": {
+    "src": "/assets/img/r/residential-concrete-exposed-aggregate-hero--exposed-aggregate-concrete-finish-close-up-showing-mixed-stone-480.webp",
+    "alt": "Exposed aggregate concrete finish close up showing mixed stone"
+   }
+  },
+  {
+   "id": "paving.paved-areas.essential",
+   "row": "paving.paved-areas",
+   "group": "Driveways, paths and walls",
+   "service": "Paving",
+   "aspect": "Paved areas",
+   "tier": "Essential",
+   "text": "Concrete pavers",
+   "page": "/residential/paving/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "paving.paved-areas.premium",
+   "row": "paving.paved-areas",
+   "group": "Driveways, paths and walls",
+   "service": "Paving",
+   "aspect": "Paved areas",
+   "tier": "Premium",
+   "text": "Porcelain or natural stone",
+   "page": "/residential/paving/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "paving.paved-areas.luxe",
+   "row": "paving.paved-areas",
+   "group": "Driveways, paths and walls",
+   "service": "Paving",
+   "aspect": "Paved areas",
+   "tier": "Luxe",
+   "text": "Large-format stone with sealed joints",
+   "page": "/residential/paving/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "paving.stepping-stones.essential",
+   "row": "paving.stepping-stones",
+   "group": "Driveways, paths and walls",
+   "service": "Paving",
+   "aspect": "Stepping stones",
+   "tier": "Essential",
+   "text": "Charcoal concrete steppers",
+   "page": "/residential/paving/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "paving.stepping-stones.premium",
+   "row": "paving.stepping-stones",
+   "group": "Driveways, paths and walls",
+   "service": "Paving",
+   "aspect": "Stepping stones",
+   "tier": "Premium",
+   "text": "Porcelain or bluestone steppers",
+   "page": "/residential/paving/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "paving.stepping-stones.luxe",
+   "row": "paving.stepping-stones",
+   "group": "Driveways, paths and walls",
+   "service": "Paving",
+   "aspect": "Stepping stones",
+   "tier": "Luxe",
+   "text": "Large-format pavers set in turf or pebble",
+   "page": "/residential/paving/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "retaining-walls.wall-system.essential",
+   "row": "retaining-walls.wall-system",
+   "group": "Driveways, paths and walls",
+   "service": "Retaining walls",
+   "aspect": "Wall system",
+   "tier": "Essential",
+   "text": "Timber sleeper with galvanised steel posts",
+   "page": "/residential/retaining-walls/",
+   "source": "/residential/finishes/",
+   "photo": {
+    "src": "/assets/img/r/insights-retaining-walls-timber-sleeper-steel-post-hero--timber-sleeper-retaining-wall-steel-posts-beside-alfresco-480.webp",
+    "alt": "Timber sleeper retaining wall steel posts beside alfresco"
+   }
+  },
+  {
+   "id": "retaining-walls.wall-system.premium",
+   "row": "retaining-walls.wall-system",
+   "group": "Driveways, paths and walls",
+   "service": "Retaining walls",
+   "aspect": "Wall system",
+   "tier": "Premium",
+   "text": "Concrete sleeper (plain or decorative face) with steel posts; Besser block; split-face block",
+   "page": "/residential/retaining-walls/",
+   "source": "/residential/finishes/",
+   "photo": {
+    "src": "/assets/img/r/insights-retaining-walls-plain-concrete-sleeper-hero--plain-concrete-sleeper-retaining-wall-along-gravel-driveway-480.webp",
+    "alt": "Plain concrete sleeper retaining wall along gravel driveway"
+   }
+  },
+  {
+   "id": "retaining-walls.wall-system.luxe",
+   "row": "retaining-walls.wall-system",
+   "group": "Driveways, paths and walls",
+   "service": "Retaining walls",
+   "aspect": "Wall system",
+   "tier": "Luxe",
+   "text": "Rendered block wall on an engineered footing; sandstone log wall",
+   "page": "/residential/retaining-walls/",
+   "source": "/residential/finishes/",
+   "photo": {
+    "src": "/assets/img/r/insights-retaining-walls-rendered-block-hero--rendered-block-retaining-wall-with-grass-trees-and-pebble-bed-480.webp",
+    "alt": "Rendered block retaining wall with grass trees and pebble bed"
+   }
+  },
+  {
+   "id": "retaining-walls.lifespan.essential",
+   "row": "retaining-walls.lifespan",
+   "group": "Driveways, paths and walls",
+   "service": "Retaining walls",
+   "aspect": "Lifespan",
+   "tier": "Essential",
+   "text": "15 to 20 years typical",
+   "page": "/residential/retaining-walls/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "retaining-walls.lifespan.premium",
+   "row": "retaining-walls.lifespan",
+   "group": "Driveways, paths and walls",
+   "service": "Retaining walls",
+   "aspect": "Lifespan",
+   "tier": "Premium",
+   "text": "40+ years",
+   "page": "/residential/retaining-walls/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "retaining-walls.lifespan.luxe",
+   "row": "retaining-walls.lifespan",
+   "group": "Driveways, paths and walls",
+   "service": "Retaining walls",
+   "aspect": "Lifespan",
+   "tier": "Luxe",
+   "text": "40+ years",
+   "page": "/residential/retaining-walls/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "fencing-gates.fence.essential",
+   "row": "fencing-gates.fence",
+   "group": "Fences, decks and outdoor areas",
+   "service": "Fencing and gates",
+   "aspect": "Fence",
+   "tier": "Essential",
+   "text": "Timber lap and cap",
+   "page": "/residential/fencing-gates/",
+   "source": "/residential/finishes/",
+   "photo": {
+    "src": "/assets/img/r/residential-fencing-timber-lap-and-cap-hero--timber-lap-and-cap-fence-run-above-a-sleeper-retaining-wall-480.webp",
+    "alt": "Timber lap and cap fence run above a sleeper retaining wall"
+   }
+  },
+  {
+   "id": "fencing-gates.fence.premium",
+   "row": "fencing-gates.fence",
+   "group": "Fences, decks and outdoor areas",
+   "service": "Fencing and gates",
+   "aspect": "Fence",
+   "tier": "Premium",
+   "text": "Colorbond",
+   "page": "/residential/fencing-gates/",
+   "source": "/residential/finishes/",
+   "photo": {
+    "src": "/assets/img/r/residential-fencing-colorbond-hero--colorbond-fence-run-along-the-rear-boundary-beside-new-travertine-paving-480.webp",
+    "alt": "Colorbond fence run along the rear boundary beside new travertine paving"
+   }
+  },
+  {
+   "id": "fencing-gates.fence.luxe",
+   "row": "fencing-gates.fence",
+   "group": "Fences, decks and outdoor areas",
+   "service": "Fencing and gates",
+   "aspect": "Fence",
+   "tier": "Luxe",
+   "text": "Ezy Clip lap and cap, or aluminium slat, blade or picket",
+   "page": "/residential/fencing-gates/",
+   "source": "/residential/finishes/",
+   "photo": {
+    "src": "/assets/img/r/residential-fencing-ezy-clip-lap-and-cap-hero--ezy-clip-lap-and-cap-fence-steel-frame-with-timber-infill-480.webp",
+    "alt": "Ezy clip lap and cap fence steel frame with timber infill"
+   }
+  },
+  {
+   "id": "fencing-gates.gates.essential",
+   "row": "fencing-gates.gates",
+   "group": "Fences, decks and outdoor areas",
+   "service": "Fencing and gates",
+   "aspect": "Gates",
+   "tier": "Essential",
+   "text": "Colorbond, matched to the fence",
+   "page": "/residential/fencing-gates/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "fencing-gates.gates.premium",
+   "row": "fencing-gates.gates",
+   "group": "Fences, decks and outdoor areas",
+   "service": "Fencing and gates",
+   "aspect": "Gates",
+   "tier": "Premium",
+   "text": "Colorbond, matched to the fence",
+   "page": "/residential/fencing-gates/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "fencing-gates.gates.luxe",
+   "row": "fencing-gates.gates",
+   "group": "Fences, decks and outdoor areas",
+   "service": "Fencing and gates",
+   "aspect": "Gates",
+   "tier": "Luxe",
+   "text": "Aluminium, or custom metal",
+   "page": "/residential/fencing-gates/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "decking-outdoor-structures.decking-board.essential",
+   "row": "decking-outdoor-structures.decking-board",
+   "group": "Fences, decks and outdoor areas",
+   "service": "Decks and outdoor structures",
+   "aspect": "Decking board",
+   "tier": "Essential",
+   "text": "Treated pine",
+   "page": "/residential/decking-outdoor-structures/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "decking-outdoor-structures.decking-board.premium",
+   "row": "decking-outdoor-structures.decking-board",
+   "group": "Fences, decks and outdoor areas",
+   "service": "Decks and outdoor structures",
+   "aspect": "Decking board",
+   "tier": "Premium",
+   "text": "Merbau or spotted gum hardwood",
+   "page": "/residential/decking-outdoor-structures/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "decking-outdoor-structures.decking-board.luxe",
+   "row": "decking-outdoor-structures.decking-board",
+   "group": "Fences, decks and outdoor areas",
+   "service": "Decks and outdoor structures",
+   "aspect": "Decking board",
+   "tier": "Luxe",
+   "text": "Composite decking, capped, no oiling",
+   "page": "/residential/decking-outdoor-structures/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "decking-outdoor-structures.structure.essential",
+   "row": "decking-outdoor-structures.structure",
+   "group": "Fences, decks and outdoor areas",
+   "service": "Decks and outdoor structures",
+   "aspect": "Structure",
+   "tier": "Essential",
+   "text": "Treated pine frame, galvanised fixings",
+   "page": "/residential/decking-outdoor-structures/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "decking-outdoor-structures.structure.premium",
+   "row": "decking-outdoor-structures.structure",
+   "group": "Fences, decks and outdoor areas",
+   "service": "Decks and outdoor structures",
+   "aspect": "Structure",
+   "tier": "Premium",
+   "text": "Hardwood or steel frame where spans demand it",
+   "page": "/residential/decking-outdoor-structures/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "decking-outdoor-structures.structure.luxe",
+   "row": "decking-outdoor-structures.structure",
+   "group": "Fences, decks and outdoor areas",
+   "service": "Decks and outdoor structures",
+   "aspect": "Structure",
+   "tier": "Luxe",
+   "text": "Steel frame, concealed fixings, integrated lighting",
+   "page": "/residential/decking-outdoor-structures/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "decking-outdoor-structures.pergola.essential",
+   "row": "decking-outdoor-structures.pergola",
+   "group": "Fences, decks and outdoor areas",
+   "service": "Decks and outdoor structures",
+   "aspect": "Pergola",
+   "tier": "Essential",
+   "text": "Treated pine posts and beams",
+   "page": "/residential/decking-outdoor-structures/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "decking-outdoor-structures.pergola.premium",
+   "row": "decking-outdoor-structures.pergola",
+   "group": "Fences, decks and outdoor areas",
+   "service": "Decks and outdoor structures",
+   "aspect": "Pergola",
+   "tier": "Premium",
+   "text": "Hardwood or powder-coated aluminium",
+   "page": "/residential/decking-outdoor-structures/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "decking-outdoor-structures.pergola.luxe",
+   "row": "decking-outdoor-structures.pergola",
+   "group": "Fences, decks and outdoor areas",
+   "service": "Decks and outdoor structures",
+   "aspect": "Pergola",
+   "tier": "Luxe",
+   "text": "Louvred or insulated roof system",
+   "page": "/residential/decking-outdoor-structures/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "turf-soft-landscaping.lawn.essential",
+   "row": "turf-soft-landscaping.lawn",
+   "group": "Lawns and gardens",
+   "service": "Turf",
+   "aspect": "Lawn",
+   "tier": "Essential",
+   "text": "Eureka Kikuyu",
+   "page": "/residential/turf-soft-landscaping/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "turf-soft-landscaping.lawn.premium",
+   "row": "turf-soft-landscaping.lawn",
+   "group": "Lawns and gardens",
+   "service": "Turf",
+   "aspect": "Lawn",
+   "tier": "Premium",
+   "text": "Sir Walter Buffalo, TifTuf Hybrid Bermuda",
+   "page": "/residential/turf-soft-landscaping/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "turf-soft-landscaping.lawn.luxe",
+   "row": "turf-soft-landscaping.lawn",
+   "group": "Lawns and gardens",
+   "service": "Turf",
+   "aspect": "Lawn",
+   "tier": "Luxe",
+   "text": "Sir Grange Zoysia, Stampede Hybrid Buffalo, Zoysia Australis",
+   "page": "/residential/turf-soft-landscaping/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "planting-gardens.garden-mix.essential",
+   "row": "planting-gardens.garden-mix",
+   "group": "Lawns and gardens",
+   "service": "Planting and gardens",
+   "aspect": "Garden mix",
+   "tier": "Essential",
+   "text": "Garden Mix",
+   "page": "/residential/planting-gardens/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "planting-gardens.garden-mix.premium",
+   "row": "planting-gardens.garden-mix",
+   "group": "Lawns and gardens",
+   "service": "Planting and gardens",
+   "aspect": "Garden mix",
+   "tier": "Premium",
+   "text": "Organic Garden Mix",
+   "page": "/residential/planting-gardens/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "planting-gardens.garden-mix.luxe",
+   "row": "planting-gardens.garden-mix",
+   "group": "Lawns and gardens",
+   "service": "Planting and gardens",
+   "aspect": "Garden mix",
+   "tier": "Luxe",
+   "text": "Premium Soil Mix",
+   "page": "/residential/planting-gardens/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "planting-gardens.mulch.essential",
+   "row": "planting-gardens.mulch",
+   "group": "Lawns and gardens",
+   "service": "Planting and gardens",
+   "aspect": "Mulch",
+   "tier": "Essential",
+   "text": "Leaf Mulch (natural)",
+   "page": "/residential/planting-gardens/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "planting-gardens.mulch.premium",
+   "row": "planting-gardens.mulch",
+   "group": "Lawns and gardens",
+   "service": "Planting and gardens",
+   "aspect": "Mulch",
+   "tier": "Premium",
+   "text": "Pine Bark, Eucalyptus Mulch, Hardwood Chip or Forest Fines",
+   "page": "/residential/planting-gardens/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "planting-gardens.mulch.luxe",
+   "row": "planting-gardens.mulch",
+   "group": "Lawns and gardens",
+   "service": "Planting and gardens",
+   "aspect": "Mulch",
+   "tier": "Luxe",
+   "text": "Cypress Mulch, Black Wood Chip or Red Wood Chip",
+   "page": "/residential/planting-gardens/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "garden-edging.material.essential",
+   "row": "garden-edging.material",
+   "group": "Lawns and gardens",
+   "service": "Garden edging",
+   "aspect": "Material",
+   "tier": "Essential",
+   "text": "Timber H4",
+   "page": "/residential/garden-edging/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "garden-edging.material.premium",
+   "row": "garden-edging.material",
+   "group": "Lawns and gardens",
+   "service": "Garden edging",
+   "aspect": "Material",
+   "tier": "Premium",
+   "text": "Charcoal brick",
+   "page": "/residential/garden-edging/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "garden-edging.material.luxe",
+   "row": "garden-edging.material",
+   "group": "Lawns and gardens",
+   "service": "Garden edging",
+   "aspect": "Material",
+   "tier": "Luxe",
+   "text": "Corten steel or aluminium",
+   "page": "/residential/garden-edging/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "irrigation.system.essential",
+   "row": "irrigation.system",
+   "group": "Lawns and gardens",
+   "service": "Irrigation",
+   "aspect": "System",
+   "tier": "Essential",
+   "text": "Low-pressure drip to garden beds and trees, manual tap timer",
+   "page": "/residential/irrigation/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "irrigation.system.premium",
+   "row": "irrigation.system",
+   "group": "Lawns and gardens",
+   "service": "Irrigation",
+   "aspect": "System",
+   "tier": "Premium",
+   "text": "Drip to beds plus zoned pop-up or spray to turf, multi-zone controller",
+   "page": "/residential/irrigation/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "irrigation.system.luxe",
+   "row": "irrigation.system",
+   "group": "Lawns and gardens",
+   "service": "Irrigation",
+   "aspect": "System",
+   "tier": "Luxe",
+   "text": "Fully zoned drip and turf system on a smart Wi-Fi controller with rain and soil-moisture sensing",
+   "page": "/residential/irrigation/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "decorative-pebbles.stone.essential",
+   "row": "decorative-pebbles.stone",
+   "group": "Lawns and gardens",
+   "service": "Decorative pebbles",
+   "aspect": "Stone",
+   "tier": "Essential",
+   "text": "Blue Stone (crushed basalt)",
+   "page": "/residential/decorative-pebbles/",
+   "source": "/residential/finishes/",
+   "photo": {
+    "src": "/assets/img/r/residential-pebbles-blue-stone-hero--blue-stone-laid-along-a-side-access-between-fence-and-wall-480.webp",
+    "alt": "Blue stone laid along a side access between fence and wall"
+   }
+  },
+  {
+   "id": "decorative-pebbles.stone.premium",
+   "row": "decorative-pebbles.stone",
+   "group": "Lawns and gardens",
+   "service": "Decorative pebbles",
+   "aspect": "Stone",
+   "tier": "Premium",
+   "text": "River pebbles",
+   "page": "/residential/decorative-pebbles/",
+   "source": "/residential/finishes/",
+   "photo": {
+    "src": "/assets/img/r/residential-pebbles-river-pebbles-hero--river-pebbles-and-round-steppers-beside-aluminium-edged-lawn-480.webp",
+    "alt": "River pebbles and round steppers beside aluminium edged lawn"
+   }
+  },
+  {
+   "id": "decorative-pebbles.stone.luxe",
+   "row": "decorative-pebbles.stone",
+   "group": "Lawns and gardens",
+   "service": "Decorative pebbles",
+   "aspect": "Stone",
+   "tier": "Luxe",
+   "text": "White Cowra or White Marble",
+   "page": "/residential/decorative-pebbles/",
+   "source": "/residential/finishes/",
+   "photo": {
+    "src": "/assets/img/r/residential-pebbles-white-cowra-hero--cowra-white-pebbles-laid-close-up-showing-rounded-stone-480.webp",
+    "alt": "Cowra white pebbles laid close up showing rounded stone"
+   }
+  },
+  {
+   "id": "artificial-turf.turf.essential",
+   "row": "artificial-turf.turf",
+   "group": "Lawns and gardens",
+   "service": "Artificial turf",
+   "aspect": "Turf",
+   "tier": "Essential",
+   "text": "30 mm pile, single tone",
+   "page": "/residential/artificial-turf/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "artificial-turf.turf.premium",
+   "row": "artificial-turf.turf",
+   "group": "Lawns and gardens",
+   "service": "Artificial turf",
+   "aspect": "Turf",
+   "tier": "Premium",
+   "text": "35 to 40 mm pile, multi-tone with thatch layer",
+   "page": "/residential/artificial-turf/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "artificial-turf.turf.luxe",
+   "row": "artificial-turf.turf",
+   "group": "Lawns and gardens",
+   "service": "Artificial turf",
+   "aspect": "Turf",
+   "tier": "Luxe",
+   "text": "40 mm plus premium pile, cool-touch yarn, natural colour blend",
+   "page": "/residential/artificial-turf/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "artificial-turf.infill.essential",
+   "row": "artificial-turf.infill",
+   "group": "Lawns and gardens",
+   "service": "Artificial turf",
+   "aspect": "Infill",
+   "tier": "Essential",
+   "text": "Silica sand",
+   "page": "/residential/artificial-turf/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "artificial-turf.infill.premium",
+   "row": "artificial-turf.infill",
+   "group": "Lawns and gardens",
+   "service": "Artificial turf",
+   "aspect": "Infill",
+   "tier": "Premium",
+   "text": "Silica sand, brushed in",
+   "page": "/residential/artificial-turf/",
+   "source": "/residential/finishes/"
+  },
+  {
+   "id": "artificial-turf.infill.luxe",
+   "row": "artificial-turf.infill",
+   "group": "Lawns and gardens",
+   "service": "Artificial turf",
+   "aspect": "Infill",
+   "tier": "Luxe",
+   "text": "Silica sand with cooling infill option",
+   "page": "/residential/artificial-turf/",
+   "source": "/residential/finishes/"
+  }
+ ]
+}

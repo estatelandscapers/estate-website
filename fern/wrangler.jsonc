@@ -1,0 +1,46 @@
+{
+  // Fern, the AI guide: a separate Worker from the website (../wrangler.jsonc).
+  // Deploy from this folder:  npx wrangler deploy            (production)
+  //                           npx wrangler deploy --env preview
+  // It is NOT deployed by the website's push-to-main build.
+  "name": "estate-fern",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-08-27",
+  // No routes on the main site and no public preview URLs: one address per environment.
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+
+  // ISOLATION. This list is the whole of what Fern can reach, on purpose:
+  //   - one rate-limit counter (holds no data)
+  //   - one secret, ANTHROPIC_API_KEY (a key used by nothing else)
+  // There is deliberately NO kv_namespaces, d1_databases, r2_buckets, services, queues,
+  // vectorize, hyperdrive or vpc entry. Do not add the website's IG namespace, a service
+  // binding to estate-website, or any quote-tool credential here. fern/test checks this file.
+  "ratelimits": [
+    { "name": "FERN_RL", "namespace_id": "4107", "simple": { "limit": 8, "period": 60 } }
+  ],
+  "vars": {
+    // The kill switch. "0" = every request answers 503 "disabled" and the website falls
+    // back to its built-in help. Shipped OFF: turn on only after the launch checks in README.md.
+    "FERN_ENABLED": "0",
+    "ALLOWED_ORIGINS": "https://www.estatelandscapers.com.au,https://estatelandscapers.com.au"
+  },
+  "env": {
+    "preview": {
+      "name": "estate-fern-preview",
+      "ratelimits": [
+        { "name": "FERN_RL", "namespace_id": "4108", "simple": { "limit": 8, "period": 60 } }
+      ],
+      "vars": {
+        "FERN_ENABLED": "0",
+        // Set to the website's staging (workers.dev) origin before a preview deploy.
+        "ALLOWED_ORIGINS": ""
+      }
+    }
+  }
+
+  // SECRET — never in this file, never in the website Worker:
+  //   npx wrangler secret put ANTHROPIC_API_KEY            (and again with --env preview,
+  //                                                         using a separate preview key)
+}

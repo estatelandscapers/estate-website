@@ -1,0 +1,79 @@
+/* ---- Ask Fern (AI guide) --------------------------------------------------------------------
+   Entry points ship hidden; assets/fern.js shows them only for visitors in the Fern variant.
+   Uses the site tokens (blue, ink, paper, line, radii) so it reads as part of the site. */
+[data-fern-open][hidden],[data-fern-show][hidden],.fern[hidden]{display:none!important}
+.fern-mark{display:inline-flex;flex:none;color:var(--blue,#1E5BFF)}
+.hd-fern{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;font:inherit;font-weight:600;font-size:.9375rem;color:var(--ink,#1F2328);background:none;border:1.5px solid transparent;border-radius:var(--r-sm,8px);cursor:pointer;white-space:nowrap}
+.hd-fern:hover,.hd-fern[aria-expanded="true"]{border-color:var(--ink,#1F2328)}
+@media (max-width:900px){.hd-fern{display:none!important}}
+.mega-fern{display:inline-flex;align-items:center;gap:8px;min-height:46px;font:inherit;font-weight:700;font-size:1rem;color:var(--ink,#1F2328);background:none;border:0;padding:4px 0;text-align:left;cursor:pointer}
+.mega-fern small{font-weight:600;font-size:.78rem;color:var(--body,#5A6068)}
+.mega-fern:hover{color:var(--blue,#1E5BFF)}
+.fern-linkbtn{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.hp-est-fern{margin:14px 0 0;font-size:.9375rem}
+.fern-strip{border-bottom:1px solid var(--line,#DCD5C9);background:#fff}
+.fern-strip .shell{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-top:12px;padding-bottom:12px;font-size:.9375rem}
+.fern-strip-l{color:var(--body,#5A6068)}
+.fern-strip small{color:var(--label,#6B7280);font-size:.78rem}
+.fern-ask{font:inherit;font-weight:600;color:var(--ink,#1F2328);background:var(--paper,#F6F3EE);border:1px solid var(--line,#DCD5C9);border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer;text-align:left}
+.fern-ask:hover{border-color:var(--blue,#1E5BFF)}
+
+.fern{position:fixed;right:20px;bottom:20px;z-index:75;width:380px;max-width:calc(100vw - 24px);max-height:min(640px,calc(100vh - 110px));display:flex;flex-direction:column;background:#fff;color:var(--ink,#1F2328);border:1px solid var(--line,#DCD5C9);border-radius:var(--r,14px);box-shadow:0 18px 50px rgba(31,35,40,.18);font-size:.9375rem;line-height:1.5;text-align:left;animation:fern-in .22s ease-out}
+@keyframes fern-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fern{animation:none}}
+.fern-hd{display:flex;gap:10px;align-items:flex-start;padding:14px 12px 12px 16px;border-bottom:1px solid var(--line,#DCD5C9)}
+.fern-hd .fern-mark{margin-top:2px}
+.fern-ttl{flex:1;min-width:0}
+.fern-ttl h2{font-size:1rem;line-height:1.3;margin:0;font-weight:700;letter-spacing:0;color:var(--ink,#1F2328)}
+.fern-ttl h2:focus{outline:none}
+.fern .fern-ai{margin:2px 0 0;font-size:.78rem;line-height:1.35;color:var(--label,#6B7280)}
+.fern-x{flex:none;width:40px;height:40px;border:0;background:none;border-radius:50%;color:var(--ink,#1F2328);cursor:pointer;display:grid;place-items:center}
+.fern-x:hover{background:var(--paper,#F6F3EE)}
+.fern-log{flex:1 1 auto;min-height:96px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 16px 6px;display:flex;flex-direction:column;gap:10px}
+.fern-log:focus-visible{outline:2px solid var(--blue,#1E5BFF);outline-offset:-2px}
+.fern-msg{max-width:94%;padding:10px 13px;border-radius:var(--r-sm,8px);overflow-wrap:anywhere}
+.fern-msg p{margin:0 0 .6em;white-space:pre-line;font-size:inherit;color:inherit}
+.fern-msg>:last-child{margin-bottom:0}
+.fern-bot{align-self:flex-start;background:var(--paper,#F6F3EE)}
+.fern-user{align-self:flex-end;background:var(--blue-mist,#EAF0FF)}
+.fern-wait{color:var(--label,#6B7280);font-style:italic}
+.fern-links{display:flex;flex-wrap:wrap;gap:4px 14px}
+.fern-links a,.fern-src a{font-weight:600;color:var(--blue,#1E5BFF)}
+.fern-cmp{display:grid;gap:8px;margin:8px 0}
+.fern-card{background:#fff;border:1px solid var(--line,#DCD5C9);border-radius:var(--r-sm,8px);padding:10px 12px;overflow:hidden}
+.fern-card figure{margin:-10px -12px 8px}
+.fern-card img{display:block;width:100%;height:112px;object-fit:cover}
+.fern-card figcaption{font-size:.7rem;color:var(--label,#6B7280);padding:4px 12px 0}
+.fern-card p{margin:0 0 2px}
+.fern-msg .fern-tier{font-weight:700;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--blue,#1E5BFF)}
+.fern-msg .fern-what,.fern-msg .fern-src,.fern-msg .fern-fine,.fern-msg .fern-approx{font-size:.78rem;line-height:1.4;color:var(--label,#6B7280)}
+.fern-sug{margin-top:8px;padding:12px;background:#fff;border:1.5px solid var(--blue,#1E5BFF);border-radius:var(--r-sm,8px)}
+.fern-sug.is-stale{border-color:var(--line,#DCD5C9);opacity:.75}
+.fern-sug.is-done{border-color:var(--line,#DCD5C9)}
+.fern .fern-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 16px;font:inherit;font-weight:600;font-size:.9375rem;line-height:1.2;color:#fff;background:var(--blue,#1E5BFF);border:1.5px solid var(--blue,#1E5BFF);border-radius:var(--r-sm,8px);cursor:pointer;transition:filter .15s}
+.fern .fern-btn:hover{filter:brightness(.92)}
+.fern .fern-btn:disabled{opacity:.5;cursor:default;filter:none}
+.fern .fern-btn-o{background:#fff;color:var(--ink,#1F2328);border-color:var(--ink,#1F2328)}
+.fern .fern-use{display:flex;width:100%;margin:6px 0}
+.fern-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.fern p{text-align:left}
+.fern-pick,.fern-quick{display:flex;flex-wrap:wrap;gap:6px}
+.fern-pick{margin-top:8px}
+.fern-quick{padding:8px 16px 2px;max-height:132px;overflow-y:auto}
+.fern .fern-chip{font:inherit;font-size:.8125rem;font-weight:600;line-height:1.25;min-height:38px;padding:6px 13px;text-align:left;color:var(--ink,#1F2328);background:#fff;border:1px solid var(--line,#DCD5C9);border-radius:999px;cursor:pointer}
+.fern .fern-chip:hover{border-color:var(--blue,#1E5BFF)}
+.fern-form{display:flex;gap:8px;align-items:flex-end;padding:8px 16px 6px}
+.fern-form textarea{flex:1;min-width:0;min-height:46px;max-height:96px;resize:none;border:1px solid var(--line,#DCD5C9);border-radius:var(--r-sm,8px);padding:10px 12px;font:inherit;font-size:16px;line-height:1.4;color:var(--ink,#1F2328);background:#fff}
+.fern-form textarea:focus-visible{outline:2px solid var(--blue,#1E5BFF);outline-offset:1px}
+.fern .fern-note{margin:0;padding:0 16px 12px;font-size:.72rem;line-height:1.4;color:var(--label,#6B7280)}
+.fern-note a{color:inherit}
+@media (max-width:760px){
+  .fern:not(.fern-inline){left:0;right:0;bottom:var(--fern-kb,0px);width:auto;max-width:none;max-height:min(72vh,calc(var(--fern-vh,100vh) - 12px));border-radius:var(--r,14px) var(--r,14px) 0 0;border-width:1px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+}
+/* In the estimator: one help button under the question; on a phone the help opens in place. */
+.fern-slot{margin-top:18px}
+.fern-help{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:46px;padding:8px 14px;font:inherit;font-weight:600;font-size:.9375rem;color:var(--ink,#1F2328);background:#fff;border:1px solid var(--line,#DCD5C9);border-radius:var(--r-sm,8px);cursor:pointer;text-align:left}
+.fern-help small{font-weight:400;font-size:.78rem;color:var(--label,#6B7280)}
+.fern-help:hover,.fern-help[aria-expanded="true"]{border-color:var(--blue,#1E5BFF)}
+.fern.fern-inline{position:static;width:auto;max-width:none;max-height:none;margin-top:10px;box-shadow:none;animation:none}
+.fern-inline .fern-log{max-height:36vh}

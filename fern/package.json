@@ -1,0 +1,19 @@
+{
+  "name": "estate-fern",
+  "private": true,
+  "type": "module",
+  "description": "Fern, Estate Landscapers' AI guide: a stand-alone Cloudflare Worker.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "e2e": "node test/e2e/run.cjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "deploy:preview": "wrangler deploy --env preview"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
