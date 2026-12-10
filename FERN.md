@@ -12,6 +12,7 @@ Estate's published content. **It ships switched off.** This file is the operatin
 | Website switch and starter questions | `data/fern.json`, injected by `tools/fern-site.js` from `build.js` | build time |
 | Fern service | `fern/` (its own Cloudflare Worker, `estate-fern`) | separate Worker, separate deploy |
 | Approved content library | `fern/content/facts.json`, `help.json`, generated `catalogue.json` | bundled into the service |
+| Staff-only test | `fern-test/site.mjs`, `shared/access.mjs`, `tools/fern-test-build.js` → `public/fern-test/`, `fern/src/worker-test.mjs` | website Worker (pages, synthetic estimator) and the separate `estate-fern-stafftest` Worker |
 | Estimator question snapshot | `fern/content/estimator-snapshot.json` (from `tools/fern-sync-schema.js`) | bundled into the service |
 
 The service is **not** part of the website Worker (`worker.js`, which holds the Instagram
@@ -68,15 +69,15 @@ cd fern && npm ci && npm test
 ```
 
 ```bash
-npx wrangler deploy --env preview
+npx wrangler deploy
 ```
 
 ```bash
-npx wrangler secret put ANTHROPIC_API_KEY --env preview
+npx wrangler secret put ANTHROPIC_API_KEY
 ```
 
 Use a dedicated Anthropic key in its own workspace with a spend limit; a separate one for
-preview. Never put it in `data/`, `public/`, a `vars` block or chat. Then set
+the staff test. Never put it in `data/`, `public/`, a `vars` block or chat. Then set
 `ALLOWED_ORIGINS` to the site origin(s), `FERN_ENABLED` to `"1"`, and put the Worker's URL in
 `data/fern.json` → `endpoint`.
 
@@ -97,17 +98,89 @@ preview. Never put it in `data/`, `public/`, a `vars` block or chat. Then set
 - [ ] Re-run `node tools/fern-sync-schema.js ../estate-quote-tool` whenever the estimator's
       questions change (a unit test fails when the snapshot drifts).
 
-## Private hosted preview
+## Staff-only test at /fern-test/
 
-`preview/README.md`. A separate, passphrase-gated Worker serving a preview copy of the site
-with Fern on, a synthetic estimator and no analytics, plus a Fern preview Worker with no public
-address. Deployed by hand from the branch; nothing in production changes.
+A protected copy of four real pages of this site (estimator, finishes, a service page, the
+homepage) at `https://www.estatelandscapers.com.au/fern-test/` with Fern switched on, a
+synthetic estimator and no tracking. The public site and estimator keep Fern off.
 
-Note on branch pushes: Workers Builds is connected to this repository, so every push to any
-branch uploads a preview *version* of the live `estate-website` Worker at
-`https://<branch>-estate-website.estatelandscapers.workers.dev`. That version is not
-deployed to the live site, but it is public, uses the live Worker's bindings and points at
-the production estimator. It is not the Fern preview and should not be used for testing Fern.
+| Address | Served by | What it is |
+|---|---|---|
+| `/fern-test/`, `/fern-test/estimate/`, `/finishes/`, `/turf/`, `/home/` | website Worker (`fern-test/site.mjs`), files in `public/fern-test/` built by `tools/fern-test-build.js` | the pages |
+| `/fern-test/api/estimate/*` | website Worker | synthetic estimator: made-up range ($100 per unit), nothing stored or sent |
+| `/fern-test/api/fern/*` | **separate** Worker `estate-fern-stafftest` (`fern/`, `--env stafftest`), on a route | Fern; holds the Anthropic key |
+
+**Two locks.** (1) Cloudflare Access in front of `www.estatelandscapers.com.au/fern-test`.
+(2) Both Workers check the Access token themselves (`shared/access.mjs`: signature against
+the team's keys, application AUD, issuer, expiry, and the `www` hostname) and answer a plain
+404 otherwise. Lock 2 is what stops a `*.workers.dev` or branch-preview address being used
+to go around Access; the Fern test Worker additionally has no such address at all
+(`workers_dev` and `preview_urls` off). With no Access configuration on a Worker, its test
+endpoints are closed to everyone.
+
+### Setting it up (after the branch is merged and the website has deployed)
+
+1. **Access application.** Cloudflare dashboard → Zero Trust → Access controls → Applications →
+   Create new application → Self-hosted. Add public hostname: subdomain `www`, domain
+   `estatelandscapers.com.au`, path `fern-test`. That one entry covers the pages and both
+   APIs (`/fern-test/api/estimate/*`, `/fern-test/api/fern/*`). Do not add a Bypass or
+   Service Auth policy.
+2. **Who gets in.** In that application add one policy: Action **Allow**, Include → selector
+   **Emails** → the two approved work email addresses. Nobody else. Save.
+3. **Tell the Workers which application to trust.** From the application's settings copy the
+   **Application Audience (AUD) Tag**; the team domain is under Zero Trust → Settings
+   (`<team>.cloudflareaccess.com`). On the Worker `estate-website` → Settings → Variables and
+   Secrets, add two entries of type **Secret**: `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`.
+   (Neither is confidential; Secret is used so a deploy does not wipe them.)
+4. **Fern test Worker.** Workers & Pages → Create → import this repository → name
+   `estate-fern-stafftest`, root directory `fern`, deploy command
+   `npx wrangler deploy --env stafftest`, production branch `main`, builds for other branches
+   off. After its first deploy add the same two Secrets (`ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`)
+   to it. Check Settings → Domains & Routes shows only the route
+   `www.estatelandscapers.com.au/fern-test/api/fern/*`, with workers.dev and Preview URLs
+   disabled.
+5. **Anthropic key.** Create a key used for nothing else, with a low spend limit, in the
+   Anthropic Console. On `estate-fern-stafftest` → Settings → Variables and Secrets → Add →
+   type **Secret**, name `ANTHROPIC_API_KEY`, paste, Deploy. It is never typed into chat, the
+   repository, the website Worker or a `vars` block. Until it is added Fern answers from
+   canned test answers and the test menu says so.
+
+### Checks to run once it is live
+
+- Private window, not signed in: `/fern-test/`, `/fern-test/estimate/`,
+  `/fern-test/api/fern/v1/health`, `/fern-test/api/estimate/slots` each show the Cloudflare
+  Access sign-in, never the page or JSON.
+- `https://estate-website.estatelandscapers.workers.dev/fern-test/` and the same path on
+  any branch-preview address: "Not found". `estate-fern-stafftest` has no workers.dev address.
+- Signed in with an approved email: the test menu opens and says whether Fern is answering
+  with Claude or canned answers. A third email address is refused by Access.
+- The normal site: no Ask Fern button on `/` or `/residential/quote/`.
+
+### Turning the test off
+
+Fastest first; any one of these is enough for its part.
+
+- **Everything, at once:** delete the `ACCESS_AUD` secret on `estate-website` and on
+  `estate-fern-stafftest`. Every `/fern-test/` address then answers 404 to everyone.
+- **Lock people out but keep the set-up:** remove the emails from the Access policy.
+- **Stop Claude use only:** delete `ANTHROPIC_API_KEY` on `estate-fern-stafftest` (Fern goes
+  back to canned answers) and revoke the key in the Anthropic Console.
+- **Remove it:** delete the Worker `estate-fern-stafftest` and the Access application; to take
+  the pages out of the site, remove the `fern-test-build` line from `build.js`, delete
+  `public/fern-test/`, and release.
+
+### What it is isolated from
+
+No lead, email, text, customer record or booking: the test estimator never calls the quote
+tool, and the pages' own Content-Security-Policy allows connections to this site only. No
+GA4, Google Ads or Meta: the pixel tag is removed, `site.js` does not start analytics on
+`/fern-test/` paths, and the CSP blocks those hosts. Links that would leave the test ask
+first. The Fern test Worker binds a rate limiter and its three secrets, nothing else.
+
+Note on branch pushes: Workers Builds uploads a preview *version* of the live
+`estate-website` Worker for every branch push, at
+`https://<branch>-estate-website.estatelandscapers.workers.dev`. Those addresses are public
+and point at the production estimator; `/fern-test/` is closed on them (hostname check).
 
 ## Decision for production: `estimate_ballpark` sends dollar figures to GA4
 
@@ -116,7 +189,7 @@ to GA4 (`lo`, `hi`), `estimate_small_job` does the same, and `estimate_qualified
 value for Google Ads bidding. This predates Fern and is unchanged. The new `est_*` and
 `fern_*` events carry no amounts. To decide before launch: keep as is (the Ads conversion
 value depends on it), keep only the Ads value and drop `lo`/`hi` from `estimate_ballpark`, or
-replace the amounts with a size band. In the preview none of these events leave the browser.
+replace the amounts with a size band. In the staff test none of these events leave the browser.
 
 ## Measuring
 
@@ -140,4 +213,12 @@ it ships.
 
 ```bash
 cd fern && npm test && npm run e2e
+```
+
+The staff test, with both real Workers in Cloudflare's local runtime behind a stand-in for
+Access (signed-out, forged-token and direct-to-Worker requests refused; "Use 40 m²", the
+comparison and the journey to the sample range; no request to any other host):
+
+```bash
+cd fern && npm run stafftest
 ```

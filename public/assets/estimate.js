@@ -178,7 +178,7 @@
           .catch(function (e) { if (!e.paused) gate(e.message, 'get'); });
       });
     } else {
-      document.getElementById('gNo').addEventListener('click', function (e) { e.preventDefault(); location.href = '/residential/quote/'; });
+      document.getElementById('gNo').addEventListener('click', function (e) { e.preventDefault(); location.href = root.dataset.self || '/residential/quote/'; });
       document.getElementById('gResend').addEventListener('click', function (e) {
         e.preventDefault(); var em = document.getElementById('gEmail').value.trim();
         if (!em) return gate('Enter your email first, then tap Resend.');

@@ -16,8 +16,8 @@
   var tag = document.currentScript; if (!tag) return;
   var LIVE = /(^|\.)estatelandscapers\.com\.au$/.test(location.hostname);
   var ENDPOINT = (tag.getAttribute('data-endpoint') || '').replace(/\/+$/, '');
-  // No cookies ever go to a Fern service on another origin. A same-site endpoint (the private
-  // preview, where an access cookie guards everything) gets the browser's normal same-origin rule.
+  // No cookies ever go to a Fern service on another origin. A same-site endpoint (the staff
+  // test, where a Cloudflare Access cookie guards everything) gets the browser's normal same-origin rule.
   var CREDS = ENDPOINT.charAt(0) === '/' ? 'same-origin' : 'omit';
   var enabled = tag.getAttribute('data-enabled') === '1';
   var rollout = Math.max(0, Math.min(100, parseFloat(tag.getAttribute('data-rollout')) || 0));
@@ -56,7 +56,9 @@
 
   var est = document.getElementById('estimator'), app = document.getElementById('estApp');
   var path = location.pathname;
-  var SURFACE = est ? 'estimator' : path === '/' ? 'home' : path.indexOf('/commercial') === 0 ? 'commercial'
+  // The staff test pages live under /fern-test/ and say which page they stand in for.
+  var as = tag.getAttribute('data-surface'); if (['home', 'commercial', 'finishes', 'service', 'site'].indexOf(as) < 0) as = '';
+  var SURFACE = est ? 'estimator' : as ? as : path === '/' ? 'home' : path.indexOf('/commercial') === 0 ? 'commercial'
     : path === '/residential/finishes/' ? 'finishes' : /^\/residential\/[^\/]+\/$/.test(path) ? 'service' : 'site';
   // Steps the service knows. Anything else (address, contact details, booking) gets no AI context.
   var STEPS = ['existing', 'plans', 'scope', 'area', 'sizes', 'access', 'steps', 'fall', 'vehicle', 'services', 'code', 'welcome', 'review', 'ballpark'];

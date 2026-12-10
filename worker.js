@@ -18,6 +18,9 @@
  * See INSTAGRAM-API-SETUP.md for the click-by-click.
  */
 
+import { isTestPath } from './shared/access.mjs';
+import { handleFernTest } from './fern-test/site.mjs';
+
 const GRAPH = 'https://graph.instagram.com';
 const CACHE_KEY = 'feed';
 const TOKEN_KEY = 'token';       // current token lives in KV once refreshed
@@ -115,6 +118,10 @@ async function serveVideo(request, env) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+
+    // Staff-only Fern test (see FERN.md). Checked before anything else so that nothing under
+    // /fern-test/ is ever served without a valid Cloudflare Access token, on any hostname.
+    if (isTestPath(url.pathname)) return handleFernTest(request, env, url);
 
     if (url.pathname === '/api/instagram') {
       const cached = env.IG ? await env.IG.get(CACHE_KEY) : null;

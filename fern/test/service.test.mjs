@@ -253,29 +253,52 @@ test('help is described for the right steps and never for the address', () => {
 });
 test('isolation: the Fern Worker config binds a rate limiter and nothing else, and ships switched off', () => {
   const cfg = JSON.parse(fs.readFileSync(path.join(here, '..', 'wrangler.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, ''));
-  const banned = ['kv_namespaces', 'd1_databases', 'r2_buckets', 'services', 'queues', 'durable_objects', 'hyperdrive', 'vectorize', 'vpc_services', 'analytics_engine_datasets', 'ai', 'browser', 'routes', 'route', 'triggers', 'unsafe'];
+  const banned = ['kv_namespaces', 'd1_databases', 'r2_buckets', 'services', 'queues', 'durable_objects', 'hyperdrive', 'vectorize', 'vpc_services', 'analytics_engine_datasets', 'ai', 'browser', 'route', 'triggers', 'unsafe'];
   for (const c of [cfg, ...Object.values(cfg.env)]) {
     for (const k of banned) assert.equal(c[k], undefined, k + ' must not be bound to Fern');
     assert.doesNotMatch(JSON.stringify(c), /sk-ant|IG_TOKEN|1bd6949b/);
   }
   assert.equal(cfg.vars.FERN_ENABLED, '0', 'production ships switched off');
-  // The preview service is on, but has no public address: only the gated preview site reaches it.
-  assert.equal(cfg.env.preview.workers_dev, false); assert.equal(cfg.env.preview.preview_urls, false);
-  assert.equal(cfg.main, 'src/worker.mjs', 'production never uses the preview entry point');
+  assert.equal(cfg.routes, undefined, 'production Fern has no route on the live site');
+  assert.equal(cfg.main, 'src/worker.mjs', 'production never uses the test entry point');
   assert.doesNotMatch(fs.readFileSync(path.join(here, '..', 'src', 'worker.mjs'), 'utf8'), /mock|Debug/, 'no mock or debug path in the production entry');
   assert.notEqual(cfg.name, 'estate-website');
-  const site = fs.readFileSync(path.join(here, '..', '..', 'wrangler.jsonc'), 'utf8') + fs.readFileSync(path.join(here, '..', '..', 'worker.js'), 'utf8');
-  assert.doesNotMatch(site, /ANTHROPIC|anthropic|fern/i, 'the website Worker holds no Fern key or code');
+  assert.deepEqual(Object.keys(cfg.env), ['stafftest'], 'one extra environment: the staff test');
 });
-test('isolation: the preview site Worker can reach Fern and static files only, and never production systems', () => {
-  const dir = path.join(here, '..', '..', 'preview');
-  const cfg = JSON.parse(fs.readFileSync(path.join(dir, 'wrangler.jsonc'), 'utf8').replace(/\/\/.*$/gm, ''));
-  for (const k of ['kv_namespaces', 'd1_databases', 'r2_buckets', 'queues', 'durable_objects', 'hyperdrive', 'triggers', 'routes', 'route', 'vars']) assert.equal(cfg[k], undefined, k);
-  assert.deepEqual(cfg.services, [{ binding: 'FERN', service: 'estate-fern-preview' }]);
-  assert.notEqual(cfg.name, 'estate-website'); assert.equal(cfg.preview_urls, false);
-  const src = fs.readFileSync(path.join(dir, 'worker.mjs'), 'utf8');
-  assert.doesNotMatch(src, /quotes\.estatelandscapers|ANTHROPIC|IG_TOKEN|googletagmanager|fetch\(\s*['"`]https?:/, 'no production host, key or outbound fetch in the preview site Worker');
-  assert.match(src, /if \(!env\.PREVIEW_PASS \|\| env\.PREVIEW_PASS\.length < 8\) return loginPage\('', true\)/, 'locked when no passphrase is set');
+test('isolation: the staff-test Fern Worker has one address (the gated route) and no direct hostname', () => {
+  const cfg = JSON.parse(fs.readFileSync(path.join(here, '..', 'wrangler.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, '')).env.stafftest;
+  assert.equal(cfg.workers_dev, false); assert.equal(cfg.preview_urls, false);
+  assert.deepEqual(cfg.routes, [{ pattern: 'www.estatelandscapers.com.au/fern-test/api/fern/*', zone_name: 'estatelandscapers.com.au' }]);
+  assert.deepEqual(Object.keys(cfg.vars).sort(), ['ALLOWED_ORIGINS', 'FERN_ENABLED']);
+  assert.equal(cfg.vars.ALLOWED_ORIGINS, 'https://www.estatelandscapers.com.au');
+  const src = fs.readFileSync(path.join(here, '..', 'src', 'worker-test.mjs'), 'utf8');
+  assert.ok(src.indexOf('verifyAccess(request, env)') > -1 && src.indexOf('verifyAccess(request, env)') < src.indexOf('createHandler({'), 'the Access check runs before any Fern code');
+});
+test('isolation: the website Worker holds no Fern key, and its staff-test code reaches static files only', () => {
+  const root = path.join(here, '..', '..');
+  const site = fs.readFileSync(path.join(root, 'wrangler.jsonc'), 'utf8') + fs.readFileSync(path.join(root, 'worker.js'), 'utf8');
+  assert.doesNotMatch(site, /ANTHROPIC|anthropic|"services"/, 'no Fern key and no binding to the Fern Worker on the website Worker');
+  const w = fs.readFileSync(path.join(root, 'worker.js'), 'utf8');
+  assert.ok(w.indexOf('if (isTestPath(url.pathname)) return handleFernTest(request, env, url);') > -1 && w.indexOf('isTestPath(url.pathname)') < w.indexOf("url.pathname === '/api/instagram'"), 'the /fern-test/ gate is the first thing the website Worker does');
+  const src = fs.readFileSync(path.join(root, 'fern-test', 'site.mjs'), 'utf8');
+  assert.doesNotMatch(src, /quotes\.estatelandscapers|ANTHROPIC|IG_TOKEN|env\.IG\b|googletagmanager|\bfetch\(\s*['"`]https?:/, 'no production host, key, KV or outbound fetch in the staff-test code');
+  assert.deepEqual([...new Set(src.match(/env\.[A-Z_]+/g))], ['env.ASSETS']);
+  assert.ok(src.indexOf('if (!who.ok) return refused();') < src.indexOf('estimator(p.slice'), 'refused before anything is served');
+});
+test('the public site ships with Fern off; only the staff test pages have it on', () => {
+  const pub = path.join(here, '..', '..', 'public');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(pub, '..', 'data', 'fern.json'), 'utf8')).enabled, false);
+  for (const f of ['index.html', 'residential/quote/index.html', 'residential/finishes/index.html', 'estimate/index.html']) {
+    const s = fs.readFileSync(path.join(pub, f), 'utf8');
+    assert.match(s, /data-enabled="0" data-rollout="[\d.]+" data-endpoint=""/, f); assert.doesNotMatch(s, /fern-test/, f);
+  }
+  for (const f of ['estimate', 'finishes', 'turf', 'home']) {
+    const s = fs.readFileSync(path.join(pub, 'fern-test', f, 'index.html'), 'utf8');
+    assert.match(s, /data-enabled="1" data-rollout="100" data-endpoint="\/fern-test\/api\/fern"/, f);
+    assert.doesNotMatch(s, /quotes\.estatelandscapers|meta-pixel|facebook\.com\/tr|rel="canonical"/, f);
+    assert.match(s, /noindex,nofollow,noarchive/, f);
+  }
+  assert.doesNotMatch(fs.readFileSync(path.join(pub, 'sitemap.xml'), 'utf8'), /fern-test/);
 });
 test('no credential or key-shaped string anywhere in what the browser is served', () => {
   const dir = path.join(here, '..', '..', 'public', 'assets');

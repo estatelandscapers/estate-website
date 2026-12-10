@@ -1,0 +1,16 @@
+/* Staff test only (public/fern-test/). */
+.ft-bar{position:sticky;top:0;z-index:2147483000;display:flex;flex-wrap:nowrap;gap:4px 12px;align-items:center;justify-content:center;padding:8px 14px;background:#1F2328;color:#fff;font:600 13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
+.ft-bar strong{background:#F2C14E;color:#1F2328;border-radius:4px;padding:2px 8px;letter-spacing:.04em;text-transform:uppercase;font-size:11px}
+.ft-bar span{font-weight:400}
+.ft-bar a{color:#fff;text-decoration:underline}
+.ft-wrap{max-width:46rem;margin:0 auto;padding:28px 20px 72px;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1F2328}
+.ft-wrap h1{font-size:1.7rem;line-height:1.2;margin:18px 0 8px}
+.ft-wrap h2{font-size:1.1rem;margin:30px 0 8px}
+.ft-wrap ol{padding-left:1.25rem}.ft-wrap li{margin:10px 0}
+.ft-wrap a.ft-go{display:inline-block;margin:6px 0;padding:12px 18px;border-radius:8px;background:#1E5BFF;color:#fff;font-weight:600;text-decoration:none}
+.ft-wrap code,.ft-wrap kbd{background:#EFEAE0;border-radius:4px;padding:1px 6px;font:inherit;font-weight:600}
+.ft-status{border:1px solid #DCD5C9;border-radius:10px;padding:14px 16px;background:#fff}
+.ft-status b{display:block}
+.ft-status[data-s="live"]{border-color:#1E7B4B}.ft-status[data-s="off"]{border-color:#B42318}
+.ft-note{color:#5B6169;font-size:.92rem}
+body.ft-page{margin:0;background:#F6F3EE}

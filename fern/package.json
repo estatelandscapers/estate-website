@@ -6,9 +6,10 @@
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "e2e": "node test/e2e/run.cjs",
+    "stafftest": "node test/stafftest/run.cjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "deploy:preview": "wrangler deploy --env preview"
+    "deploy:stafftest": "wrangler deploy --env stafftest"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.0.0"

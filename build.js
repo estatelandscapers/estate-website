@@ -397,6 +397,10 @@ console.log('search index: ' + SEARCH.length + ' pages');
   }
 })();
 
+// Staff-only Fern test pages (public/fern-test/): Access-gated by worker.js, not in the sitemap or
+// search index. Built after the stale-page sweep above, which would otherwise remove them.
+require('./tools/fern-test-build').build();
+
 // Two files sharing one slot key means the build picks one alphabetically and
 // silently ignores the other. Almost always a renamed photo whose old copy was
 // never deleted.
