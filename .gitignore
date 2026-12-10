@@ -2,3 +2,5 @@
 node_modules/
 .wrangler/
 Thumbs.db
+.dev.vars
+fern/test/stafftest/shots/

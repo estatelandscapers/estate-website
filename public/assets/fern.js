@@ -1,0 +1,396 @@
+// Estate Landscapers: "Ask Fern", the AI landscaping guide (website side).
+//
+// What this file may do: show a help panel, show approved static answers, send a typed
+// question to the separate Fern service, and OFFER a value for the estimator question that
+// is on screen. What it may not do: read or change estimator state, press Next, see codes,
+// or render anything from the service as HTML. The estimator applies a value itself, and
+// only after the customer taps the "Use ..." button (window.EstateEstimator.apply).
+//
+// Everything the service returns is treated as untrusted: text goes in with textContent,
+// links must be site-relative paths, photos must be this site's own project images.
+//
+// Off switch: the <script> tag carries data-enabled. When it is "0" this file assigns the
+// visitor to the "off" variant and stops. Nothing else on the site depends on it.
+(function () {
+  'use strict';
+  var tag = document.currentScript; if (!tag) return;
+  var LIVE = /(^|\.)estatelandscapers\.com\.au$/.test(location.hostname);
+  var ENDPOINT = (tag.getAttribute('data-endpoint') || '').replace(/\/+$/, '');
+  // No cookies ever go to a Fern service on another origin. A same-site endpoint (the staff
+  // test, where a Cloudflare Access cookie guards everything) gets the browser's normal same-origin rule.
+  var CREDS = ENDPOINT.charAt(0) === '/' ? 'same-origin' : 'omit';
+  var enabled = tag.getAttribute('data-enabled') === '1';
+  var rollout = Math.max(0, Math.min(100, parseFloat(tag.getAttribute('data-rollout')) || 0));
+
+  // ---- experiment variant: decided once per browser, before any help is offered ------------
+  // A stored random number (not the variant) so raising the rollout only ever adds visitors.
+  function store(kind, k, v) { try { var s = window[kind]; if (v === undefined) return s.getItem(k); s.setItem(k, v); } catch (e) {} return null; }
+  var variant = 'off';
+  if (enabled && ENDPOINT) {
+    var r = parseFloat(store('localStorage', 'el_fern_r'));
+    if (!(r >= 0 && r < 100)) { r = Math.random() * 100; store('localStorage', 'el_fern_r', String(r)); }
+    variant = r < rollout ? 'fern' : 'control';
+  }
+  if (!LIVE) {                       // previews and local builds only: ?fern=1 / ?fern=0
+    var q = new URLSearchParams(location.search).get('fern');
+    if (q === '1' || q === '0') store('sessionStorage', 'el_fern_force', q);
+    var f = store('sessionStorage', 'el_fern_force');
+    if (f === '1' && ENDPOINT) variant = 'fern'; else if (f === '0') variant = 'off';
+  }
+  window.EstateFernVariant = variant;
+  if (variant !== 'fern') return;
+  document.documentElement.classList.add('has-fern');
+  // Styles load only for visitors who get Fern. Entry points stay hidden until they arrive.
+  var ready = new Promise(function (res) {
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/assets/fern.css' + ((tag.getAttribute('src') || '').match(/\?v=\d+/) || [''])[0];
+    l.onload = l.onerror = res; document.head.appendChild(l); setTimeout(res, 3000);
+  });
+
+  // ---- small helpers -------------------------------------------------------------------------
+  function el(t, cls, text) { var n = document.createElement(t); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  // Analytics: identifiers only. Never typed text, answers, prices or codes.
+  function ev(name, p) { p = p || {}; p.fern_variant = variant; p.fern_surface = SURFACE; try { if (window.gtag) window.gtag('event', name, p); } catch (e) {} }
+  function okPath(h) { return typeof h === 'string' && /^\/(?!\/)[a-z0-9\-\/]*$/.test(h); }
+  function okPhoto(p) { return p && typeof p.src === 'string' && /^\/assets\/img\/[A-Za-z0-9\-_\/.]+\.(webp|jpe?g|png)$/.test(p.src) && p.src.indexOf('..') < 0; }
+  var MARK = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 22V5c0-1.2.4-2.2 1.2-3"/><path d="M12 8.5C10 8.3 8.4 7.1 7.6 5.3M12 8.5c2-.2 3.6-1.4 4.4-3.2M12 13c-2.6-.2-4.8-1.6-6-3.8M12 13c2.6-.2 4.8-1.6 6-3.8M12 17.5c-3-.2-5.6-1.8-7-4.2M12 17.5c3-.2 5.6-1.8 7-4.2"/></svg>';
+
+  var est = document.getElementById('estimator'), app = document.getElementById('estApp');
+  var path = location.pathname;
+  // The staff test pages live under /fern-test/ and say which page they stand in for.
+  var as = tag.getAttribute('data-surface'); if (['home', 'commercial', 'finishes', 'service', 'site'].indexOf(as) < 0) as = '';
+  var SURFACE = est ? 'estimator' : as ? as : path === '/' ? 'home' : path.indexOf('/commercial') === 0 ? 'commercial'
+    : path === '/residential/finishes/' ? 'finishes' : /^\/residential\/[^\/]+\/$/.test(path) ? 'service' : 'site';
+  // Steps the service knows. Anything else (address, contact details, booking) gets no AI context.
+  var STEPS = ['existing', 'plans', 'scope', 'area', 'sizes', 'access', 'steps', 'fall', 'vehicle', 'services', 'code', 'welcome', 'review', 'ballpark'];
+  var SIZE_WORDS = { turf: /lawn|grass|turf/, aturf: /artificial|synthetic|fake/, beds: /garden|bed|mulch/, wall: /wall/, drive: /drive|concrete|slab/, rock: /pebble|rock|gravel|stone/, fence: /fenc/ };
+
+  var S = { open: false, inline: false, opener: null, conv: [], busy: false, off: false, checked: false, data: null, ctx: null, step: null };
+  var FALLBACK = 'Fern can\'t answer typed questions right now. The quick answers still work, and the estimate works as normal.';
+
+  // ---- data: the published finishes and the static answers (one small same-site file) -------
+  var dataP = null;
+  function data() {
+    if (!dataP) dataP = fetch('/assets/fern-finishes.json', { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error('data'); return r.json(); })
+      .then(function (d) { S.data = d; return d; }).catch(function () { S.data = { finishes: [], help: { steps: {}, surfaces: {} }, links: {} }; return S.data; });
+    return dataP;
+  }
+  function help() {
+    var h = S.data && S.data.help; if (!h) return null;
+    if (SURFACE === 'estimator' && S.step && h.steps[S.step]) return h.steps[S.step];
+    return h.surfaces[SURFACE === 'commercial' ? 'commercial' : 'site'] || null;
+  }
+
+  // ---- the panel -----------------------------------------------------------------------------
+  var P = el('aside', 'fern'); P.id = 'fern'; P.hidden = true;
+  P.setAttribute('role', 'dialog'); P.setAttribute('aria-modal', 'false'); P.setAttribute('aria-labelledby', 'fernT');
+  var hd = el('div', 'fern-hd'), mark = el('span', 'fern-mark'); mark.innerHTML = MARK;
+  var ttl = el('div', 'fern-ttl'), h2 = el('h2', null, 'Ask Fern'); h2.id = 'fernT'; h2.tabIndex = -1;
+  ttl.appendChild(h2); ttl.appendChild(el('p', 'fern-ai', 'AI guide. It can get things wrong, and it can\'t see or change your estimate.'));
+  var x = el('button', 'fern-x'); x.type = 'button'; x.setAttribute('aria-label', 'Close Fern'); x.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  hd.appendChild(mark); hd.appendChild(ttl); hd.appendChild(x);
+  var log = el('div', 'fern-log'); log.setAttribute('role', 'log'); log.setAttribute('aria-live', 'polite'); log.setAttribute('aria-label', 'Conversation with Fern'); log.tabIndex = 0;
+  var quick = el('div', 'fern-quick'); quick.setAttribute('role', 'group'); quick.setAttribute('aria-label', 'Quick answers');
+  var form = el('form', 'fern-form'); form.noValidate = true;
+  var lab = el('label', 'fern-sr', 'Your question for Fern'); lab.htmlFor = 'fernIn';
+  var inp = el('textarea'); inp.id = 'fernIn'; inp.rows = 1; inp.maxLength = 500; inp.setAttribute('enterkeyhint', 'send'); inp.autocomplete = 'off';
+  var send = el('button', 'fern-btn fern-send', 'Send'); send.type = 'submit';
+  form.appendChild(lab); form.appendChild(inp); form.appendChild(send);
+  var note = el('p', 'fern-note');
+  note.appendChild(document.createTextNode('Keep your name, contact details and estimate code in the form, not in this chat. Obvious personal details are removed before Fern reads a message, but that filter can miss things. '));
+  var pl = el('a', null, 'Privacy'); pl.href = '/privacy/'; note.appendChild(pl);
+  P.appendChild(hd); P.appendChild(log); P.appendChild(quick); P.appendChild(form); P.appendChild(note);
+
+  function scrollLog() { log.scrollTop = log.scrollHeight; }
+  function bubble(who, text) {
+    var b = el('div', 'fern-msg fern-' + who);
+    if (who === 'bot') b.appendChild(el('span', 'fern-sr', 'Fern: '));
+    String(text || '').split(/\n{2,}/).forEach(function (p) { if (p.trim()) b.appendChild(el('p', null, p.trim())); });
+    log.appendChild(b); scrollLog(); return b;
+  }
+  function addLinks(b, links) {
+    var ok = (links || []).filter(function (l) { return l && okPath(l.href) && typeof l.label === 'string'; }).slice(0, 3);
+    if (!ok.length) return;
+    var w = el('p', 'fern-links');
+    ok.forEach(function (l) { var a = el('a', null, l.label.slice(0, 80)); a.href = l.href; w.appendChild(a); });
+    b.appendChild(w); scrollLog();
+  }
+  // Two or three published finishes side by side. Words are Estate's own, from the finishes guide.
+  function addCompare(b, items) {
+    var ok = (items || []).filter(function (c) { return c && typeof c.text === 'string' && typeof c.tier === 'string'; }).slice(0, 3);
+    if (ok.length < 2) return;
+    var w = el('div', 'fern-cmp');
+    ok.forEach(function (c) {
+      var card = el('div', 'fern-card');
+      if (okPhoto(c.photo)) {
+        var fig = el('figure'), im = el('img'); im.src = c.photo.src; im.alt = String(c.photo.alt || '').slice(0, 160); im.loading = 'lazy'; im.width = 480; im.height = 320;
+        fig.appendChild(im); fig.appendChild(el('figcaption', null, 'Estate project photo')); card.appendChild(fig);
+      }
+      card.appendChild(el('p', 'fern-tier', c.tier));
+      card.appendChild(el('p', 'fern-what', (c.service || '') + (c.aspect ? ' · ' + c.aspect : '')));
+      card.appendChild(el('p', null, c.text.slice(0, 300)));
+      w.appendChild(card);
+    });
+    b.appendChild(w);
+    var src = el('p', 'fern-src'); src.appendChild(document.createTextNode('From Estate\'s published '));
+    var a = el('a', null, 'finishes guide'); a.href = '/residential/finishes/'; src.appendChild(a); src.appendChild(document.createTextNode('.'));
+    if (okPath(ok[0].page)) { src.appendChild(document.createTextNode(' ')); var a2 = el('a', null, 'More on ' + String(ok[0].service || 'this service').toLowerCase()); a2.href = ok[0].page; src.appendChild(a2); }
+    b.appendChild(src); scrollLog();
+  }
+
+  // ---- suggestions for the question on screen ---------------------------------------------------
+  // A suggestion is an offer. The customer taps it; the estimator checks it and applies it.
+  function addSuggestion(b, s) {
+    if (!s || !window.EstateEstimator || !S.ctx || s.stepId !== S.ctx.step) return;
+    var isOpt = typeof s.value === 'string' || s.option;
+    var shownVal = isOpt ? String(s.option || s.value) : (s.value + (s.unit ? ' ' + s.unit : ''));
+    var w = el('div', 'fern-sug'); w.setAttribute('data-step', s.stepId);
+    if (s.explain) w.appendChild(el('p', null, String(s.explain).slice(0, 300).replace(/\.+$/, '') + '.'));
+    if (s.approx) w.appendChild(el('p', 'fern-approx', 'Approximate, from rough measurements. We measure properly on site.'));
+    var btn = el('button', 'fern-btn fern-use', isOpt ? 'Choose "' + shownVal + '"' : 'Use ' + shownVal); btn.type = 'button';
+    var fine = el('p', 'fern-fine', (s['for'] ? 'For: ' + String(s['for']).slice(0, 80) + '. ' : '') + 'This only fills in the answer. You can still change it, and nothing moves on until you press Next.');
+    btn.addEventListener('click', function () {
+      var done = false;
+      try { done = !!window.EstateEstimator.apply({ stepId: s.stepId, field: s.field, value: s.value }); } catch (e) {}
+      btn.disabled = true;
+      if (done) { fine.textContent = 'Done: set to ' + shownVal + '. Check it, then press Next when you are ready.'; w.classList.add('is-done'); ev('fern_suggestion_applied', { step_id: s.stepId, field: String(s.field).slice(0, 40) }); }
+      else { fine.textContent = 'That question is no longer on screen, so the form was left as it is.'; w.classList.add('is-stale'); }
+    });
+    w.appendChild(btn); w.appendChild(fine); b.appendChild(w); scrollLog();
+    ev('fern_suggestion_shown', { step_id: s.stepId, field: String(s.field).slice(0, 40) });
+  }
+  function staleSuggestions() {
+    [].forEach.call(log.querySelectorAll('.fern-sug:not(.is-done):not(.is-stale)'), function (w) {
+      w.classList.add('is-stale'); var b = w.querySelector('button'); if (b) b.disabled = true;
+      var f = w.querySelector('.fern-fine'); if (f) f.textContent = 'This was for an earlier question, so it has been put away.';
+    });
+  }
+  // Worked out in the browser by fern-measure.js when the AI service is not available.
+  function localSuggestion(text) {
+    var c = S.ctx, M = window.FernMeasure; if (!c || !c.step || !M || !app) return null;
+    var spec = function (input) { return input ? { min: +input.min, max: +input.max, step: +input.step } : null; };
+    if (c.type === 'sizes') {
+      var boxes = [].filter.call(app.querySelectorAll('.est-size'), function (d) { return /m/.test((d.querySelector('.est-ends') || {}).textContent || '') && SIZE_WORDS[d.dataset.id]; });
+      var t = text.toLowerCase(), box = boxes.length === 1 ? boxes[0] : boxes.filter(function (d) { return SIZE_WORDS[d.dataset.id].test(t); })[0];
+      if (!box) return null;
+      var input = box.querySelector('input[type=range]'), isArea = /m²/.test(box.querySelector('.est-ends').textContent);
+      var p = M.parse(text, isArea ? 'area' : 'length'), tot = p && M.total(p.parts), sn = tot && M.snap(tot.value, spec(input));
+      if (!sn) return null;
+      return { stepId: c.step, field: 'sizes.' + box.dataset.id, value: sn.value, unit: isArea ? 'm²' : 'm', 'for': input.getAttribute('aria-label') || '', approx: sn.approx, explain: tot.explain };
+    }
+    if (c.step === 'access') {
+      var m = M.parse(text, 'mm'), s2 = m && M.snap(m.mm, spec(app.querySelector('#qSlider input')));
+      return s2 ? { stepId: c.step, field: 'accessMm', value: s2.value, unit: 'mm', 'for': 'Side access width', approx: s2.approx, explain: 'That is about ' + m.mm + ' mm' } : null;
+    }
+    return null;
+  }
+
+  // ---- talking to the Fern service --------------------------------------------------------------
+  function stepFor(ctx) {
+    if (!ctx) return null;
+    if (ctx.step) return STEPS.indexOf(ctx.step) >= 0 ? ctx.step : null;
+    if (app && app.querySelector('#gCode, #cCode')) return 'code';
+    return ['welcome', 'review', 'ballpark'].indexOf(ctx.screen) >= 0 ? ctx.screen : null;
+  }
+  // The whole request. Built field by field: a surface name, a step id, the ids of the sizes on
+  // screen, the mapped result summary the estimator offers, and the recent chat. Nothing else.
+  function payload() {
+    var c = S.ctx, body = { v: 1, surface: SURFACE, step: null, result: null, messages: S.conv.slice(-10) };
+    if (SURFACE === 'estimator' && S.step) {
+      body.step = { id: S.step, sizes: S.step === 'sizes' && c ? c.sizes.slice(0, 12) : [] };
+      if (S.step === 'ballpark' && c && c.result) body.result = c.result;
+    }
+    return body;
+  }
+  function call() {
+    var ac = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ac) ac.abort(); }, 20000);
+    return fetch(ENDPOINT + '/v1/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload()),
+      credentials: CREDS, referrerPolicy: 'no-referrer', signal: ac ? ac.signal : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (j) { clearTimeout(timer); if (!j || j.ok !== true || typeof j.reply !== 'string') { var e = new Error('fern'); e.code = j && typeof j.code === 'string' ? j.code : 'unavailable'; e.text = j && typeof j.message === 'string' ? j.message : ''; throw e; } return j; },
+        function () { clearTimeout(timer); var e = new Error('fern'); e.code = 'unavailable'; throw e; });
+  }
+  function ask(text) {
+    text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 500);
+    if (!text || S.busy) return;
+    bubble('user', text); inp.value = ''; grow();
+    ev('fern_message', { step_id: S.step || '' });
+    var fail = function (code, msg) {
+      var b = bubble('bot', msg || FALLBACK), ls = localSuggestion(text);
+      if (ls) { b.appendChild(el('p', null, 'I can still do the sum for you:')); addSuggestion(b, ls); }
+      else if (S.data && S.data.links && S.data.links.contact) addLinks(b, [S.data.links.contact]);
+      ev('fern_unavailable', { code: String(code).slice(0, 24) });
+    };
+    if (S.off) return fail('disabled');
+    S.conv.push({ role: 'user', text: text });
+    S.busy = true; send.disabled = true;
+    var wait = el('div', 'fern-msg fern-bot fern-wait', 'Fern is thinking…'); log.appendChild(wait); scrollLog();
+    var asked = S.step;
+    call().then(function (j) {
+      wait.remove();
+      S.conv.push({ role: 'assistant', text: j.reply.slice(0, 1500) });
+      var b = bubble('bot', j.reply.slice(0, 1500));
+      if (j.redacted) b.appendChild(el('p', 'fern-approx', 'I removed what looked like personal details before reading your message.'));
+      addCompare(b, j.compare); addLinks(b, j.links);
+      if (j.suggestion && asked === S.step) addSuggestion(b, j.suggestion);
+    }, function (e) {
+      wait.remove(); S.conv.pop();
+      if (e.code === 'disabled') S.off = true;
+      fail(e.code, e.code === 'conversation_full' || e.code === 'too_long' || e.code === 'rate_limited' ? e.text : '');
+      if (e.code === 'conversation_full') S.conv = [];
+    }).then(function () { S.busy = false; send.disabled = false; });
+  }
+  function grow() { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 96) + 'px'; }
+  form.addEventListener('submit', function (e) { e.preventDefault(); ask(inp.value); });
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(inp.value); } });
+  inp.addEventListener('input', grow);
+
+  // ---- static answers ---------------------------------------------------------------------------
+  function chip(label, fn) { var c = el('button', 'fern-chip', label); c.type = 'button'; c.addEventListener('click', fn); return c; }
+  function renderQuick() {
+    quick.textContent = '';
+    var h = help(); if (!h) return;
+    inp.placeholder = h.placeholder || 'Ask a question';
+    h.quick.forEach(function (qa) {
+      if (qa.notSure && !(S.ctx && S.ctx.notSure)) return;          // only where the question itself offers "Not sure"
+      quick.appendChild(chip(qa.q, function () {
+        bubble('user', qa.q); ev('fern_quick', { quick_id: qa.id, step_id: S.step || '' });
+        if (qa.act === 'drivers') return drivers();
+        if (qa.act === 'reduce') return reduce();
+        var b = bubble('bot', qa.a); if (qa.link) addLinks(b, [qa.link]);
+      }));
+    });
+    if (SURFACE !== 'estimator' && SURFACE !== 'commercial') quick.appendChild(chip('Compare finishes for my yard', function () { bubble('user', 'Compare finishes for my yard'); ev('fern_quick', { quick_id: 'compare' }); compareStart(); }));
+  }
+  // "What's driving my estimate?" Explained from what is printed on the result screen.
+  function drivers() {
+    var r = S.ctx && S.ctx.result, t;
+    if (!r || r.state === 'unknown') t = 'There is no price range on screen yet because too many answers were "Not sure". Tap "Change answers", fill in what you can, and the estimator works it out again.';
+    else if (r.state === 'decline') t = 'The estimator has flagged the site access, so it has not given a firm range. That needs a look on site. The note on this screen explains what to do next.';
+    else t = 'Three things on this screen drive your range.\n\n1. The items marked "included" and their sizes. Bigger areas and longer walls or fences move it the most.\n\n2. Anything marked "allowed for", such as tight access or a slope.\n\n3. The finish level. The low end is Essential finishes and the high end is Luxe.\n\nItems marked as checked on site are not in the range yet.';
+    var b = bubble('bot', t); if (S.data && S.data.links.finishes) addLinks(b, [S.data.links.finishes]);
+  }
+  // Reducing the price is the estimator's job: Fern points back to it and never recalculates.
+  function reduce() {
+    var b = bubble('bot', 'The range comes from your answers, so the way to change it is to change them. The biggest levers are usually the sizes and which items are included. Choosing Essential finishes later puts you at the low end of the range.\n\nTap "Change answers" and the estimator works the range out again. I can\'t change the price.');
+    var edit = document.getElementById('bEdit'); if (!edit) return;
+    var go = el('button', 'fern-btn fern-btn-o fern-use', 'Change answers'); go.type = 'button';
+    go.addEventListener('click', function () { close(true); var e2 = document.getElementById('bEdit'); if (e2) e2.click(); });
+    b.appendChild(go); scrollLog();
+  }
+  // Finish comparison straight from the published catalogue: pick a service, see its levels.
+  function compareStart() {
+    data().then(function (d) {
+      var services = []; d.finishes.forEach(function (f) { if (services.indexOf(f.service) < 0) services.push(f.service); });
+      if (!services.length) { var nb = bubble('bot', 'I can\'t load the finishes just now. The finishes guide has them all side by side.'); addLinks(nb, [{ href: '/residential/finishes/', label: 'Finishes guide' }]); return; }
+      var b = bubble('bot', 'Which part of the yard are you weighing up? I\'ll show Estate\'s published options side by side.');
+      var w = el('div', 'fern-pick');
+      services.forEach(function (sv) { w.appendChild(chip(sv, function () { compareShow(sv, null); })); });
+      b.appendChild(w); scrollLog();
+    });
+  }
+  function compareShow(service, row) {
+    var all = S.data.finishes.filter(function (f) { return f.service === service; }), rows = [];
+    all.forEach(function (f) { if (rows.indexOf(f.row) < 0) rows.push(f.row); });
+    row = row || rows[0];
+    var items = all.filter(function (f) { return f.row === row; }).slice(0, 3);
+    var b = bubble('bot', service + (items[0] && items[0].aspect ? ', ' + items[0].aspect.toLowerCase() : '') + ': Essential is the simplest finish and Luxe the most detailed. The right one depends on your yard and budget, and you choose it with us after the site visit, not in the online estimate.');
+    addCompare(b, items);
+    if (rows.length > 1) {
+      var w = el('div', 'fern-pick');
+      rows.forEach(function (rw) { if (rw === row) return; var f = all.filter(function (z) { return z.row === rw; })[0]; w.appendChild(chip('Compare ' + f.aspect.toLowerCase(), function () { compareShow(service, rw); })); });
+      b.appendChild(w);
+    }
+    scrollLog(); ev('fern_compare', {});
+  }
+
+  // ---- open and close ---------------------------------------------------------------------------
+  function intro() {
+    var h = help();
+    if (!log.childNodes.length || log.getAttribute('data-for') !== (S.step || SURFACE)) {
+      if (h && h.intro) bubble('bot', h.intro);
+      log.setAttribute('data-for', S.step || SURFACE);
+    }
+  }
+  function checkService() {
+    if (S.checked) return; S.checked = true;
+    fetch(ENDPOINT + '/v1/health', { credentials: CREDS }).then(function (r) { return r.json(); }).then(function (j) { if (!j || j.enabled !== true) S.off = true; }).catch(function () { S.off = true; })
+      .then(function () { if (S.off) P.classList.add('is-static'); });
+  }
+  // o: { opener, inlineSlot, q, act, entry }
+  function open(o) {
+    o = o || {};
+    data().then(function () {
+      S.opener = o.opener || document.activeElement;
+      var inline = !!o.inlineSlot && !fitsBeside();
+      if (inline) { o.inlineSlot.appendChild(P); P.classList.add('fern-inline'); }
+      else { document.body.appendChild(P); P.classList.remove('fern-inline'); }
+      S.inline = inline; S.open = true; P.hidden = false;
+      if (o.opener && o.opener.hasAttribute && (o.opener.hasAttribute('data-fern-open') || o.opener.classList.contains('fern-help'))) o.opener.setAttribute('aria-expanded', 'true');
+      renderQuick(); intro(); checkService(); viewport();
+      ev('fern_open', { entry: String(o.entry || 'nav').slice(0, 24), step_id: S.step || '' });
+      if (o.act === 'compare') { bubble('user', 'Compare finishes for my yard'); compareStart(); }
+      else if (o.q) ask(o.q);
+      // Move focus into the panel without popping the phone keyboard over the question.
+      if (matchMedia('(min-width: 761px)').matches && !inline) inp.focus({ preventScroll: true }); else h2.focus({ preventScroll: true });
+      if (inline) P.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+  }
+  function close(quiet) {
+    if (!S.open) return;
+    S.open = false; P.hidden = true;
+    var op = S.opener;
+    if (op && op.hasAttribute && (op.hasAttribute('data-fern-open') || op.classList.contains('fern-help'))) op.setAttribute('aria-expanded', 'false');
+    if (!quiet && op && document.contains(op) && op.focus) op.focus({ preventScroll: true });
+  }
+  x.addEventListener('click', function () { close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.open && (P.contains(document.activeElement) || !S.inline)) { e.stopPropagation(); close(); } });
+  // Room for the floating panel beside the estimator card without covering it?
+  function fitsBeside() { var c = app && app.querySelector('.est-card'); if (!c) return true; return window.innerWidth - c.getBoundingClientRect().right >= 420; }
+  // Phones: keep the sheet above the on-screen keyboard.
+  function viewport() {
+    var vv = window.visualViewport; if (!vv) return;
+    var kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    P.style.setProperty('--fern-kb', kb + 'px'); P.style.setProperty('--fern-vh', vv.height + 'px');
+  }
+  if (window.visualViewport) { window.visualViewport.addEventListener('resize', viewport); window.visualViewport.addEventListener('scroll', viewport); }
+  inp.addEventListener('focus', function () { if (S.inline) setTimeout(function () { form.scrollIntoView({ block: 'nearest' }); }, 250); });
+
+  // ---- entry points on the page -------------------------------------------------------------------
+  // <button data-fern-open hidden data-fern-q="starter question" data-fern-act="compare">
+  [].forEach.call(document.querySelectorAll('[data-fern-open]'), function (b) {
+    ready.then(function () { b.hidden = false; }); b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false');
+    b.addEventListener('click', function (e) {
+      e.preventDefault();
+      var mc = document.getElementById('megaclose'); if (mc && b.closest && b.closest('#mega')) { mc.click(); b = document.getElementById('megabtn') || b; }
+      if (S.open && S.opener === b && !b.getAttribute('data-fern-q') && !b.getAttribute('data-fern-act')) return close();
+      open({ opener: b, q: b.getAttribute('data-fern-q') || '', act: b.getAttribute('data-fern-act') || '', entry: b.getAttribute('data-fern-entry') || 'page' });
+    });
+  });
+  ready.then(function () { [].forEach.call(document.querySelectorAll('[data-fern-show]'), function (n) { n.hidden = false; }); });
+
+  // ---- inside the estimator -------------------------------------------------------------------------
+  // The estimator announces each screen. Fern adds one help button beside the question and
+  // throws away any offer made for the previous question.
+  function onScreen(ctx) {
+    var was = S.step;
+    S.ctx = ctx; S.step = stepFor(ctx);
+    if (was !== S.step || (ctx && ctx.type === 'sizes')) staleSuggestions();
+    if (S.open && S.inline) { S.open = false; P.hidden = true; }          // the old question, and its inline help, are gone
+    if (S.open) { renderQuick(); intro(); }
+    Promise.all([data(), ready]).then(function () {
+      if (!app || app.querySelector('.fern-slot')) return;
+      var h = S.step && S.data.help.steps[S.step], body = app.querySelector('.est-body'); if (!h || !body || S.ctx !== ctx) return;
+      var slot = el('div', 'fern-slot'), b = el('button', 'fern-help'); b.type = 'button';
+      var m = el('span', 'fern-mark'); m.innerHTML = MARK; b.appendChild(m); b.appendChild(el('span', null, h.label || 'Ask Fern'));
+      b.appendChild(el('small', null, 'Ask Fern, our AI guide'));
+      b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'fern');
+      b.addEventListener('click', function () { if (S.open && S.opener === b) return close(); open({ opener: b, inlineSlot: slot, entry: 'estimator' }); });
+      slot.appendChild(b); body.appendChild(slot);
+      ev('fern_help_offered', { step_id: S.step || '' });
+    });
+  }
+  if (est) {
+    document.addEventListener('est:screen', function (e) { onScreen(e.detail); });
+    if (window.EstateEstimator) { try { onScreen(window.EstateEstimator.ctx()); } catch (e) {} }
+  }
+})();

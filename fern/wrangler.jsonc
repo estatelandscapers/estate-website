@@ -1,0 +1,59 @@
+{
+  // Fern, the AI guide: a separate Worker from the website (../wrangler.jsonc).
+  // Deploy from this folder:  npx wrangler deploy            (production)
+  //                           npx wrangler deploy --env stafftest   (staff test, see FERN.md)
+  // It is NOT deployed by the website's push-to-main build.
+  "name": "estate-fern",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-08-27",
+  // Production has no route on the main site and no public preview URLs.
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+
+  // ISOLATION. This list is the whole of what Fern can reach, on purpose:
+  //   - one rate-limit counter (holds no data)
+  //   - one secret, ANTHROPIC_API_KEY (a key used by nothing else)
+  // There is deliberately NO kv_namespaces, d1_databases, r2_buckets, services, queues,
+  // vectorize, hyperdrive or vpc entry. Do not add the website's IG namespace, a service
+  // binding to estate-website, or any quote-tool credential here. fern/test checks this file.
+  "ratelimits": [
+    { "name": "FERN_RL", "namespace_id": "4107", "simple": { "limit": 8, "period": 60 } }
+  ],
+  "vars": {
+    // The kill switch. "0" = every request answers 503 "disabled" and the website falls
+    // back to its built-in help. Shipped OFF: turn on only after the launch checks in README.md.
+    "FERN_ENABLED": "0",
+    "ALLOWED_ORIGINS": "https://www.estatelandscapers.com.au,https://estatelandscapers.com.au"
+  },
+  "env": {
+    // STAFF TEST: the service behind https://www.estatelandscapers.com.au/fern-test/ (see FERN.md).
+    //   Deploy:  npx wrangler deploy --env stafftest        (Cloudflare Worker "estate-fern-stafftest")
+    // Its ONLY address is the route below. workers_dev and preview URLs are off, so there is no
+    // direct Worker hostname to go around Cloudflare Access with, and the entry point
+    // (worker-test.mjs) refuses any request without a valid Access token regardless.
+    // It answers from a canned mock until its own Anthropic key is added, then calls Claude.
+    // Bindings: the rate limiter, the vars below, and (set in the dashboard, type Secret)
+    //   ANTHROPIC_API_KEY, ACCESS_TEAM_DOMAIN, ACCESS_AUD.
+    "stafftest": {
+      "name": "estate-fern-stafftest",
+      "main": "src/worker-test.mjs",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [
+        { "pattern": "www.estatelandscapers.com.au/fern-test/api/fern/*", "zone_name": "estatelandscapers.com.au" }
+      ],
+      "ratelimits": [
+        { "name": "FERN_RL", "namespace_id": "4109", "simple": { "limit": 8, "period": 60 } }
+      ],
+      "vars": {
+        "FERN_ENABLED": "1",
+        "ALLOWED_ORIGINS": "https://www.estatelandscapers.com.au"
+      }
+    }
+  }
+
+  // SECRET — never in this file, never in the website Worker:
+  //   npx wrangler secret put ANTHROPIC_API_KEY            (production)
+  // For the staff test, add it in the dashboard on estate-fern-stafftest instead (FERN.md).
+}

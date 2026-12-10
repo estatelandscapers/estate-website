@@ -1,0 +1,22 @@
+{
+  "_about": "Website-side switch for Ask Fern (the AI guide). enabled=false removes Fern from every page: no button, no panel, no request; the estimator is unaffected. rollout is the percentage of browsers that see Fern while enabled (the rest are the control group for measuring completion). endpoint is the URL of the separate Fern service (fern/); leave it empty until that service is deployed and its isolation is verified. Change, run `node build.js`, deploy. See FERN.md.",
+  "enabled": false,
+  "rollout": 50,
+  "endpoint": "",
+  "starters": {
+    "/residential/turf-soft-landscaping/": "Which turf suits a shady yard?",
+    "/residential/artificial-turf/": "Is artificial turf right for a shady or high-wear yard?",
+    "/residential/concrete-driveways/": "What's the difference between concrete finishes?",
+    "/residential/paving/": "How do the paving finishes compare?",
+    "/residential/retaining-walls/": "Which retaining wall finish suits my yard?",
+    "/residential/fencing-gates/": "How do the fencing options compare?",
+    "/residential/decking-outdoor-structures/": "How do the decking options compare?",
+    "/residential/planting-gardens/": "What planting suits a low-maintenance garden?",
+    "/residential/decorative-pebbles/": "Where do pebbles work better than turf?",
+    "/residential/garden-edging/": "How do the garden edging options compare?",
+    "/residential/irrigation/": "Do I need irrigation for a new lawn?",
+    "/residential/landscape-drainage/": "How do I know if my yard needs drainage?",
+    "/residential/landscape-design/": "Do I need a landscape plan before I get a price?",
+    "/residential/new-build-landscaping/": "When should I organise landscaping for a new build?"
+  }
+}

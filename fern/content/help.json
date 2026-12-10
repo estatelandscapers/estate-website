@@ -1,0 +1,154 @@
+{
+  "_about": "Static quick answers Fern shows without calling the AI service. Written from the estimator's own question wording and hints (fern/content/estimator-snapshot.json) and the published site. Each answer needs Estate sign-off before launch, like the catalogue. Keys under 'steps' are estimator step or screen ids. 'notSure' answers only show when that question has the estimator's own Not sure button. 'act' names a fixed client action; 'link' is an approved link id from facts.json.",
+  "reviewed": null,
+  "steps": {
+    "sizes": {
+      "label": "Help me work it out",
+      "intro": "Tell me the rough measurements, like \"8 metres by 5 metres\", and I'll do the sum. Rough is fine.",
+      "placeholder": "e.g. the lawn is about 8 m by 5 m",
+      "quick": [
+        { "id": "measure", "q": "How do I measure an area?", "a": "Pace it out. One big step is about a metre. Walk the length, then the width, and multiply the two. 8 steps by 5 steps is about 40 m².\n\nOdd shape? Split it into rough rectangles and add them up. Or type the measurements below and I'll do the sum." },
+        { "id": "exact", "q": "Does it need to be exact?", "a": "No. Rough is fine for a price range. We measure properly on the site visit before you get an itemised quote." },
+        { "id": "notsure", "notSure": true, "q": "I really don't know", "a": "Tap \"Not sure\" under that item and keep going. We measure it on the visit. The more you can size now, the tighter your price range will be." }
+      ]
+    },
+    "access": {
+      "label": "Help me work it out",
+      "intro": "Tell me what fits down the side, or a rough width, and I'll help you pick a number.",
+      "placeholder": "e.g. the side gate is about 90 cm",
+      "quick": [
+        { "id": "where", "q": "Where do I measure?", "a": "Measure the narrowest point on the way in, usually the side gate. A wheelie bin is about 600 mm wide, so if a bin only just fits you are around 600 to 700 mm." },
+        { "id": "why", "q": "Why does this matter?", "a": "The width decides what machinery can reach the work area. Tighter access means more work by hand, and the estimate allows for that." },
+        { "id": "notsure", "notSure": true, "q": "I can't measure it right now", "a": "Tap \"Not sure\" and keep going. We check the access on the site visit." }
+      ]
+    },
+    "steps": {
+      "label": "Help me work it out",
+      "intro": "Tell me about the way in and I'll help you count.",
+      "placeholder": "e.g. three steps at the side gate and two near the back",
+      "quick": [
+        { "id": "which", "q": "Which steps do I count?", "a": "Count the steps on the side access or main access, from where a vehicle can park to the far end of the job. If it is all on the flat, the answer is zero." },
+        { "id": "notsure", "notSure": true, "q": "I'm not sure", "a": "Tap \"Not sure\" and keep going. We count them on the site visit." }
+      ]
+    },
+    "fall": {
+      "label": "Help me work it out",
+      "intro": "Tell me roughly how the yard slopes and I'll help you pick the closest option.",
+      "placeholder": "e.g. the back fence sits about a metre higher",
+      "quick": [
+        { "id": "how", "q": "How do I judge the fall?", "a": "Stand on the front boundary and look at the back boundary. One step is about 0.15 m and a standard fence is about 1.8 m, so compare the difference to those. Your best guess is fine." },
+        { "id": "dir", "q": "Higher or lower?", "a": "After you pick a height, the estimator asks whether the back boundary is higher or lower than the front. Pick whichever way the ground runs." },
+        { "id": "notsure", "notSure": true, "q": "I can't tell", "a": "Tap \"Not sure\" and keep going. We check the falls on the site visit." }
+      ]
+    },
+    "vehicle": {
+      "label": "Help me choose",
+      "intro": "Tell me how you get to the work area and I'll point to the closest answer.",
+      "placeholder": "e.g. there's a driveway down one side to the back",
+      "quick": [
+        { "id": "which", "q": "Which one is mine?", "a": "If a ute and trailer can drive to where the work is, choose \"Yes, drives right in\". If the only way is a path down the side, choose \"No, side access only\". If everything has to come through the house, choose that one." },
+        { "id": "notsure", "notSure": true, "q": "I'm not sure", "a": "Choose \"Not sure\". We check it on the site visit." }
+      ]
+    },
+    "area": {
+      "label": "Help me choose",
+      "intro": "Tell me where the work is and I'll point to the closest answer.",
+      "placeholder": "e.g. the backyard and down one side",
+      "quick": [
+        { "id": "which", "q": "Which one do I pick?", "a": "Pick the part of the block where the work will happen. If it covers the front and the back, choose \"Both\". If it is everything including the sides, choose \"Whole block\"." }
+      ]
+    },
+    "scope": {
+      "label": "Help me choose",
+      "intro": "Tell me what the yard looks like now and what you'd like, and I'll explain which items match.",
+      "placeholder": "e.g. bare dirt out the back and a slope near the fence",
+      "quick": [
+        { "id": "what", "q": "What do these mean?", "a": "Bare dirt or dead grass usually means turf. A drop or slope between two levels usually means a retaining wall. Cars parking on dirt or old concrete means concrete or driveway. Tap everything that applies. You size each one on the next screen." },
+        { "id": "guide", "q": "I'm not sure what I need", "a": "Tap \"I'm not sure what I need\" under the options. The estimator has a short guide that shows how to tell." },
+        { "id": "finishes", "q": "Do I choose finishes here?", "a": "No. The estimate gives one range that runs from Essential to Luxe finishes. You choose the finish later with us. The finishes guide shows what each level looks like.", "link": "finishes" }
+      ]
+    },
+    "existing": {
+      "label": "Help me choose",
+      "intro": "Tell me what's in the yard now and I'll help you pick.",
+      "placeholder": "e.g. an old concrete path and a garden shed",
+      "quick": [
+        { "id": "what", "q": "What counts here?", "a": "Anything that has to come out before the new work starts: old paving or concrete, a shed, dead lawn, an old fence or an existing wall. If the yard is bare, choose \"Nothing, it is bare\"." }
+      ]
+    },
+    "plans": {
+      "label": "Help me choose",
+      "intro": "Ask me what any of these drawings are.",
+      "placeholder": "e.g. what is a hydraulic drawing?",
+      "quick": [
+        { "id": "none", "q": "I don't have any drawings", "a": "That is fine. Choose \"None yet\". You can still get your price range." },
+        { "id": "upload", "q": "How do I send them?", "a": "Tap the ones you have. You can upload them at the end of the estimate, or email them later." }
+      ]
+    },
+    "services": {
+      "label": "Help me choose",
+      "intro": "Tell me what you know about the yard and I'll help you pick.",
+      "placeholder": "e.g. there's a big gum tree near the back fence",
+      "quick": [
+        { "id": "what", "q": "What should I tick?", "a": "Tick anything you know about that sits under or near the work: a pool, sewer or stormwater lines, large trees, irrigation, or a retaining wall shared with a neighbour. If you know of nothing, choose \"Nothing known\"." },
+        { "id": "notsure", "q": "I don't know what's underground", "a": "Choose \"Not sure\". It is checked on site before any digging is priced." }
+      ]
+    },
+    "code": {
+      "label": "Help with my code",
+      "intro": "I can explain where your code is and how coming back works. I can't see, check or resend codes: keep your code in the form on this page.",
+      "placeholder": "Ask about the code. Don't type the code here.",
+      "quick": [
+        { "id": "where", "q": "Where is my code?", "a": "It is a 4-digit code in the email we sent when you started, and in a text message if you gave a mobile number. Check your junk or spam folder too. Type it into the code box on this page, not into this chat." },
+        { "id": "resend", "q": "It hasn't arrived", "a": "Give it a minute, then use the resend link under the code box. It sends the same code again. If the email address was wrong, go back and fix it." },
+        { "id": "resume", "q": "Are my answers saved?", "a": "Yes. Once you have entered your code, your answers are saved as you go. To come back later, open the estimate page and enter the same email and code.", "link": "resume" },
+        { "id": "wrong", "q": "It says my code is wrong", "a": "Check you are using the same email address the code was sent to, and the most recent email. Codes expire after a while, and too many wrong tries locks the form for a short time. If it still fails, start again from the estimate page to get a new code.", "link": "estimate" }
+      ]
+    },
+    "welcome": {
+      "label": "Ask Fern",
+      "intro": "I can explain how the estimate works before you start.",
+      "placeholder": "Ask about the estimate",
+      "quick": [
+        { "id": "long", "q": "How long does it take?", "a": "About 10 minutes. It is one question per screen, and your answers are saved as you go, so you can stop and come back with your code." },
+        { "id": "notsure", "q": "What if I don't know an answer?", "a": "Where a question has a \"Not sure\" button, tap it and keep going. We check those things on the site visit." }
+      ]
+    },
+    "review": {
+      "label": "Ask Fern",
+      "intro": "This screen shows your answers. Tap Edit beside any answer to change it before you see your price range.",
+      "placeholder": "Ask about your answers",
+      "quick": [
+        { "id": "change", "q": "How do I change an answer?", "a": "Tap Edit beside the answer. The estimator takes you back to that question, and the price range is worked out again from your new answers." }
+      ]
+    },
+    "ballpark": {
+      "label": "What's driving my estimate?",
+      "intro": "I can explain what is on this screen. The price itself comes from the estimator: I can't change it.",
+      "placeholder": "Ask about your estimate",
+      "quick": [
+        { "id": "drivers", "act": "drivers", "q": "What's driving my estimate?" },
+        { "id": "reduce", "act": "reduce", "q": "How can I reduce it?" },
+        { "id": "range", "q": "Why is it a range?", "a": "The low end is for Essential finishes and the high end is for Luxe finishes. It is a ballpark from your answers, not a quote. We confirm sizes, access and levels on the site visit, then send an itemised quote.", "link": "finishes" },
+        { "id": "next", "q": "What happens next?", "a": "Use the buttons on this screen. The next step is a site visit, where we measure, check the access and falls and photograph the site, and then send an itemised quote." }
+      ]
+    }
+  },
+  "surfaces": {
+    "site": {
+      "intro": "Ask me about landscaping, Estate's services and finishes, or the 10-minute online estimate.",
+      "quick": [
+        { "id": "estimate", "q": "How does the online estimate work?", "a": "You answer a few plain questions about your yard, one per screen. It takes about 10 minutes and shows a price range straight away, from Essential to Luxe finishes. \"Not sure\" is fine where it is offered, and your answers are saved so you can come back with your code.", "link": "estimate" },
+        { "id": "finishes", "q": "What are Essential, Premium and Luxe?", "a": "They are Estate's three finish levels. The finishes guide sets out what each level includes for every service, side by side.", "link": "finishes" },
+        { "id": "contact", "q": "How do I talk to someone?", "a": "The contact page has the team's details and an enquiry form.", "link": "contact" }
+      ]
+    },
+    "commercial": {
+      "intro": "Ask me about Estate's commercial landscaping. For pricing on a commercial job, the tender page is the way in.",
+      "quick": [
+        { "id": "tender", "q": "How do I send a tender or drawings?", "a": "Use the commercial tender page. It takes your project details and drawings and goes to the commercial team.", "link": "tender" },
+        { "id": "capabilities", "q": "What commercial work do you do?", "a": "The capabilities page lists the commercial scopes Estate takes on.", "link": "capabilities" }
+      ]
+    }
+  }
+}

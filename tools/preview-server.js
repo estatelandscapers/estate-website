@@ -14,6 +14,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = process.env.PREVIEW_ROOT ? path.resolve(process.env.PREVIEW_ROOT) : path.join(__dirname, '..', 'public');
 const PORT = +process.env.PORT || 4321;
 const PROD_API = 'https://quotes.estatelandscapers.com.au';
+const FERN = require('./fern-preview');
 const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8',
   json: 'application/json', xml: 'application/xml', txt: 'text/plain; charset=utf-8', webmanifest: 'application/manifest+json',
   png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', svg: 'image/svg+xml', woff2: 'font/woff2',
@@ -29,6 +30,25 @@ function send(res, code, type, body, extra) {
 http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
   let p = decodeURIComponent(url.pathname);
+  // Ask Fern in preview: the real service handler with a mocked Claude, and a synthetic
+  // estimator back end so the estimate can be walked end to end. See tools/fern-preview.js.
+  if (p.startsWith('/__fern/')) {
+    const chunks = []; req.on('data', c => chunks.push(c)); req.on('end', () => {
+      FERN.fern(req, Buffer.concat(chunks), PORT).then(r => { res.writeHead(r.status, Object.assign(r.headers, { 'X-Robots-Tag': 'noindex, nofollow' })); res.end(r.body); },
+        () => send(res, 500, 'application/json', JSON.stringify({ ok: false, code: 'unavailable' })));
+    });
+    return;
+  }
+  if (p.startsWith('/__mock/api/public/estimate/') && req.method === 'POST' || p === '/__mock/api/public/estimate/slots') {
+    const chunks = []; req.on('data', c => chunks.push(c)); req.on('end', () => {
+      let body = {}; try { body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch (e) {}
+      const out = FERN.estimator(p.slice('/__mock/api/public/estimate'.length), body, req.headers['x-est-token']);
+      const status = out.__status || 200; delete out.__status;
+      console.log('[mock estimator] ' + p + ' (synthetic, not sent anywhere)');
+      send(res, status, 'application/json', JSON.stringify(out));
+    });
+    return;
+  }
   if (p.startsWith('/__mock/') || req.method !== 'GET' && req.method !== 'HEAD') {
     let n = 0; req.on('data', c => { n += c.length; }); req.on('end', () => {
       console.log('[mock] ' + req.method + ' ' + p + ' (' + n + ' bytes) — not sent anywhere');
@@ -52,7 +72,7 @@ http.createServer((req, res) => {
   let body = fs.readFileSync(file);
   if (ext === 'js' || ext === 'html') {
     const s = body.toString('utf8');
-    if (s.includes(PROD_API)) body = Buffer.from(s.split(PROD_API).join('/__mock'));
+    body = Buffer.from((ext === 'html' ? FERN.page(s) : s).split(PROD_API).join('/__mock'));
   }
   // Cloudflare compresses text in production; do the same so preview timings are comparable
   if (/^(html|css|js|json|xml|txt|svg)$/.test(ext) && /\bgzip\b/.test(req.headers['accept-encoding'] || ''))

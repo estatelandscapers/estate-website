@@ -1,0 +1,740 @@
+{
+ "source": "estate-quote-tool server/utils/estimator.js onlineSteps() + sizesFor(), server/utils/tiers.js",
+ "steps": [
+  {
+   "id": "address",
+   "key": "siteAddress",
+   "type": "text",
+   "section": "Property",
+   "title": "What is the address of the property?",
+   "hint": "Street number and suburb is enough. This is where we will come for the site visit.",
+   "showIf": null,
+   "optional": false,
+   "other": false
+  },
+  {
+   "id": "property",
+   "key": "propertyType",
+   "type": "single",
+   "section": "Property",
+   "title": "Is this a new build, or an existing home?",
+   "hint": "This decides which questions come next.",
+   "showIf": null,
+   "optional": false,
+   "other": false,
+   "options": [
+    {
+     "v": "new",
+     "label": "New build"
+    },
+    {
+     "v": "existing",
+     "label": "Existing home"
+    },
+    {
+     "v": "reno",
+     "label": "Renovation in progress"
+    },
+    {
+     "v": "investment",
+     "label": "Investment / rental"
+    }
+   ]
+  },
+  {
+   "id": "builder",
+   "key": "builder",
+   "type": "single",
+   "section": "Property",
+   "title": "Who is the builder?",
+   "hint": "Pick one, or type the name.",
+   "showIf": {
+    "propertyType": [
+     "new"
+    ]
+   },
+   "optional": false,
+   "other": true,
+   "options": [
+    {
+     "v": "Metricon",
+     "label": "Metricon"
+    },
+    {
+     "v": "Rawson",
+     "label": "Rawson"
+    },
+    {
+     "v": "Clarendon",
+     "label": "Clarendon"
+    },
+    {
+     "v": "Masterton",
+     "label": "Masterton"
+    },
+    {
+     "v": "Owner-builder",
+     "label": "Owner-builder"
+    }
+   ]
+  },
+  {
+   "id": "handover",
+   "key": "handover",
+   "type": "single",
+   "section": "Property",
+   "title": "When is handover?",
+   "hint": "Roughly is fine.",
+   "showIf": {
+    "propertyType": [
+     "new"
+    ]
+   },
+   "optional": false,
+   "other": false,
+   "options": [
+    {
+     "v": "done",
+     "label": "Already handed over"
+    },
+    {
+     "v": "1m",
+     "label": "Within a month"
+    },
+    {
+     "v": "1-3m",
+     "label": "1–3 months"
+    },
+    {
+     "v": "3-6m",
+     "label": "3–6 months"
+    },
+    {
+     "v": "6m+",
+     "label": "More than 6 months"
+    },
+    {
+     "v": "unknown",
+     "label": "Not sure yet"
+    }
+   ]
+  },
+  {
+   "id": "start",
+   "key": "startWhen",
+   "type": "single",
+   "section": "Property",
+   "title": "When would you want us on site?",
+   "hint": "",
+   "showIf": {
+    "propertyType": [
+     "new"
+    ]
+   },
+   "optional": false,
+   "other": false,
+   "options": [
+    {
+     "v": "after",
+     "label": "Straight after handover"
+    },
+    {
+     "v": "month-after",
+     "label": "Within a month of handover"
+    },
+    {
+     "v": "flexible",
+     "label": "Flexible"
+    }
+   ]
+  },
+  {
+   "id": "plans",
+   "key": "plans",
+   "type": "multi",
+   "section": "Property",
+   "title": "Which drawings do you have?",
+   "hint": "Tap all that apply. You can upload them at the end, or email them later.",
+   "showIf": {
+    "propertyType": [
+     "new",
+     "reno"
+    ]
+   },
+   "optional": false,
+   "other": false,
+   "options": [
+    {
+     "v": "architectural",
+     "label": "Architectural drawings"
+    },
+    {
+     "v": "hydraulic",
+     "label": "Hydraulic drawings"
+    },
+    {
+     "v": "da",
+     "label": "DA consent"
+    },
+    {
+     "v": "landscape",
+     "label": "Landscape plan"
+    },
+    {
+     "v": "none",
+     "label": "None yet"
+    },
+    {
+     "v": "unknown",
+     "label": "Not sure"
+    }
+   ]
+  },
+  {
+   "id": "existing",
+   "key": "toRemove",
+   "type": "multi",
+   "section": "Property",
+   "title": "Is there anything that needs to come out first?",
+   "hint": "Old paving, a shed, dead lawn, an existing wall.",
+   "showIf": {
+    "propertyType": [
+     "existing",
+     "reno",
+     "investment"
+    ]
+   },
+   "optional": false,
+   "other": false,
+   "options": [
+    {
+     "v": "nothing",
+     "label": "Nothing, it is bare"
+    },
+    {
+     "v": "turf",
+     "label": "Old lawn / turf"
+    },
+    {
+     "v": "paving",
+     "label": "Old paving or concrete"
+    },
+    {
+     "v": "fence",
+     "label": "Old fence"
+    },
+    {
+     "v": "shed",
+     "label": "Shed or structure"
+    },
+    {
+     "v": "wall",
+     "label": "Existing retaining wall"
+    }
+   ]
+  },
+  {
+   "id": "scope",
+   "key": "scope",
+   "type": "multi",
+   "section": "Scope",
+   "title": "What would you like done?",
+   "hint": "Tap everything that applies. You will size each one next.",
+   "showIf": null,
+   "optional": false,
+   "other": false,
+   "options": [
+    {
+     "v": "turf",
+     "label": "Turf"
+    },
+    {
+     "v": "aturf",
+     "label": "Artificial turf"
+    },
+    {
+     "v": "beds",
+     "label": "Garden beds & mulch"
+    },
+    {
+     "v": "wall",
+     "label": "Retaining wall"
+    },
+    {
+     "v": "drive",
+     "label": "Concrete / driveway"
+    },
+    {
+     "v": "rock",
+     "label": "Pebbles & decorative rock"
+    },
+    {
+     "v": "fence",
+     "label": "Fencing"
+    },
+    {
+     "v": "gates",
+     "label": "Gates"
+    },
+    {
+     "v": "steppers",
+     "label": "Stepping stones"
+    },
+    {
+     "v": "removal",
+     "label": "Removal of soil / concrete"
+    },
+    {
+     "v": "excav",
+     "label": "Excavation & earthworks"
+    },
+    {
+     "v": "planting",
+     "label": "Planting"
+    },
+    {
+     "v": "drainage",
+     "label": "Drainage"
+    },
+    {
+     "v": "unsure",
+     "label": "Not sure, I want advice"
+    }
+   ]
+  },
+  {
+   "id": "area",
+   "key": "areaOfBlock",
+   "type": "single",
+   "section": "Scope",
+   "title": "Which part of the block?",
+   "hint": "",
+   "showIf": null,
+   "optional": false,
+   "other": false,
+   "options": [
+    {
+     "v": "front",
+     "label": "Front only"
+    },
+    {
+     "v": "back",
+     "label": "Back only"
+    },
+    {
+     "v": "both",
+     "label": "Both"
+    },
+    {
+     "v": "whole",
+     "label": "Whole block"
+    },
+    {
+     "v": "side",
+     "label": "Side only"
+    }
+   ]
+  },
+  {
+   "id": "sizes",
+   "type": "sizes",
+   "section": "Scope",
+   "title": "Roughly how much of each?",
+   "hint": "Rough is fine. If you do not know, tap \"Not sure\" and we will measure it on the visit.",
+   "showIf": null,
+   "optional": false,
+   "other": false
+  },
+  {
+   "id": "access",
+   "key": "accessMm",
+   "type": "slider",
+   "section": "Site",
+   "title": "How wide is the side access at its narrowest point?",
+   "hint": "Usually the gate. If you are not sure, is it wider or narrower than a wheelie bin? A bin is about 600 mm wide.",
+   "showIf": null,
+   "optional": false,
+   "other": false,
+   "min": 400,
+   "max": 3000,
+   "step": 50,
+   "def": 1200,
+   "unit": "mm",
+   "unknown": true
+  },
+  {
+   "id": "steps",
+   "key": "steps",
+   "type": "slider",
+   "section": "Site",
+   "title": "How many steps will we have to work across to reach the furthest work area?",
+   "hint": "Count the steps on the side access or the main access, from where a vehicle can park to the far end of the job. Zero if it is all on the flat.",
+   "showIf": null,
+   "optional": false,
+   "other": false,
+   "min": 0,
+   "max": 20,
+   "step": 1,
+   "def": 0,
+   "unit": "steps",
+   "unknown": true
+  },
+  {
+   "id": "fall",
+   "key": "fallMm",
+   "type": "scale",
+   "section": "Site",
+   "title": "Stand on the front boundary. How much higher or lower is the back boundary?",
+   "hint": "Your best guess is fine. One step is about 0.15 m; a standard fence is about 1.8 m.",
+   "showIf": null,
+   "optional": false,
+   "other": false,
+   "min": 0,
+   "max": 2500,
+   "step": 100,
+   "def": 0,
+   "unit": "mm",
+   "unknown": true,
+   "scale": [
+    {
+     "v": 0,
+     "label": "Level (0 m)"
+    },
+    {
+     "v": 300,
+     "label": "0.3 m"
+    },
+    {
+     "v": 600,
+     "label": "0.6 m"
+    },
+    {
+     "v": 900,
+     "label": "0.9 m"
+    },
+    {
+     "v": 1200,
+     "label": "1.2 m"
+    },
+    {
+     "v": 1500,
+     "label": "1.5 m"
+    },
+    {
+     "v": 2000,
+     "label": "2 m"
+    },
+    {
+     "v": 2500,
+     "label": "2.5 m or more"
+    }
+   ]
+  },
+  {
+   "id": "vehicle",
+   "key": "vehicle",
+   "type": "single",
+   "section": "Site",
+   "title": "Can a ute and trailer get to where the work is?",
+   "hint": "",
+   "showIf": null,
+   "optional": false,
+   "other": false,
+   "options": [
+    {
+     "v": "drive",
+     "label": "Yes, drives right in"
+    },
+    {
+     "v": "side",
+     "label": "No, side access only"
+    },
+    {
+     "v": "house",
+     "label": "No, through the house only"
+    },
+    {
+     "v": "unknown",
+     "label": "Not sure"
+    }
+   ]
+  },
+  {
+   "id": "services",
+   "key": "services",
+   "type": "multi",
+   "section": "Site",
+   "title": "Anything underground or in the way we should know about?",
+   "hint": "Tap all that apply.",
+   "showIf": null,
+   "optional": false,
+   "other": false,
+   "options": [
+    {
+     "v": "none",
+     "label": "Nothing known"
+    },
+    {
+     "v": "pool",
+     "label": "Pool"
+    },
+    {
+     "v": "sewer",
+     "label": "Sewer / stormwater"
+    },
+    {
+     "v": "trees",
+     "label": "Large trees"
+    },
+    {
+     "v": "irrigation",
+     "label": "Irrigation"
+    },
+    {
+     "v": "neighbour",
+     "label": "Retaining wall shared with a neighbour"
+    },
+    {
+     "v": "unknown",
+     "label": "Not sure"
+    }
+   ]
+  },
+  {
+   "id": "timing",
+   "key": "timing",
+   "type": "single",
+   "section": "Timing",
+   "title": "When are you hoping to start?",
+   "hint": "",
+   "showIf": {
+    "propertyType": [
+     "existing",
+     "reno",
+     "investment"
+    ]
+   },
+   "optional": false,
+   "other": false,
+   "options": [
+    {
+     "v": "asap",
+     "label": "ASAP"
+    },
+    {
+     "v": "2-4w",
+     "label": "2–4 weeks"
+    },
+    {
+     "v": "1-3m",
+     "label": "1–3 months"
+    },
+    {
+     "v": "3m+",
+     "label": "3+ months"
+    },
+    {
+     "v": "pricing",
+     "label": "Just pricing for now"
+    }
+   ]
+  },
+  {
+   "id": "driver",
+   "key": "driver",
+   "type": "single",
+   "section": "Timing",
+   "title": "Is anything driving that date?",
+   "hint": "",
+   "showIf": null,
+   "optional": false,
+   "other": false,
+   "options": [
+    {
+     "v": "handover",
+     "label": "Handover"
+    },
+    {
+     "v": "event",
+     "label": "Event / party"
+    },
+    {
+     "v": "trades",
+     "label": "Other trades"
+    },
+    {
+     "v": "selling",
+     "label": "Selling"
+    },
+    {
+     "v": "none",
+     "label": "Nothing specific"
+    }
+   ]
+  },
+  {
+   "id": "quotes",
+   "key": "otherQuotes",
+   "type": "single",
+   "section": "Decision",
+   "title": "Have you had other quotes?",
+   "hint": "Optional. It helps us pitch the right level of detail.",
+   "showIf": null,
+   "optional": true,
+   "other": false,
+   "options": [
+    {
+     "v": "first",
+     "label": "No, you're the first"
+    },
+    {
+     "v": "one",
+     "label": "One other"
+    },
+    {
+     "v": "two+",
+     "label": "Two or more"
+    },
+    {
+     "v": "wontsay",
+     "label": "Rather not say"
+    }
+   ]
+  },
+  {
+   "id": "decision",
+   "key": "decisionMaker",
+   "type": "single",
+   "section": "Decision",
+   "title": "Who is deciding?",
+   "hint": "Optional.",
+   "showIf": null,
+   "optional": true,
+   "other": false,
+   "options": [
+    {
+     "v": "them",
+     "label": "Just me"
+    },
+    {
+     "v": "partner",
+     "label": "My partner too"
+    },
+    {
+     "v": "builder",
+     "label": "The builder"
+    },
+    {
+     "v": "owner",
+     "label": "The landlord / owner"
+    }
+   ]
+  }
+ ],
+ "sizes": [
+  {
+   "id": "turf",
+   "label": "Turf",
+   "unit": "m²",
+   "max": 400,
+   "step": 10,
+   "ask": "How much lawn?",
+   "typical": "A typical Sydney backyard is 60 to 120 m²."
+  },
+  {
+   "id": "aturf",
+   "label": "Artificial turf",
+   "unit": "m²",
+   "max": 300,
+   "step": 5,
+   "ask": "How much artificial turf?",
+   "typical": "A courtyard is usually 20 to 50 m²."
+  },
+  {
+   "id": "beds",
+   "label": "Garden beds & mulch",
+   "unit": "m²",
+   "max": 200,
+   "step": 5,
+   "ask": "How much garden bed?",
+   "typical": "A bed along one fence is usually 10 to 30 m²."
+  },
+  {
+   "id": "wall",
+   "label": "Retaining wall",
+   "unit": "m",
+   "max": 50,
+   "step": 1,
+   "ask": "How many metres of wall?",
+   "typical": "Across the back of a block is usually 10 to 15 m."
+  },
+  {
+   "id": "drive",
+   "label": "Concrete / driveway",
+   "unit": "m²",
+   "max": 200,
+   "step": 5,
+   "ask": "How big is the driveway?",
+   "typical": "A double driveway is usually 40 to 70 m²."
+  },
+  {
+   "id": "rock",
+   "label": "Pebbles & decorative rock",
+   "unit": "m²",
+   "max": 150,
+   "step": 5,
+   "ask": "How much pebble area?",
+   "typical": "Side strips are usually 10 to 30 m²."
+  },
+  {
+   "id": "fence",
+   "label": "Fencing",
+   "unit": "m",
+   "max": 100,
+   "step": 1,
+   "ask": "How many metres of fence?",
+   "typical": "One side boundary is usually 30 to 40 m."
+  },
+  {
+   "id": "gates",
+   "label": "Gates",
+   "unit": "",
+   "max": 6,
+   "step": 1,
+   "ask": "How many gates?",
+   "typical": ""
+  },
+  {
+   "id": "steppers",
+   "label": "Stepping stones",
+   "unit": "",
+   "max": 40,
+   "step": 1,
+   "ask": "How many stepping stones?",
+   "typical": ""
+  },
+  {
+   "id": "removal",
+   "label": "Removal of soil / concrete",
+   "unit": "load",
+   "max": 10,
+   "step": 1,
+   "ask": "Roughly how many 10-tonne truck loads to cart away?",
+   "typical": "One 10-tonne truck load is roughly a trailer-and-a-half of material, six or seven times over."
+  },
+  {
+   "id": "excav",
+   "label": "Excavation & earthworks",
+   "unit": "shift",
+   "max": 8,
+   "step": 1,
+   "ask": "How many excavator shifts, roughly?",
+   "typical": "Most yards are one or two excavator shifts."
+  }
+ ],
+ "tierLabels": {
+  "Basic": "Essential",
+  "Standard": "Premium",
+  "Premium": "Luxe"
+ }
+}

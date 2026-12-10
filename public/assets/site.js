@@ -16,7 +16,8 @@ var ADS_BOOKED_LABEL = '';  // off: "Site visit booked" is imported from GA4 (es
 // Blank = switched off, so nothing fires until the label is set.
 var ADS_QUALIFIED_LABEL = 'eIgTCMz8qLkdENSY7u1E';
 
-var LIVE = /estatelandscapers\.com\.au$/.test(location.hostname);
+// The staff-only Fern test (/fern-test/, see FERN.md) is on the live hostname but must never report to analytics or ads.
+var LIVE = /estatelandscapers\.com\.au$/.test(location.hostname) && location.pathname.indexOf('/fern-test') !== 0;
 if (LIVE) {
   gtag('js', new Date());
   gtag('config', 'G-NWQPY0NXEF');
