@@ -2,7 +2,7 @@
 
 Save an image as `public/assets/img/<name>.jpg` (or .webp/.png), push, and it
 appears in its slot automatically on the next build. This file regenerates on
-every build and ticks itself: 165 of 212 slots filled.
+every build and ticks itself: 166 of 213 slots filled.
 
 Best size: 1600px wide, JPG/WebP, under 400 KB (squoosh.app does this in-browser).
 Height is flexible — every slot crops to fit, so keep the subject centred.
@@ -362,6 +362,7 @@ added to the image sitemap automatically.
 ## /residential/concrete-driveways/exposed-aggregate/
 
 - [x] `residential-concrete-exposed-aggregate-hero.jpg` — Exposed Aggregate driveway, finished
+- [x] `residential-concrete-exposed-aggregate-2.jpg` — Freshly poured concrete driveway and council crossover being finished
 
 ## /residential/concrete-driveways/plain-concrete/
 
