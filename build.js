@@ -383,7 +383,7 @@ console.log('search index: ' + SEARCH.length + ' pages');
     for (const f of fs.readdirSync(dir)) {
       const full = path.join(dir, f);
       if (fs.statSync(full).isDirectory()) {
-        if (f === 'assets') continue;
+        if (f === 'assets' || (dir === OUT && f === 'fern-test')) continue;   // fern-test: built separately below
         walk(full);
         if (!fs.readdirSync(full).length) fs.rmdirSync(full);
       } else if (/index\.html$/.test(f) && !keep.has(full)) {

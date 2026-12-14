@@ -279,11 +279,11 @@ test('isolation: the website Worker holds no Fern key, and its staff-test code r
   const site = fs.readFileSync(path.join(root, 'wrangler.jsonc'), 'utf8') + fs.readFileSync(path.join(root, 'worker.js'), 'utf8');
   assert.doesNotMatch(site, /ANTHROPIC|anthropic|"services"/, 'no Fern key and no binding to the Fern Worker on the website Worker');
   const w = fs.readFileSync(path.join(root, 'worker.js'), 'utf8');
-  assert.ok(w.indexOf('if (isTestPath(url.pathname)) return handleFernTest(request, env, url);') > -1 && w.indexOf('isTestPath(url.pathname)') < w.indexOf("url.pathname === '/api/instagram'"), 'the /fern-test/ gate is the first thing the website Worker does');
+  assert.ok(w.indexOf('return handleFernTest(request, env, url);') > -1 && w.indexOf('isTestPath(url.pathname)') < w.indexOf("url.pathname === '/api/instagram'"), 'the /fern-test/ gate is the first thing the website Worker does');
   const src = fs.readFileSync(path.join(root, 'fern-test', 'site.mjs'), 'utf8');
   assert.doesNotMatch(src, /quotes\.estatelandscapers|ANTHROPIC|IG_TOKEN|env\.IG\b|googletagmanager|\bfetch\(\s*['"`]https?:/, 'no production host, key, KV or outbound fetch in the staff-test code');
   assert.deepEqual([...new Set(src.match(/env\.[A-Z_]+/g))], ['env.ASSETS']);
-  assert.ok(src.indexOf('if (!who.ok) return refused();') < src.indexOf('estimator(p.slice'), 'refused before anything is served');
+  assert.ok(src.indexOf('if (!who.ok) {') > -1 && src.indexOf('if (!who.ok) {') < src.indexOf('estimator(p.slice'), 'refused before anything is served');
 });
 test('the public site ships with Fern off; only the staff test pages have it on', () => {
   const pub = path.join(here, '..', '..', 'public');

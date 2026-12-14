@@ -18,62 +18,159 @@
 .fern-ask{font:inherit;font-weight:600;color:var(--ink,#1F2328);background:var(--paper,#F6F3EE);border:1px solid var(--line,#DCD5C9);border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer;text-align:left}
 .fern-ask:hover{border-color:var(--blue,#1E5BFF)}
 
-.fern{position:fixed;right:20px;bottom:20px;z-index:75;width:380px;max-width:calc(100vw - 24px);max-height:min(640px,calc(100vh - 110px));display:flex;flex-direction:column;background:#fff;color:var(--ink,#1F2328);border:1px solid var(--line,#DCD5C9);border-radius:var(--r,14px);box-shadow:0 18px 50px rgba(31,35,40,.18);font-size:.9375rem;line-height:1.5;text-align:left;animation:fern-in .22s ease-out}
-@keyframes fern-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.fern{animation:none}}
-.fern-hd{display:flex;gap:10px;align-items:flex-start;padding:14px 12px 12px 16px;border-bottom:1px solid var(--line,#DCD5C9)}
-.fern-hd .fern-mark{margin-top:2px}
+/* The panel. One column: header, conversation (the only part that scrolls up and down),
+   suggested questions (one row, sideways), composer, privacy line. Nothing overlaps: every
+   part but the conversation keeps its own height, and the conversation takes what is left. */
+.fern{--fern-pad:20px;position:fixed;right:24px;bottom:24px;z-index:75;width:420px;max-width:calc(100vw - 32px);height:min(720px,calc(100vh - 48px));display:flex;flex-direction:column;overflow:hidden;background:#fff;color:var(--ink,#1F2328);border:1px solid var(--line,#E4E7EC);border-radius:20px;box-shadow:0 24px 64px -16px rgba(11,18,32,.30),0 2px 6px rgba(11,18,32,.06);font-size:.9375rem;line-height:1.55;text-align:left;animation:fern-in .22s ease-out}
+.fern>*{flex:none}
+.fern [hidden]{display:none!important}
+@keyframes fern-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fern-up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fern-fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.fern,.fern-scrim{animation:none!important}}
+.fern p{text-align:left}
+.fern a{color:var(--blue,#1E5BFF)}
+.fern button:focus-visible,.fern a:focus-visible,.fern-log:focus-visible{outline:2px solid var(--blue,#1E5BFF);outline-offset:2px}
+.fern-log:focus-visible{outline-offset:-2px}
+.fern-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* header */
+.fern-grab{display:none}
+.fern-hd{display:flex;align-items:center;gap:12px;padding:14px 14px 14px var(--fern-pad);border-bottom:1px solid var(--line,#E4E7EC)}
+.fern-hd .fern-mark{width:38px;height:38px;border-radius:50%;background:var(--blue-mist,#EEF3FF);display:grid;place-items:center}
 .fern-ttl{flex:1;min-width:0}
-.fern-ttl h2{font-size:1rem;line-height:1.3;margin:0;font-weight:700;letter-spacing:0;color:var(--ink,#1F2328)}
+.fern-ttl h2{font-size:1.0625rem;line-height:1.25;margin:0;font-weight:700;letter-spacing:-.01em;color:var(--ink,#1F2328)}
 .fern-ttl h2:focus{outline:none}
-.fern .fern-ai{margin:2px 0 0;font-size:.78rem;line-height:1.35;color:var(--label,#6B7280)}
-.fern-x{flex:none;width:40px;height:40px;border:0;background:none;border-radius:50%;color:var(--ink,#1F2328);cursor:pointer;display:grid;place-items:center}
-.fern-x:hover{background:var(--paper,#F6F3EE)}
-.fern-log{flex:1 1 auto;min-height:96px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 16px 6px;display:flex;flex-direction:column;gap:10px}
-.fern-log:focus-visible{outline:2px solid var(--blue,#1E5BFF);outline-offset:-2px}
-.fern-msg{max-width:94%;padding:10px 13px;border-radius:var(--r-sm,8px);overflow-wrap:anywhere}
-.fern-msg p{margin:0 0 .6em;white-space:pre-line;font-size:inherit;color:inherit}
+.fern .fern-ai{margin:2px 0 0;font-size:.8125rem;line-height:1.3;color:var(--label,#6B7280)}
+.fern-x{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 15px 0 12px;font:inherit;font-size:.875rem;font-weight:600;line-height:1.1;color:var(--ink,#1F2328);background:#fff;border:1.5px solid var(--line,#E4E7EC);border-radius:999px;cursor:pointer;white-space:nowrap}
+.fern-x:hover{border-color:var(--ink,#1F2328)}
+
+/* conversation */
+.fern-body{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.fern-log{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:20px var(--fern-pad) 18px;display:flex;flex-direction:column;gap:14px}
+.fern-msg{padding:12px 15px;border-radius:14px;overflow-wrap:anywhere}
+.fern-msg p{margin:0 0 .7em;white-space:pre-line;font-size:inherit;color:inherit}
 .fern-msg>:last-child{margin-bottom:0}
-.fern-bot{align-self:flex-start;background:var(--paper,#F6F3EE)}
-.fern-user{align-self:flex-end;background:var(--blue-mist,#EAF0FF)}
-.fern-wait{color:var(--label,#6B7280);font-style:italic}
-.fern-links{display:flex;flex-wrap:wrap;gap:4px 14px}
-.fern-links a,.fern-src a{font-weight:600;color:var(--blue,#1E5BFF)}
-.fern-cmp{display:grid;gap:8px;margin:8px 0}
-.fern-card{background:#fff;border:1px solid var(--line,#DCD5C9);border-radius:var(--r-sm,8px);padding:10px 12px;overflow:hidden}
+.fern-bot{align-self:stretch;background:var(--mist,#F5F5F5);border-top-left-radius:4px}
+.fern-user{align-self:flex-end;max-width:85%;background:var(--blue,#1E5BFF);color:#fff;border-top-right-radius:4px}
+.fern-wait{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;color:var(--label,#6B7280)}
+.fern-dots{display:inline-block;width:22px;height:6px;background:radial-gradient(circle closest-side,currentColor 90%,transparent) 0 50%/6px 6px repeat-x;animation:fern-dots 1s steps(4) infinite;clip-path:inset(0 100% 0 0)}
+@keyframes fern-dots{to{clip-path:inset(0 -34% 0 0)}}
+@media (prefers-reduced-motion:reduce){.fern-dots{animation:none;clip-path:none}}
+.fern-links{display:flex;flex-wrap:wrap;gap:6px 16px}
+.fern-links a,.fern-src a{font-weight:600}
+.fern-jump{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 15px;font:inherit;font-size:.8125rem;font-weight:600;color:#fff;background:var(--ink,#1F2328);border:0;border-radius:999px;box-shadow:0 6px 18px rgba(11,18,32,.22);cursor:pointer;z-index:2}
+.fern-jump[hidden]{display:none}
+
+/* welcome */
+.fern-welcome,.fern-menu{display:flex;flex-direction:column;gap:10px}
+.fern-welcome:not(.is-first){padding-top:16px;border-top:1px dashed var(--line,#E4E7EC)}
+.fern .fern-hello{margin:0;font-size:1.375rem;line-height:1.2;font-weight:700;letter-spacing:-.02em}
+.fern .fern-intro{margin:0;color:var(--body,#5A6068)}
+.fern .fern-hint{margin:2px 0 0;padding:11px 13px;font-size:.875rem;line-height:1.45;background:var(--blue-mist,#EEF3FF);border-radius:12px;color:var(--ink,#1F2328)}
+.fern .fern-try{margin:8px 0 0;font-size:.75rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--label,#6B7280)}
+.fern-starts{display:flex;flex-direction:column;gap:8px}
+.fern .fern-start{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:50px;padding:11px 14px 11px 16px;font:inherit;font-size:.9375rem;font-weight:600;line-height:1.3;text-align:left;color:var(--ink,#1F2328);background:#fff;border:1px solid var(--line,#E4E7EC);border-radius:12px;cursor:pointer}
+.fern .fern-start:hover{border-color:var(--blue,#1E5BFF)}
+.fern .fern-allq{align-self:flex-start;min-height:40px;padding:0 2px;font:inherit;font-size:.875rem;font-weight:600;color:var(--blue,#1E5BFF);background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.fern-go{flex:none;display:inline-flex;color:var(--blue,#1E5BFF)}
+.fern .fern-fineprint{margin:4px 0 0;font-size:.75rem;line-height:1.45;color:var(--label,#6B7280)}
+
+/* answers with extras */
+.fern-cmp{display:grid;gap:8px;margin:10px 0}
+.fern-card{background:#fff;border:1px solid var(--line,#E4E7EC);border-radius:10px;padding:10px 12px;overflow:hidden}
 .fern-card figure{margin:-10px -12px 8px}
-.fern-card img{display:block;width:100%;height:112px;object-fit:cover}
+.fern-card img{display:block;width:100%;height:120px;object-fit:cover}
 .fern-card figcaption{font-size:.7rem;color:var(--label,#6B7280);padding:4px 12px 0}
 .fern-card p{margin:0 0 2px}
 .fern-msg .fern-tier{font-weight:700;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--blue,#1E5BFF)}
-.fern-msg .fern-what,.fern-msg .fern-src,.fern-msg .fern-fine,.fern-msg .fern-approx{font-size:.78rem;line-height:1.4;color:var(--label,#6B7280)}
-.fern-sug{margin-top:8px;padding:12px;background:#fff;border:1.5px solid var(--blue,#1E5BFF);border-radius:var(--r-sm,8px)}
-.fern-sug.is-stale{border-color:var(--line,#DCD5C9);opacity:.75}
-.fern-sug.is-done{border-color:var(--line,#DCD5C9)}
-.fern .fern-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 16px;font:inherit;font-weight:600;font-size:.9375rem;line-height:1.2;color:#fff;background:var(--blue,#1E5BFF);border:1.5px solid var(--blue,#1E5BFF);border-radius:var(--r-sm,8px);cursor:pointer;transition:filter .15s}
-.fern .fern-btn:hover{filter:brightness(.92)}
-.fern .fern-btn:disabled{opacity:.5;cursor:default;filter:none}
-.fern .fern-btn-o{background:#fff;color:var(--ink,#1F2328);border-color:var(--ink,#1F2328)}
-.fern .fern-use{display:flex;width:100%;margin:6px 0}
-.fern-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.fern p{text-align:left}
-.fern-pick,.fern-quick{display:flex;flex-wrap:wrap;gap:6px}
-.fern-pick{margin-top:8px}
-.fern-quick{padding:8px 16px 2px;max-height:132px;overflow-y:auto}
-.fern .fern-chip{font:inherit;font-size:.8125rem;font-weight:600;line-height:1.25;min-height:38px;padding:6px 13px;text-align:left;color:var(--ink,#1F2328);background:#fff;border:1px solid var(--line,#DCD5C9);border-radius:999px;cursor:pointer}
+.fern-msg .fern-what,.fern-msg .fern-src,.fern-msg .fern-fine,.fern-msg .fern-approx{font-size:.8125rem;line-height:1.45;color:var(--label,#6B7280)}
+.fern-sug{margin-top:10px;padding:14px;background:#fff;border:1.5px solid var(--blue,#1E5BFF);border-radius:12px}
+.fern-sug.is-stale{border-color:var(--line,#E4E7EC);opacity:.75}
+.fern-sug.is-done{border-color:var(--line,#E4E7EC)}
+.fern-msg .fern-ok{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-weight:600;color:var(--ink,#1F2328)}
+.fern-ok svg{flex:none;margin-top:3px;color:#fff;background:var(--blue,#1E5BFF);border-radius:50%;padding:2px;width:18px;height:18px}
+.fern .fern-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 18px;font:inherit;font-weight:600;font-size:.9375rem;line-height:1.2;color:#fff;background:var(--blue,#1E5BFF);border:1.5px solid var(--blue,#1E5BFF);border-radius:var(--r-sm,10px);cursor:pointer;transition:background .15s,border-color .15s}
+.fern .fern-btn:hover{background:var(--blue-deep,#143FB0);border-color:var(--blue-deep,#143FB0)}
+.fern .fern-btn:disabled{opacity:.5;cursor:default;background:var(--blue,#1E5BFF)}
+.fern .fern-btn-o,.fern .fern-btn-o:hover{background:#fff;color:var(--ink,#1F2328);border-color:var(--ink,#1F2328)}
+.fern .fern-btn-o:hover{background:var(--mist,#F5F5F5)}
+.fern .fern-use,.fern .fern-back{display:flex;width:100%;margin:8px 0 4px}
+.fern .fern-retry{margin:8px 0 2px}
+.fern-pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+
+/* suggested questions: one row that scrolls sideways */
+.fern-row{position:relative;display:flex;align-items:center;gap:4px;padding:10px 8px 2px 0;border-top:1px solid var(--line,#E4E7EC)}
+.fern.is-fresh .fern-row{display:none}
+.fern-quick{flex:1 1 auto;min-width:0;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:2px 0 2px var(--fern-pad);scroll-padding:0 var(--fern-pad);scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.fern-quick::-webkit-scrollbar{display:none}
+.fern-quick::after{content:"";flex:0 0 8px}
+.fern-row.is-over:not(.at-end) .fern-quick{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
+.fern-row.is-over:not(.at-start):not(.at-end) .fern-quick{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 56px),transparent)}
+.fern-row.is-over.at-end:not(.at-start) .fern-quick{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px);mask-image:linear-gradient(90deg,transparent,#000 40px)}
+.fern .fern-chip{flex:none;font:inherit;font-size:.875rem;font-weight:600;line-height:1.25;min-height:40px;padding:8px 15px;text-align:left;white-space:nowrap;scroll-snap-align:start;color:var(--ink,#1F2328);background:#fff;border:1px solid var(--line,#E4E7EC);border-radius:999px;cursor:pointer}
+.fern-pick .fern-chip{white-space:normal}
 .fern .fern-chip:hover{border-color:var(--blue,#1E5BFF)}
-.fern-form{display:flex;gap:8px;align-items:flex-end;padding:8px 16px 6px}
-.fern-form textarea{flex:1;min-width:0;min-height:46px;max-height:96px;resize:none;border:1px solid var(--line,#DCD5C9);border-radius:var(--r-sm,8px);padding:10px 12px;font:inherit;font-size:16px;line-height:1.4;color:var(--ink,#1F2328);background:#fff}
-.fern-form textarea:focus-visible{outline:2px solid var(--blue,#1E5BFF);outline-offset:1px}
-.fern .fern-note{margin:0;padding:0 16px 12px;font-size:.72rem;line-height:1.4;color:var(--label,#6B7280)}
-.fern-note a{color:inherit}
-@media (max-width:760px){
-  .fern:not(.fern-inline){left:0;right:0;bottom:var(--fern-kb,0px);width:auto;max-width:none;max-height:min(72vh,calc(var(--fern-vh,100vh) - 12px));border-radius:var(--r,14px) var(--r,14px) 0 0;border-width:1px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+.fern .fern-chip.is-asked{color:var(--body,#5A6068);background:var(--mist,#F5F5F5)}
+.fern-arr{display:none;position:absolute;top:13px;z-index:1;width:34px;height:34px;box-shadow:0 2px 8px rgba(11,18,32,.14);padding:0;place-items:center;color:var(--ink,#1F2328);background:#fff;border:1px solid var(--line,#E4E7EC);border-radius:50%;cursor:pointer}
+.fern-arr:hover:not(:disabled){border-color:var(--ink,#1F2328)}
+.fern-arr:disabled{display:none!important}
+.fern-prev{left:8px}.fern-next{right:var(--fern-more-w,120px)}
+@media (hover:hover) and (pointer:fine){.fern-row.is-over .fern-arr{display:grid}}
+.fern-more{flex:none;min-height:40px;padding:0 6px 0 8px;font:inherit;font-size:.8125rem;font-weight:600;color:var(--blue,#1E5BFF);background:none;border:0;border-radius:8px;cursor:pointer;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.fern-more[hidden]{display:none}
+
+/* composer and privacy line */
+.fern-form{display:flex;gap:8px;align-items:flex-end;padding:10px var(--fern-pad) 8px}
+.fern.is-fresh .fern-form{border-top:1px solid var(--line,#E4E7EC);padding-top:14px}
+.fern-form textarea{flex:1;min-width:0;min-height:48px;max-height:120px;resize:none;border:1.5px solid var(--line,#E4E7EC);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;line-height:1.35;color:var(--ink,#1F2328);background:#fff}
+.fern-form textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#8A9099}
+.fern-form textarea:focus{outline:none;border-color:var(--blue,#1E5BFF);box-shadow:0 0 0 3px var(--blue-mist,#EEF3FF)}
+.fern .fern-send{flex:none;border-radius:12px}
+.fern .fern-note{margin:0;padding:0 var(--fern-pad) 14px;font-size:.75rem;line-height:1.45;color:var(--label,#6B7280)}
+.fern-note a{color:inherit;font-weight:600}
+.fern-note-s{display:none}
+.fern.is-tight.is-typing .fern-note-l{display:none}
+.fern.is-tight.is-typing .fern-note-s{display:inline}
+.fern.is-tight.is-typing .fern-note{padding-bottom:8px}
+
+/* short screens: tighter spacing, same order */
+@media (max-height:640px){
+  .fern{height:calc(100vh - 24px);bottom:12px}
+  .fern-hd{padding-top:10px;padding-bottom:10px}
+  .fern-log{padding-top:14px;padding-bottom:12px}
+  .fern .fern-hello{font-size:1.1875rem}
 }
-/* In the estimator: one help button under the question; on a phone the help opens in place. */
+
+/* Bottom sheet: phones, and an estimator card with no room beside it. The page behind stays put. */
+.fern-scrim{position:fixed;inset:0;z-index:74;background:rgba(11,18,32,.42);animation:fern-fade .2s ease-out}
+.fern-scrim[hidden]{display:none}
+html.fern-lock,html.fern-lock body{overflow:hidden}
+html.fern-lock body{overscroll-behavior:none}
+.fern.fern-sheet{--fern-gap:48px;left:0;right:0;bottom:auto;margin:0 auto;top:calc(var(--fern-vt,0px) + var(--fern-gap));width:100%;max-width:640px;height:calc(var(--fern-vh,100vh) - var(--fern-gap));border-radius:20px 20px 0 0;border-bottom:0;box-shadow:0 -12px 40px rgba(11,18,32,.18);animation:fern-up .28s cubic-bezier(.2,.8,.2,1);transition:transform .2s ease-out}
+.fern-sheet .fern-grab{display:block;width:40px;height:5px;margin:8px auto 0;border-radius:3px;background:#D0D5DD}
+.fern-sheet .fern-hd{padding-top:8px}
+.fern-sheet .fern-note{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.fern.fern-sheet.is-typing,.fern.fern-sheet.is-tight{--fern-gap:8px}
+.fern-sheet.is-typing .fern-note{padding-bottom:10px}
+.fern-sheet.is-tight .fern-grab{display:none}
+.fern-sheet.is-tight .fern-hd{padding-top:8px;padding-bottom:8px}
+.fern-sheet.is-tight .fern-hd .fern-mark{display:none}
+.fern-sheet.is-typing.is-tight .fern-row{display:none}
+@media (max-width:760px){.fern-sheet{border-left:0;border-right:0}}
+@media (max-width:420px){
+  .fern{--fern-pad:16px}
+  .fern-hd{gap:10px;padding-right:12px}
+  .fern-x{padding:0 13px 0 10px}
+}
+@media (max-width:420px){.fern-hd .fern-mark{display:none}}
+@media (max-width:360px){
+  .fern .fern-ai{font-size:.75rem}
+}
+@media (orientation:landscape) and (max-height:500px){.fern.fern-sheet{--fern-gap:8px;max-width:min(640px,100vw)}}
+
+/* In the estimator: one help button under the question. */
 .fern-slot{margin-top:18px}
 .fern-help{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:46px;padding:8px 14px;font:inherit;font-weight:600;font-size:.9375rem;color:var(--ink,#1F2328);background:#fff;border:1px solid var(--line,#DCD5C9);border-radius:var(--r-sm,8px);cursor:pointer;text-align:left}
 .fern-help small{font-weight:400;font-size:.78rem;color:var(--label,#6B7280)}
 .fern-help:hover,.fern-help[aria-expanded="true"]{border-color:var(--blue,#1E5BFF)}
-.fern.fern-inline{position:static;width:auto;max-width:none;max-height:none;margin-top:10px;box-shadow:none;animation:none}
-.fern-inline .fern-log{max-height:36vh}

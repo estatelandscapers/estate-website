@@ -73,9 +73,15 @@ test('only the live www hostname: workers.dev, branch previews and the apex are 
   const tok = await token();
   for (const host of ['https://estate-website.estatelandscapers.workers.dev', 'https://claude-fern-ai-guide-estate-website.estatelandscapers.workers.dev', 'https://estate-fern-stafftest.estatelandscapers.workers.dev', 'https://estatelandscapers.com.au', 'http://localhost:8787']) {
     assert.equal((await verifyAccess(req('/fern-test/', tok, { host }), ENV)).ok, false, host);
-    assert.equal((await site.fetch(req('/fern-test/', tok, { host }), SITE_ENV, {})).status, 404, 'site ' + host);
+    assert.equal((await site.fetch(req('/fern-test/', tok, { host }), SITE_ENV, {})).status, host === 'https://estatelandscapers.com.au' ? 301 : 404, 'site ' + host);
     assert.equal((await fernTest.fetch(req('/fern-test/api/fern/v1/health', tok, { host }), { ...ENV, FERN_ENABLED: '1' })).status, 404, 'fern ' + host);
   }
+});
+test('the bare domain is sent to www (where the Access sign-in is) instead of a dead end; nothing else is served there', async () => {
+  const tok = await token();
+  const r = await site.fetch(req('/fern-test/turf/?x=1', tok, { host: 'https://estatelandscapers.com.au' }), SITE_ENV, {});
+  assert.equal(r.status, 301); assert.equal(r.headers.get('location'), 'https://www.estatelandscapers.com.au/fern-test/turf/?x=1');
+  assert.equal((await site.fetch(req('/fern-test/api/estimate/complete', tok, { host: 'https://estatelandscapers.com.au', method: 'POST', body: '{}' }), SITE_ENV, {})).status, 404);
 });
 test('unknown key ids cannot be used to hammer the key endpoint', async () => {
   _resetKeyCacheForTests(); certFetches = 0;

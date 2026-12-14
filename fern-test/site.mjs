@@ -60,7 +60,7 @@ async function estimator(route, req) {
 
 export async function handleFernTest(request, env, url) {
   const who = await verifyAccess(request, env);
-  if (!who.ok) return refused();
+  if (!who.ok) { console.log(JSON.stringify({ at: 'fern-test-site', status: 404, code: 'access_' + who.why })); return refused(); }
   const p = url.pathname;
   if (p === API_FERN || p.startsWith(API_FERN + '/')) {
     return p.endsWith('/v1/health')

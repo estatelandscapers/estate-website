@@ -81,38 +81,107 @@
   }
 
   // ---- the panel -----------------------------------------------------------------------------
+  // Top to bottom: a compact header with one visible way back, the conversation (the ONLY part
+  // that scrolls up and down), one row of suggested questions (swiped or arrowed sideways), the
+  // composer, and a short privacy line. Wide screens get a floating panel; phones, and an
+  // estimator card with no room beside it, get a bottom sheet over a locked page.
+  var INEST = SURFACE === 'estimator';
+  var BACK = INEST ? 'Back to estimate' : 'Close';
+  var ICON_BACK = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ICON_X = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
+  var ICON_GO = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ICON_DOWN = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 3v10M3.5 8.5L8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function iconBtn(cls, html, text) { var b = el('button', cls); b.type = 'button'; b.innerHTML = html; if (text) b.appendChild(el('span', null, text)); return b; }
+
   var P = el('aside', 'fern'); P.id = 'fern'; P.hidden = true;
   P.setAttribute('role', 'dialog'); P.setAttribute('aria-modal', 'false'); P.setAttribute('aria-labelledby', 'fernT');
+  var scrim = el('div', 'fern-scrim'); scrim.hidden = true;
+  var grab = el('div', 'fern-grab'); grab.setAttribute('aria-hidden', 'true');
   var hd = el('div', 'fern-hd'), mark = el('span', 'fern-mark'); mark.innerHTML = MARK;
   var ttl = el('div', 'fern-ttl'), h2 = el('h2', null, 'Ask Fern'); h2.id = 'fernT'; h2.tabIndex = -1;
-  ttl.appendChild(h2); ttl.appendChild(el('p', 'fern-ai', 'AI guide. It can get things wrong, and it can\'t see or change your estimate.'));
-  var x = el('button', 'fern-x'); x.type = 'button'; x.setAttribute('aria-label', 'Close Fern'); x.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  ttl.appendChild(h2); ttl.appendChild(el('p', 'fern-ai', 'AI guide · can make mistakes'));
+  var x = iconBtn('fern-x', INEST ? ICON_BACK : ICON_X, BACK);
   hd.appendChild(mark); hd.appendChild(ttl); hd.appendChild(x);
+  var body = el('div', 'fern-body');
   var log = el('div', 'fern-log'); log.setAttribute('role', 'log'); log.setAttribute('aria-live', 'polite'); log.setAttribute('aria-label', 'Conversation with Fern'); log.tabIndex = 0;
-  var quick = el('div', 'fern-quick'); quick.setAttribute('role', 'group'); quick.setAttribute('aria-label', 'Quick answers');
+  var jump = iconBtn('fern-jump', ICON_DOWN, 'Jump to latest'); jump.hidden = true;
+  body.appendChild(log); body.appendChild(jump);
+  var row = el('div', 'fern-row');
+  var prev = iconBtn('fern-arr fern-prev', '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+  var next = iconBtn('fern-arr fern-next', ICON_GO);
+  prev.setAttribute('aria-label', 'Scroll suggestions back'); next.setAttribute('aria-label', 'Scroll suggestions forward');
+  prev.tabIndex = next.tabIndex = -1;                    // keyboard users move along the row with the arrow keys
+  var quick = el('div', 'fern-quick'); quick.setAttribute('role', 'group'); quick.setAttribute('aria-label', 'Suggested questions');
+  var more = el('button', 'fern-more', 'More questions'); more.type = 'button'; more.hidden = true;
+  row.appendChild(prev); row.appendChild(quick); row.appendChild(next); row.appendChild(more);
   var form = el('form', 'fern-form'); form.noValidate = true;
   var lab = el('label', 'fern-sr', 'Your question for Fern'); lab.htmlFor = 'fernIn';
   var inp = el('textarea'); inp.id = 'fernIn'; inp.rows = 1; inp.maxLength = 500; inp.setAttribute('enterkeyhint', 'send'); inp.autocomplete = 'off';
   var send = el('button', 'fern-btn fern-send', 'Send'); send.type = 'submit';
   form.appendChild(lab); form.appendChild(inp); form.appendChild(send);
   var note = el('p', 'fern-note');
-  note.appendChild(document.createTextNode('Keep your name, contact details and estimate code in the form, not in this chat. Obvious personal details are removed before Fern reads a message, but that filter can miss things. '));
+  note.appendChild(el('span', 'fern-note-l', 'Keep contact details and your estimate code in the form, not in this chat. '));
+  note.appendChild(el('span', 'fern-note-s', 'Contact details and codes stay in the form. '));
   var pl = el('a', null, 'Privacy'); pl.href = '/privacy/'; note.appendChild(pl);
-  P.appendChild(hd); P.appendChild(log); P.appendChild(quick); P.appendChild(form); P.appendChild(note);
+  P.appendChild(grab); P.appendChild(hd); P.appendChild(body); P.appendChild(row); P.appendChild(form); P.appendChild(note);
 
-  function scrollLog() { log.scrollTop = log.scrollHeight; }
-  function bubble(who, text) {
+  // ---- following the conversation ----------------------------------------------------------------
+  // Only the conversation moves, and only when the reader is already at the latest message (or has
+  // just asked something). Someone reading an older reply stays put and gets "Jump to latest".
+  // A reply taller than the view is shown from its start, not its end.
+  var follow = true, pending = null, pendingMine = false, autoUntil = 0, autoTop = -1;   // the scroll position Fern itself just set
+  function atEnd() { return log.scrollHeight - log.scrollTop - log.clientHeight < 72; }
+  log.addEventListener('scroll', function () { if (Date.now() < autoUntil && Math.abs(log.scrollTop - autoTop) < 2) return; follow = atEnd(); if (follow) jump.hidden = true; }, { passive: true });
+  function setTop(v) { log.scrollTop = v; autoTop = log.scrollTop; autoUntil = Date.now() + 250; }
+  function reveal(node, mine) {
+    if (!pending) pending = node; pendingMine = pendingMine || !!mine;
+    if (reveal.t) return;
+    reveal.t = requestAnimationFrame(function () {
+      reveal.t = 0; var n = pending, m = pendingMine; pending = null; pendingMine = false;
+      freshness();
+      if (!S.open || !n || !log.contains(n)) return;
+      if (!(m || follow)) { jump.hidden = false; return; }           // reading an older reply: stay put
+      while (n.parentNode !== log && n.offsetParent !== log) n = n.parentNode;
+      var view = log.clientHeight, end = log.scrollHeight - view, top;
+      var last = log.lastElementChild, item = n;
+      while (item.parentNode !== log) item = item.parentNode;
+      if (n !== item) {                                             // something added inside a message: bring it fully into view
+        var cur = log.scrollTop, t = n.offsetTop, btm = t + n.offsetHeight;
+        top = n.offsetHeight + 28 > view || t < cur ? t - 14 : btm > cur + view ? btm - view + 14 : cur;
+      }
+      else {
+        // New messages from `item` down. All of it fits: show the end. Otherwise start where it
+        // starts (keeping the question just above a long reply in view when there is room).
+        var from = item.offsetTop, q = item.previousElementSibling;
+        if (!m && q && q.classList.contains('fern-user') && from - q.offsetTop < view / 3) from = q.offsetTop;
+        top = log.scrollHeight - (from - 14) <= view + 4 ? end : from - 14;
+      }
+      setTop(Math.max(0, Math.min(end, top)));
+      follow = true; jump.hidden = true;               // positioned on the newest content: still following
+    });
+  }
+  // The keyboard (or a rotation) shrinks the conversation: what was at its bottom edge stays in view.
+  var lastH = 0;
+  if (window.ResizeObserver) new ResizeObserver(function () {
+    var h = log.clientHeight, d = lastH - h; lastH = h;
+    if (S.open && h && d > 0) setTop(log.scrollTop + d);
+  }).observe(log);
+  jump.addEventListener('click', function () { log.scrollTo({ top: log.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); follow = true; jump.hidden = true; });
+  // Before anything is asked, the welcome holds the starter questions and the row stays out of the way.
+  function freshness() { var l = log.lastElementChild; P.classList.toggle('is-fresh', !!l && l.classList.contains('fern-welcome')); rowState(); }
+
+  function bubble(who, text, mine) {
     var b = el('div', 'fern-msg fern-' + who);
     if (who === 'bot') b.appendChild(el('span', 'fern-sr', 'Fern: '));
     String(text || '').split(/\n{2,}/).forEach(function (p) { if (p.trim()) b.appendChild(el('p', null, p.trim())); });
-    log.appendChild(b); scrollLog(); return b;
+    log.appendChild(b); reveal(b, mine || who === 'user'); return b;
   }
   function addLinks(b, links) {
     var ok = (links || []).filter(function (l) { return l && okPath(l.href) && typeof l.label === 'string'; }).slice(0, 3);
     if (!ok.length) return;
     var w = el('p', 'fern-links');
     ok.forEach(function (l) { var a = el('a', null, l.label.slice(0, 80)); a.href = l.href; w.appendChild(a); });
-    b.appendChild(w); scrollLog();
+    b.appendChild(w); reveal(b);
   }
   // Two or three published finishes side by side. Words are Estate's own, from the finishes guide.
   function addCompare(b, items) {
@@ -134,8 +203,10 @@
     var src = el('p', 'fern-src'); src.appendChild(document.createTextNode('From Estate\'s published '));
     var a = el('a', null, 'finishes guide'); a.href = '/residential/finishes/'; src.appendChild(a); src.appendChild(document.createTextNode('.'));
     if (okPath(ok[0].page)) { src.appendChild(document.createTextNode(' ')); var a2 = el('a', null, 'More on ' + String(ok[0].service || 'this service').toLowerCase()); a2.href = ok[0].page; src.appendChild(a2); }
-    b.appendChild(src); scrollLog();
+    b.appendChild(src); reveal(b);
   }
+  // Moving focus off a control that is about to be disabled or removed, without scrolling anything.
+  function park() { if (P.contains(document.activeElement)) log.focus({ preventScroll: true }); }
 
   // ---- suggestions for the question on screen ---------------------------------------------------
   // A suggestion is an offer. The customer taps it; the estimator checks it and applies it.
@@ -147,15 +218,25 @@
     if (s.explain) w.appendChild(el('p', null, String(s.explain).slice(0, 300).replace(/\.+$/, '') + '.'));
     if (s.approx) w.appendChild(el('p', 'fern-approx', 'Approximate, from rough measurements. We measure properly on site.'));
     var btn = el('button', 'fern-btn fern-use', isOpt ? 'Choose "' + shownVal + '"' : 'Use ' + shownVal); btn.type = 'button';
-    var fine = el('p', 'fern-fine', (s['for'] ? 'For: ' + String(s['for']).slice(0, 80) + '. ' : '') + 'This only fills in the answer. You can still change it, and nothing moves on until you press Next.');
+    var forWhat = s['for'] ? String(s['for']).slice(0, 80) : '';
+    var fine = el('p', 'fern-fine', (forWhat ? 'For: ' + forWhat + '. ' : '') + 'This only fills in the answer. You can still change it, and nothing moves on until you press Next.');
     btn.addEventListener('click', function () {
       var done = false;
       try { done = !!window.EstateEstimator.apply({ stepId: s.stepId, field: s.field, value: s.value }); } catch (e) {}
-      btn.disabled = true;
-      if (done) { fine.textContent = 'Done: set to ' + shownVal + '. Check it, then press Next when you are ready.'; w.classList.add('is-done'); ev('fern_suggestion_applied', { step_id: s.stepId, field: String(s.field).slice(0, 40) }); }
-      else { fine.textContent = 'That question is no longer on screen, so the form was left as it is.'; w.classList.add('is-stale'); }
+      if (done) {
+        btn.hidden = true;
+        fine.textContent = '';
+        var ok = el('p', 'fern-ok'); ok.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        ok.appendChild(el('span', null, 'Done: ' + (forWhat ? forWhat + ' is' : 'the answer is') + ' now ' + shownVal + ' on the form.'));
+        w.insertBefore(ok, fine);
+        fine.textContent = 'Check it, then press Next when you are ready. You can still change it.';
+        w.classList.add('is-done'); ev('fern_suggestion_applied', { step_id: s.stepId, field: String(s.field).slice(0, 40) });
+        if (INEST) { var bk = iconBtn('fern-btn fern-back', ICON_BACK, 'Back to estimate'); bk.addEventListener('click', function () { close(); }); w.appendChild(bk); bk.focus({ preventScroll: true }); }
+        else park();
+      } else { park(); btn.disabled = true; fine.textContent = 'That question is no longer on screen, so the form was left as it is.'; w.classList.add('is-stale'); }
+      reveal(w, true);
     });
-    w.appendChild(btn); w.appendChild(fine); b.appendChild(w); scrollLog();
+    w.appendChild(btn); w.appendChild(fine); b.appendChild(w); reveal(b);
     ev('fern_suggestion_shown', { step_id: s.stepId, field: String(s.field).slice(0, 40) });
   }
   function staleSuggestions() {
@@ -209,21 +290,29 @@
       .then(function (j) { clearTimeout(timer); if (!j || j.ok !== true || typeof j.reply !== 'string') { var e = new Error('fern'); e.code = j && typeof j.code === 'string' ? j.code : 'unavailable'; e.text = j && typeof j.message === 'string' ? j.message : ''; throw e; } return j; },
         function () { clearTimeout(timer); var e = new Error('fern'); e.code = 'unavailable'; throw e; });
   }
-  function ask(text) {
+  // One question, typed or tapped. `again` re-sends the last question after a failed attempt
+  // (no second copy of the question in the conversation).
+  function ask(text, again) {
     text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 500);
     if (!text || S.busy) return;
-    bubble('user', text); inp.value = ''; grow();
+    if (!again) { bubble('user', text); inp.value = ''; grow(); }
     ev('fern_message', { step_id: S.step || '' });
     var fail = function (code, msg) {
       var b = bubble('bot', msg || FALLBACK), ls = localSuggestion(text);
       if (ls) { b.appendChild(el('p', null, 'I can still do the sum for you:')); addSuggestion(b, ls); }
-      else if (S.data && S.data.links && S.data.links.contact) addLinks(b, [S.data.links.contact]);
+      else if (code === 'unavailable' && !S.off) {
+        var r = el('button', 'fern-btn fern-btn-o fern-retry', 'Try again'); r.type = 'button';
+        r.addEventListener('click', function () { park(); r.remove(); ask(text, true); });
+        b.appendChild(r);
+      }
+      if (!ls && S.data && S.data.links && S.data.links.contact) addLinks(b, [S.data.links.contact]);
+      reveal(b);
       ev('fern_unavailable', { code: String(code).slice(0, 24) });
     };
     if (S.off) return fail('disabled');
     S.conv.push({ role: 'user', text: text });
-    S.busy = true; send.disabled = true;
-    var wait = el('div', 'fern-msg fern-bot fern-wait', 'Fern is thinking…'); log.appendChild(wait); scrollLog();
+    S.busy = true; send.disabled = true; P.setAttribute('aria-busy', 'true');
+    var wait = el('div', 'fern-msg fern-bot fern-wait'); wait.appendChild(el('span', null, 'Fern is thinking')); wait.appendChild(el('i', 'fern-dots')); log.appendChild(wait); reveal(wait, true);
     var asked = S.step;
     call().then(function (j) {
       wait.remove();
@@ -237,30 +326,73 @@
       if (e.code === 'disabled') S.off = true;
       fail(e.code, e.code === 'conversation_full' || e.code === 'too_long' || e.code === 'rate_limited' ? e.text : '');
       if (e.code === 'conversation_full') S.conv = [];
-    }).then(function () { S.busy = false; send.disabled = false; });
+    }).then(function () { S.busy = false; send.disabled = false; P.removeAttribute('aria-busy'); });
   }
-  function grow() { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 96) + 'px'; }
+  function grow() { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight + 2, 120) + 'px'; }
   form.addEventListener('submit', function (e) { e.preventDefault(); ask(inp.value); });
-  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(inp.value); } });
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(inp.value); } });
   inp.addEventListener('input', grow);
 
-  // ---- static answers ---------------------------------------------------------------------------
-  function chip(label, fn) { var c = el('button', 'fern-chip', label); c.type = 'button'; c.addEventListener('click', fn); return c; }
-  function renderQuick() {
-    quick.textContent = '';
-    var h = help(); if (!h) return;
-    inp.placeholder = h.placeholder || 'Ask a question';
-    h.quick.forEach(function (qa) {
-      if (qa.notSure && !(S.ctx && S.ctx.notSure)) return;          // only where the question itself offers "Not sure"
-      quick.appendChild(chip(qa.q, function () {
-        bubble('user', qa.q); ev('fern_quick', { quick_id: qa.id, step_id: S.step || '' });
-        if (qa.act === 'drivers') return drivers();
-        if (qa.act === 'reduce') return reduce();
-        var b = bubble('bot', qa.a); if (qa.link) addLinks(b, [qa.link]);
-      }));
-    });
-    if (SURFACE !== 'estimator' && SURFACE !== 'commercial') quick.appendChild(chip('Compare finishes for my yard', function () { bubble('user', 'Compare finishes for my yard'); ev('fern_quick', { quick_id: 'compare' }); compareStart(); }));
+  // ---- suggested questions ------------------------------------------------------------------------
+  // The same list appears three ways: as starters in the welcome, as the sideways row once the
+  // conversation has begun, and in full behind "More questions". Every one runs pick().
+  function quickList() {
+    var h = help(); if (!h) return [];
+    var list = h.quick.filter(function (qa) { return !qa.notSure || (S.ctx && S.ctx.notSure); });   // only where the question itself offers "Not sure"
+    if (SURFACE !== 'estimator' && SURFACE !== 'commercial') list = list.concat([{ id: 'compare', q: 'Compare finishes for my yard', act: 'compare' }]);
+    return list;
   }
+  function pick(qa) {
+    if (S.busy) return;
+    bubble('user', qa.q); ev('fern_quick', { quick_id: qa.id, step_id: S.step || '' });
+    [].forEach.call(quick.children, function (c) { if (c.getAttribute('data-q') === qa.id) c.classList.add('is-asked'); });
+    if (qa.act === 'drivers') return drivers();
+    if (qa.act === 'reduce') return reduce();
+    if (qa.act === 'compare') return compareStart();
+    var b = bubble('bot', qa.a); if (qa.link) addLinks(b, [qa.link]);
+  }
+  function chip(label, fn, cls) { var c = el('button', cls || 'fern-chip', label); c.type = 'button'; c.addEventListener('click', fn); return c; }
+  function starter(qa) { var b = chip('', function () { pick(qa); }, 'fern-start'); b.appendChild(el('span', null, qa.q)); var i = el('span', 'fern-go'); i.innerHTML = ICON_GO; b.appendChild(i); return b; }
+  var quickFor = null;
+  function renderQuick() {
+    var h = help(), key = (S.step || SURFACE) + (S.ctx && S.ctx.notSure ? '+ns' : '');
+    if (h) inp.placeholder = h.placeholder || 'Ask a question';
+    if (key === quickFor) return rowState();                 // same question, same row: nothing is rebuilt
+    if (quick.contains(document.activeElement)) park();
+    quickFor = key; quick.textContent = ''; quick.scrollLeft = 0;
+    quickList().forEach(function (qa) { var c = chip(qa.q, function () { pick(qa); }); c.setAttribute('data-q', qa.id); quick.appendChild(c); });
+    rowState();
+  }
+  function rowState() {
+    var over = quick.scrollWidth > quick.clientWidth + 2, maxL = quick.scrollWidth - quick.clientWidth;
+    row.classList.toggle('is-over', over);
+    row.classList.toggle('at-start', quick.scrollLeft < 4);
+    row.classList.toggle('at-end', quick.scrollLeft >= maxL - 4);
+    prev.disabled = quick.scrollLeft < 4; next.disabled = quick.scrollLeft >= maxL - 4;
+    more.hidden = !over;
+    row.style.setProperty('--fern-more-w', (over ? more.offsetWidth + 14 : 8) + 'px');
+  }
+  quick.addEventListener('scroll', rowState, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(function () { rowState(); }).observe(quick);
+  function slide(dir) { quick.scrollBy({ left: dir * Math.max(120, quick.clientWidth * 0.8), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+  prev.addEventListener('click', function () { slide(-1); });
+  next.addEventListener('click', function () { slide(1); });
+  // Arrow keys along the row. Scrolls the row only, never the page.
+  quick.addEventListener('keydown', function (e) {
+    var items = [].slice.call(quick.children), i = items.indexOf(document.activeElement); if (i < 0) return;
+    var j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : -2;
+    if (j === -2) return; e.preventDefault(); j = Math.max(0, Math.min(items.length - 1, j));
+    var c = items[j]; c.focus({ preventScroll: true });
+    if (c.offsetLeft < quick.scrollLeft + 8) quick.scrollLeft = c.offsetLeft - 16;
+    else if (c.offsetLeft + c.offsetWidth > quick.scrollLeft + quick.clientWidth - 8) quick.scrollLeft = c.offsetLeft + c.offsetWidth - quick.clientWidth + 16;
+  });
+  more.addEventListener('click', showAll);
+  function showAll() {
+    var w = el('div', 'fern-menu'); w.appendChild(el('p', 'fern-try', 'Questions I can help with'));
+    var list = el('div', 'fern-starts'); quickList().forEach(function (qa) { list.appendChild(starter(qa)); }); w.appendChild(list);
+    log.appendChild(w); reveal(w, true); ev('fern_more', { step_id: S.step || '' });
+  }
+
   // "What's driving my estimate?" Explained from what is printed on the result screen.
   function drivers() {
     var r = S.ctx && S.ctx.result, t;
@@ -275,7 +407,7 @@
     var edit = document.getElementById('bEdit'); if (!edit) return;
     var go = el('button', 'fern-btn fern-btn-o fern-use', 'Change answers'); go.type = 'button';
     go.addEventListener('click', function () { close(true); var e2 = document.getElementById('bEdit'); if (e2) e2.click(); });
-    b.appendChild(go); scrollLog();
+    b.appendChild(go); reveal(b);
   }
   // Finish comparison straight from the published catalogue: pick a service, see its levels.
   function compareStart() {
@@ -285,75 +417,130 @@
       var b = bubble('bot', 'Which part of the yard are you weighing up? I\'ll show Estate\'s published options side by side.');
       var w = el('div', 'fern-pick');
       services.forEach(function (sv) { w.appendChild(chip(sv, function () { compareShow(sv, null); })); });
-      b.appendChild(w); scrollLog();
+      b.appendChild(w); reveal(b);
     });
   }
-  function compareShow(service, row) {
+  function compareShow(service, rowName) {
     var all = S.data.finishes.filter(function (f) { return f.service === service; }), rows = [];
     all.forEach(function (f) { if (rows.indexOf(f.row) < 0) rows.push(f.row); });
-    row = row || rows[0];
-    var items = all.filter(function (f) { return f.row === row; }).slice(0, 3);
-    var b = bubble('bot', service + (items[0] && items[0].aspect ? ', ' + items[0].aspect.toLowerCase() : '') + ': Essential is the simplest finish and Luxe the most detailed. The right one depends on your yard and budget, and you choose it with us after the site visit, not in the online estimate.');
+    rowName = rowName || rows[0];
+    var items = all.filter(function (f) { return f.row === rowName; }).slice(0, 3);
+    var b = bubble('bot', service + (items[0] && items[0].aspect ? ', ' + items[0].aspect.toLowerCase() : '') + ': Essential is the simplest finish and Luxe the most detailed. The right one depends on your yard and budget, and you choose it with us after the site visit, not in the online estimate.', true);
     addCompare(b, items);
     if (rows.length > 1) {
       var w = el('div', 'fern-pick');
-      rows.forEach(function (rw) { if (rw === row) return; var f = all.filter(function (z) { return z.row === rw; })[0]; w.appendChild(chip('Compare ' + f.aspect.toLowerCase(), function () { compareShow(service, rw); })); });
+      rows.forEach(function (rw) { if (rw === rowName) return; var f = all.filter(function (z) { return z.row === rw; })[0]; w.appendChild(chip('Compare ' + f.aspect.toLowerCase(), function () { compareShow(service, rw); })); });
       b.appendChild(w);
     }
-    scrollLog(); ev('fern_compare', {});
+    reveal(b); ev('fern_compare', {});
+  }
+
+  // ---- welcome ------------------------------------------------------------------------------------
+  // What to ask, and (in the estimator) how to get back to the form. A new estimator question
+  // adds a fresh welcome below the earlier conversation, which stays where it was.
+  var welcomedFor = null;
+  function welcome() {
+    var key = S.step || SURFACE; if (welcomedFor === key) return;
+    var first = !log.childNodes.length; welcomedFor = key;
+    var h = help(), w = el('div', 'fern-welcome' + (first ? ' is-first' : ''));
+    if (first) w.appendChild(el('p', 'fern-hello', 'Hi, I\'m Fern.'));
+    if (h && h.intro) w.appendChild(el('p', 'fern-intro', h.intro));
+    if (INEST) w.appendChild(el('p', 'fern-hint', first ? 'I can\'t see or change your estimate. Your answers stay as they are: tap "Back to estimate" to return to this question.' : 'New question on the form. Tap "Back to estimate" when you are ready to answer it.'));
+    var list = quickList().slice(0, 4);
+    if (list.length) {
+      w.appendChild(el('p', 'fern-try', 'Try asking'));
+      var s = el('div', 'fern-starts'); list.forEach(function (qa) { s.appendChild(starter(qa)); }); w.appendChild(s);
+      if (quickList().length > list.length) { var mq = el('button', 'fern-allq', 'More questions'); mq.type = 'button'; mq.addEventListener('click', showAll); w.appendChild(mq); }
+    }
+    if (first) w.appendChild(el('p', 'fern-fineprint', 'Obvious personal details are removed before Fern reads a message, but that filter can miss things.'));
+    log.appendChild(w); reveal(w, true);
   }
 
   // ---- open and close ---------------------------------------------------------------------------
-  function intro() {
-    var h = help();
-    if (!log.childNodes.length || log.getAttribute('data-for') !== (S.step || SURFACE)) {
-      if (h && h.intro) bubble('bot', h.intro);
-      log.setAttribute('data-for', S.step || SURFACE);
-    }
-  }
   function checkService() {
     if (S.checked) return; S.checked = true;
     fetch(ENDPOINT + '/v1/health', { credentials: CREDS }).then(function (r) { return r.json(); }).then(function (j) { if (!j || j.enabled !== true) S.off = true; }).catch(function () { S.off = true; })
       .then(function () { if (S.off) P.classList.add('is-static'); });
   }
-  // o: { opener, inlineSlot, q, act, entry }
+  var finePointer = function () { return matchMedia('(hover: hover) and (pointer: fine)').matches; };
+  // Room for the floating panel beside the estimator card without covering it?
+  function fitsBeside() { var c = app && app.querySelector('.est-card'); if (!c) return true; return window.innerWidth - c.getBoundingClientRect().right >= 444; }
+  function sheetMode() { return !matchMedia('(min-width: 761px)').matches || (INEST && !fitsBeside()); }
+  function isHelp(n) { return n && n.hasAttribute && (n.hasAttribute('data-fern-open') || n.classList.contains('fern-help')); }
+  // o: { opener, q, act, entry }
   function open(o) {
     o = o || {};
     data().then(function () {
+      if (!S.open) S.pageY = window.scrollY;
+      if (S.opener && S.opener !== o.opener && isHelp(S.opener)) S.opener.setAttribute('aria-expanded', 'false');
       S.opener = o.opener || document.activeElement;
-      var inline = !!o.inlineSlot && !fitsBeside();
-      if (inline) { o.inlineSlot.appendChild(P); P.classList.add('fern-inline'); }
-      else { document.body.appendChild(P); P.classList.remove('fern-inline'); }
-      S.inline = inline; S.open = true; P.hidden = false;
-      if (o.opener && o.opener.hasAttribute && (o.opener.hasAttribute('data-fern-open') || o.opener.classList.contains('fern-help'))) o.opener.setAttribute('aria-expanded', 'true');
-      renderQuick(); intro(); checkService(); viewport();
+      S.sheet = sheetMode();
+      if (!P.parentNode) { document.body.appendChild(scrim); document.body.appendChild(P); }
+      P.classList.toggle('fern-sheet', S.sheet); P.setAttribute('aria-modal', S.sheet ? 'true' : 'false');
+      scrim.hidden = !S.sheet; document.documentElement.classList.toggle('fern-lock', S.sheet);
+      var was = S.open; S.open = true; P.hidden = false; P.style.transform = '';
+      if (isHelp(S.opener)) S.opener.setAttribute('aria-expanded', 'true');
+      viewport(); renderQuick(); welcome(); checkService();
+      if (!was && S.logTop != null && !follow) log.scrollTop = S.logTop;                       // reopening: the same place in the same conversation
+      else if (!was) { follow = true; reveal(log.lastElementChild); }
       ev('fern_open', { entry: String(o.entry || 'nav').slice(0, 24), step_id: S.step || '' });
       if (o.act === 'compare') { bubble('user', 'Compare finishes for my yard'); compareStart(); }
       else if (o.q) ask(o.q);
-      // Move focus into the panel without popping the phone keyboard over the question.
-      if (matchMedia('(min-width: 761px)').matches && !inline) inp.focus({ preventScroll: true }); else h2.focus({ preventScroll: true });
-      if (inline) P.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      // Focus goes into the panel without bringing up a phone keyboard.
+      if (finePointer() && !S.sheet) inp.focus({ preventScroll: true }); else h2.focus({ preventScroll: true });
+      if (Math.abs(window.scrollY - S.pageY) > 1) window.scrollTo(0, S.pageY);
     });
   }
   function close(quiet) {
     if (!S.open) return;
-    S.open = false; P.hidden = true;
+    S.logTop = log.scrollTop;
+    var hadFocus = P.contains(document.activeElement);
+    if (document.activeElement === inp) inp.blur();
+    S.open = false; P.hidden = true; scrim.hidden = true; P.classList.remove('is-typing');
+    document.documentElement.classList.remove('fern-lock');
+    if (S.pageY != null && Math.abs(window.scrollY - S.pageY) > 1) window.scrollTo(0, S.pageY);   // the page is where it was
     var op = S.opener;
-    if (op && op.hasAttribute && (op.hasAttribute('data-fern-open') || op.classList.contains('fern-help'))) op.setAttribute('aria-expanded', 'false');
-    if (!quiet && op && document.contains(op) && op.focus) op.focus({ preventScroll: true });
+    // The estimator redraws its question (and its help button) as answers change: use the current one.
+    if (INEST && app && (!op || !document.contains(op))) op = app.querySelector('.fern-help');
+    if (isHelp(op)) op.setAttribute('aria-expanded', 'false');
+    if (!quiet && (hadFocus || S.sheet) && op && document.contains(op) && op.focus) op.focus({ preventScroll: true });
   }
   x.addEventListener('click', function () { close(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.open && (P.contains(document.activeElement) || !S.inline)) { e.stopPropagation(); close(); } });
-  // Room for the floating panel beside the estimator card without covering it?
-  function fitsBeside() { var c = app && app.querySelector('.est-card'); if (!c) return true; return window.innerWidth - c.getBoundingClientRect().right >= 420; }
-  // Phones: keep the sheet above the on-screen keyboard.
+  scrim.addEventListener('click', function () { close(); });
+  document.addEventListener('keydown', function (e) {
+    if (!S.open) return;
+    if (e.key === 'Escape' && (P.contains(document.activeElement) || S.sheet)) { e.stopPropagation(); close(); return; }
+    // The sheet covers the page, so Tab stays inside it.
+    if (e.key === 'Tab' && S.sheet) {
+      var f = [].filter.call(P.querySelectorAll('button:not([disabled]),textarea,a[href],[tabindex="0"]'), function (n) { return n.offsetParent !== null && n.tabIndex >= 0; });
+      if (!f.length) return; var a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === a || !P.contains(document.activeElement))) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && (document.activeElement === z || !P.contains(document.activeElement))) { e.preventDefault(); a.focus(); }
+    }
+  });
+  // Swipe the sheet down by its header to close it (the header button does the same).
+  (function () {
+    var y0 = null, dy = 0;
+    function startDrag(e) { if (!S.sheet || e.target.closest('button')) return; y0 = e.touches[0].clientY; dy = 0; P.style.transition = 'none'; }
+    function moveDrag(e) { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); P.style.transform = dy ? 'translateY(' + dy + 'px)' : ''; }
+    function endDrag() { if (y0 == null) return; y0 = null; P.style.transition = ''; if (dy > 90) close(); else P.style.transform = ''; }
+    [grab, hd].forEach(function (n) { n.addEventListener('touchstart', startDrag, { passive: true }); n.addEventListener('touchmove', moveDrag, { passive: true }); n.addEventListener('touchend', endDrag); n.addEventListener('touchcancel', endDrag); });
+  })();
+  // Phones: the sheet sits in the visible area, above the on-screen keyboard.
   function viewport() {
-    var vv = window.visualViewport; if (!vv) return;
-    var kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-    P.style.setProperty('--fern-kb', kb + 'px'); P.style.setProperty('--fern-vh', vv.height + 'px');
+    var vv = window.visualViewport, h = vv ? vv.height : window.innerHeight, top = vv ? vv.offsetTop : 0;
+    P.style.setProperty('--fern-vh', Math.round(h) + 'px'); P.style.setProperty('--fern-vt', Math.round(top) + 'px');
+    if (document.activeElement !== inp) S.fullH = h;              // no keyboard without the input focused: this is the full height
+    var kb = (vv ? window.innerHeight - h - top : 0) > 80 || (S.fullH && h < S.fullH - 120);
+    P.classList.toggle('is-typing', S.sheet && document.activeElement === inp && !!kb);
+    P.classList.toggle('is-tight', h < 520);
+    rowState();
   }
+  window.addEventListener('orientationchange', function () { setTimeout(viewport, 400); });
   if (window.visualViewport) { window.visualViewport.addEventListener('resize', viewport); window.visualViewport.addEventListener('scroll', viewport); }
-  inp.addEventListener('focus', function () { if (S.inline) setTimeout(function () { form.scrollIntoView({ block: 'nearest' }); }, 250); });
+  window.addEventListener('resize', viewport);
+  inp.addEventListener('focus', function () { setTimeout(viewport, 300); setTimeout(viewport, 700); });
+  inp.addEventListener('blur', function () { setTimeout(viewport, 100); });
 
   // ---- entry points on the page -------------------------------------------------------------------
   // <button data-fern-open hidden data-fern-q="starter question" data-fern-act="compare">
@@ -369,23 +556,24 @@
   ready.then(function () { [].forEach.call(document.querySelectorAll('[data-fern-show]'), function (n) { n.hidden = false; }); });
 
   // ---- inside the estimator -------------------------------------------------------------------------
-  // The estimator announces each screen. Fern adds one help button beside the question and
-  // throws away any offer made for the previous question.
+  // The estimator announces each screen. Fern adds one help button under the question and puts
+  // away any offer made for the previous question. The conversation itself is kept.
   function onScreen(ctx) {
     var was = S.step;
     S.ctx = ctx; S.step = stepFor(ctx);
     if (was !== S.step || (ctx && ctx.type === 'sizes')) staleSuggestions();
-    if (S.open && S.inline) { S.open = false; P.hidden = true; }          // the old question, and its inline help, are gone
-    if (S.open) { renderQuick(); intro(); }
+    if (S.open) { renderQuick(); if (was !== S.step && help()) welcome(); }
     Promise.all([data(), ready]).then(function () {
       if (!app || app.querySelector('.fern-slot')) return;
-      var h = S.step && S.data.help.steps[S.step], body = app.querySelector('.est-body'); if (!h || !body || S.ctx !== ctx) return;
+      var h = S.step && S.data.help.steps[S.step], qb = app.querySelector('.est-body'); if (!h || !qb || S.ctx !== ctx) return;
       var slot = el('div', 'fern-slot'), b = el('button', 'fern-help'); b.type = 'button';
       var m = el('span', 'fern-mark'); m.innerHTML = MARK; b.appendChild(m); b.appendChild(el('span', null, h.label || 'Ask Fern'));
       b.appendChild(el('small', null, 'Ask Fern, our AI guide'));
-      b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'fern');
-      b.addEventListener('click', function () { if (S.open && S.opener === b) return close(); open({ opener: b, inlineSlot: slot, entry: 'estimator' }); });
-      slot.appendChild(b); body.appendChild(slot);
+      b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-controls', 'fern');
+      b.setAttribute('aria-expanded', S.open ? 'true' : 'false');
+      if (S.open && S.opener && !document.contains(S.opener)) S.opener = b;   // the question was redrawn under an open panel
+      b.addEventListener('click', function () { if (S.open && S.opener === b) return close(); open({ opener: b, entry: 'estimator' }); });
+      slot.appendChild(b); qb.appendChild(slot);
       ev('fern_help_offered', { step_id: S.step || '' });
     });
   }
