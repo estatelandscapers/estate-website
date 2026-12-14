@@ -172,7 +172,11 @@ function dev(name, cwd, port, extra) {
   check('the estimator is the site\'s own component, pointed at the synthetic back end', (await page.getAttribute('#estimator', 'data-endpoint')) === '/fern-test/api/estimate' && reqs.some(u => u.includes('/fern-test/api/estimate/')) && reqs.some(u => /\/assets\/estimate\.js/.test(u)));
   await walk(async () => {
     const before = await turf();
-    await page.click('.fern-help'); await page.waitForSelector('#fern:not([hidden])');
+    await page.locator('.fern-help').scrollIntoViewIfNeeded();
+    const pos = () => page.evaluate(() => Math.round(scrollY) + '/' + Math.round(document.querySelector('.est-card').getBoundingClientRect().top));
+    const pos0 = await pos();
+    await page.click('.fern-help'); await page.waitForSelector('#fern:not([hidden])'); await page.waitForTimeout(350);
+    check('help opens as a bottom sheet with "Back to estimate", without raising the keyboard', await page.evaluate(() => document.getElementById('fern').classList.contains('fern-sheet') && /Back to estimate/.test(document.querySelector('#fern .fern-x').textContent) && document.activeElement.id !== 'fernIn'));
     const bb = await ask('My lawn is about 8 metres by 5 metres'); say('reply', await bb.textContent());
     const use = page.locator('.fern-sug .fern-use').last();
     check('turf question: Fern offers "Use 40 m²"', await use.count() === 1 && (await use.textContent()) === 'Use 40 m²');
@@ -180,11 +184,16 @@ function dev(name, cwd, port, extra) {
     await shot(page, '4-use-40');
     await use.click();
     check('tapping sets the turf size to 40 and stays on the question (Continue is still the tester\'s)', (await turf()) === '40' && (await ctxOf()).step === 'sizes');
+    check('a clear confirmation, with "Back to estimate"', /Done: .*40 m² on the form/.test(await page.locator('.fern-sug').last().textContent()) && await page.locator('.fern-sug .fern-back:visible').count() === 1);
+    check('asking and applying did not move the page under the sheet', (await pos()) === pos0);
+    await page.locator('.fern-sug .fern-back:visible').click(); await page.waitForSelector('#fern', { state: 'hidden' });
+    check('"Back to estimate": same question, same answer, same place, focus on the help button', (await pos()) === pos0 && (await turf()) === '40' && (await ctxOf()).step === 'sizes' && await page.evaluate(() => document.activeElement.classList.contains('fern-help')), (await pos()) + ' vs ' + pos0);
+    await shot(page, '5-back-to-estimate');
   });
   await page.click('#rGo'); await page.waitForSelector('.est-range', { timeout: 15000 });
   const range = (await page.textContent('.est-range')).replace(/\s+/g, ' ');
   check('the journey ends on a displayed sample price range, labelled as a staff test', /\$[\d,]+ to \$[\d,]+/.test(range) && /STAFF TEST/.test(await page.textContent('#estApp')), range);
-  say('range', range); await shot(page, '5-sample-range');
+  say('range', range); await shot(page, '6-sample-range');
   await page.click('.fern-help'); await page.waitForSelector('#fern:not([hidden])');
   b = await ask('Why is my estimate this much?');
   const money = s => (s.match(/\$\s?[\d,]{3,}/g) || []).map(m => m.replace(/[^\d]/g, ''));
@@ -197,6 +206,7 @@ function dev(name, cwd, port, extra) {
       await page.click('.fern-help'); await page.waitForSelector('#fern:not([hidden])');
       const bb = await ask('the lawn is 8 m by 5 m'); const t = await bb.textContent();
       check(why + ': plain message, and the sum is still done on the phone', /can't answer typed questions|switched off|not deployed/.test(t) && (await page.locator('.fern-sug .fern-use').last().textContent()) === 'Use 40 m²', t.slice(0, 140));
+      await page.click('#fern .fern-x'); await page.waitForSelector('#fern', { state: 'hidden' });
     });
     await page.click('#rGo'); await page.waitForSelector('.est-range', { timeout: 15000 });
     check(why + ': the estimator still reaches the sample range', true);
