@@ -18,6 +18,26 @@
   // Nightly at 4:17am Sydney (18:17 UTC): refresh the posts and renew the token.
   "triggers": {
     "crons": ["17 18 * * *"]
+  },
+
+  // Private staff preview of an unmerged branch, for the /fern-test/ pages only:
+  //   npx wrangler deploy --env staffpreview
+  // Its one route sits under the existing Cloudflare Access app for /fern-test/, and the Worker
+  // checks the Access token itself (fern-test/site.mjs), so it is never public. No KV, no cron,
+  // no workers.dev or preview URL. The more specific /fern-test/api/fern/* route stays with the
+  // Fern Worker. Secrets it needs (type Secret): ACCESS_TEAM_DOMAIN, ACCESS_AUD.
+  // Remove its route to hand /fern-test/ back to the main site Worker.
+  "env": {
+    "staffpreview": {
+      "name": "estate-website-staffpreview",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [
+        { "pattern": "www.estatelandscapers.com.au/fern-test/*", "zone_name": "estatelandscapers.com.au" }
+      ],
+      "kv_namespaces": [],
+      "triggers": { "crons": [] }
+    }
   }
 
   // SECRETS — never in this file. Add in the Cloudflare dashboard under

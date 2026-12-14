@@ -76,8 +76,8 @@ function dev(name, cwd, port, extra) {
   const get = async (u, o) => { const r = await A.get(u, { maxRedirects: 0, ...o }); return { s: r.status(), t: await r.text(), h: r.headers() }; };
   const post = async (u, o) => { const r = await A.post(u, { data: {}, ...o }); return { s: r.status(), t: await r.text() }; };
   const PAGES = ['/fern-test/', '/fern-test', '/fern-test/estimate/', '/fern-test/finishes/', '/fern-test/turf/', '/fern-test/home/', '/fern-test/index.html', '/fern-test/test.js', '/fern-test/test.css',
-    '/FERN-TEST/', '/Fern-Test/estimate/', '/%66ern-test/', '/fern%2Dtest/estimate/', '//fern-test/', '/assets/..%2Ffern-test/index.html', '/fern-test/estimate/index.html', '/fern-test/estimate'];
-  const pr = {}; for (const u of PAGES) { const r = await get(BASE + u); pr[u] = r.s + (/(Ask Fern|est-shell|ft-bar|Staff test)/i.test(r.t) ? ' LEAK' : ''); }
+    '/FERN-TEST/', '/Fern-Test/estimate/', '/%66ern-test/', '/fern%2Dtest/estimate/', '//fern-test/', '/assets/..%2Ffern-test/index.html', '/fern-test/estimate/index.html', '/fern-test/estimate', '/fern-test/assets/fern.js', '/fern-test/assets/estimate.js', '/fern-test/assets/fern-finishes.json'];
+  const pr = {}; for (const u of PAGES) { const r = await get(BASE + u); pr[u] = r.s + (/(Ask Fern|est-shell|ft-bar|Staff test|EstateFern)/i.test(r.t) ? ' LEAK' : ''); }
   check('every test page and file answers 404 with no page content (' + PAGES.length + ' spellings)', Object.values(pr).every(v => v === '404'), JSON.stringify(pr));
   const apis = {};
   for (const u of ['/fern-test/api/fern/v1/health', '/fern-test/api/estimate/slots', '/fern-test/api/fern/', '/fern-test/api/']) apis['GET ' + u] = (await get(BASE + u)).s;
@@ -222,6 +222,10 @@ function dev(name, cwd, port, extra) {
   check('the browser made no request to any other host (no GA4, Google Ads, Meta, quote tool)', outside.length === 0, outside.join(', '));
   const nonTest = [...new Set(reqs.map(u => new URL(u).pathname).filter(p => /^\/api\/|enquiry|public\/estimate/.test(p) && !p.startsWith('/fern-test/')))];
   check('no request to any live API path on this site either', nonTest.every(p => p === '/api/instagram'), nonTest.join(', '));
+  const paths = reqs.filter(u => u.startsWith(origin)).map(u => new URL(u).pathname), code = paths.filter(p => /\.(js|css|json)$/.test(p) && !/^\/assets\/home\//.test(p));
+  check('test pages load all their code from this build under /fern-test/assets/ (so a staff preview tests unmerged code)', code.length > 0 && code.every(p => p.startsWith('/fern-test/')) && ['fern.js', 'fern.css', 'estimate.js', 'site.js', 'fern-finishes.json'].every(f => code.includes('/fern-test/assets/' + f)), [...new Set(code.filter(p => !p.startsWith('/fern-test/assets/')))].join(', '));
+  const odd = await page.evaluate(() => Promise.all(['/fern-test/assets/../fern-test/test.js', '/fern-test/assets/img/logo-stacked-v2.png', '/fern-test/assets/%2e%2e/worker.js', '/fern-test/assets/nope.js'].map(u => fetch(u).then(r => r.status))));
+  check('/fern-test/assets/ serves only the site\'s own code files', odd.slice(1).every(s => s === 404), JSON.stringify(odd));
   const ga = await page.evaluate(() => ({ loader: !!document.querySelector('script[src*="googletagmanager"],script[src*="google-analytics"],script[src*="facebook"]'), fbq: typeof window.fbq, cookies: document.cookie }));
   await page.mouse.move(40, 300); await page.mouse.move(120, 420); await page.waitForTimeout(300);
   check('the Google and Meta tag loader never starts on test pages, even after the visitor moves and taps', await page.evaluate(() => window.__elTrackersGo === undefined));

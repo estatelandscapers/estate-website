@@ -146,6 +146,27 @@ endpoints are closed to everyone.
    repository, the website Worker or a `vars` block. Until it is added Fern answers from
    canned test answers and the test menu says so.
 
+### Previewing an unmerged branch privately (staff preview Worker)
+
+Branch preview URLs (`<branch>-estate-website.<account>.workers.dev`) cannot show the test: they have
+no Access in front, so no Access token, the Worker only accepts `www.estatelandscapers.com.au`, and the
+Fern API route exists only on www. Every `/fern-test/` address there answers 404, by design.
+
+For a private preview, `wrangler.jsonc` has an env `staffpreview` (Worker `estate-website-staffpreview`)
+whose only route is `www.estatelandscapers.com.au/fern-test/*`. That path is already behind the Access
+application, and the Worker checks the token itself. The test pages load their code from
+`/fern-test/assets/`, so the branch's own scripts and styles are tested; the rest of the site, KV and the
+nightly cron are untouched. The more specific `/fern-test/api/fern/*` route stays with the Fern Worker.
+
+1. Deploy it from the branch: `npx wrangler deploy --env staffpreview` (or a Workers Builds project for
+   this repo with that deploy command and the branch as its production branch).
+2. On `estate-website-staffpreview`, add `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` as type **Secret** (same
+   values as the other two Workers).
+3. Open `https://www.estatelandscapers.com.au/fern-test/` and sign in.
+
+To end it, delete the `estate-website-staffpreview` Worker (or just its route); `/fern-test/` then falls
+back to the main site Worker.
+
 ### If every /fern-test/ address says "Not found"
 
 Even after signing in? Then the Workers are not accepting the Access token. The usual cause is that

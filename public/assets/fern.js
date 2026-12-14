@@ -16,6 +16,8 @@
   var tag = document.currentScript; if (!tag) return;
   var LIVE = /(^|\.)estatelandscapers\.com\.au$/.test(location.hostname);
   var ENDPOINT = (tag.getAttribute('data-endpoint') || '').replace(/\/+$/, '');
+  // Files load from beside this script: /assets/ on the site, /fern-test/assets/ on the staff test.
+  var SRC = tag.getAttribute('src') || '', ASSET = (SRC.match(/^\/[\w\/-]*\//) || ['/assets/'])[0];
   // No cookies ever go to a Fern service on another origin. A same-site endpoint (the staff
   // test, where a Cloudflare Access cookie guards everything) gets the browser's normal same-origin rule.
   var CREDS = ENDPOINT.charAt(0) === '/' ? 'same-origin' : 'omit';
@@ -42,7 +44,7 @@
   document.documentElement.classList.add('has-fern');
   // Styles load only for visitors who get Fern. Entry points stay hidden until they arrive.
   var ready = new Promise(function (res) {
-    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/assets/fern.css' + ((tag.getAttribute('src') || '').match(/\?v=\d+/) || [''])[0];
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ASSET + 'fern.css' + (SRC.match(/\?v=\d+/) || [''])[0];
     l.onload = l.onerror = res; document.head.appendChild(l); setTimeout(res, 3000);
   });
 
@@ -70,7 +72,7 @@
   // ---- data: the published finishes and the static answers (one small same-site file) -------
   var dataP = null;
   function data() {
-    if (!dataP) dataP = fetch('/assets/fern-finishes.json', { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error('data'); return r.json(); })
+    if (!dataP) dataP = fetch(ASSET + 'fern-finishes.json', { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error('data'); return r.json(); })
       .then(function (d) { S.data = d; return d; }).catch(function () { S.data = { finishes: [], help: { steps: {}, surfaces: {} }, links: {} }; return S.data; });
     return dataP;
   }

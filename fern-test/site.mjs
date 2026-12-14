@@ -72,7 +72,13 @@ export async function handleFernTest(request, env, url) {
   // Only canonical lower-case paths reach the files; anything odd that was recognised as a
   // test path (encoded, doubled slashes) has already been gated and now simply is not found.
   if (!(p === TEST_PREFIX || p.startsWith(TEST_PREFIX + '/'))) return refused();
-  const res = await env.ASSETS.fetch(request);
+  // /fern-test/assets/<file>: the site's own code files, served behind the same gate.
+  let res;
+  if (p.startsWith(TEST_PREFIX + '/assets/')) {
+    const f = p.slice((TEST_PREFIX + '/assets/').length);
+    if (!/^[\w.-]+\.(?:js|css|json)$/.test(f)) return refused();
+    res = await env.ASSETS.fetch(new Request(new URL('/assets/' + f + url.search, url), { method: request.method }));
+  } else res = await env.ASSETS.fetch(request);
   const out = new Headers(res.headers);
   for (const [k, v] of Object.entries(SAFE)) out.set(k, v);
   return new Response(res.body, { status: res.status, headers: out });

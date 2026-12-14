@@ -40,6 +40,9 @@ function transform(html, pg) {
        .replace('</head>', '<meta name="robots" content="noindex,nofollow,noarchive">\n<link rel="stylesheet" href="' + BASE + '/test.css">\n</head>')
        .replace(/<body([^>]*)>/, (m) => m + '\n' + BANNER)
        .replace('</body>', '<script src="' + BASE + '/test.js" defer></script>\n</body>');
+  // Code (scripts and styles) comes from this build via /fern-test/assets/, so a separate
+  // staff-preview Worker on /fern-test/* can test unmerged code. Images and fonts stay shared.
+  s = s.replace(/(src|href)="\/assets\/([\w.-]+\.(?:js|css))(\?v=\d+)?"/g, (m, a, f, v) => a + '="' + BASE + '/assets/' + f + (v || '') + '"');
   // Links between the pages that have a test copy stay inside the test.
   s = s.replace(/href="([^"#?]*)([#?][^"]*)?"/g, (m, p, rest) => MAP[p] ? 'href="' + MAP[p] + (rest || '') + '"' : m);
   return s;
