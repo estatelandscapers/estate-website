@@ -121,7 +121,14 @@ export default {
 
     // Staff-only Fern test (see FERN.md). Checked before anything else so that nothing under
     // /fern-test/ is ever served without a valid Cloudflare Access token, on any hostname.
-    if (isTestPath(url.pathname)) return handleFernTest(request, env, url);
+    if (isTestPath(url.pathname)) {
+      // The Access sign-in is on www only, so send the bare domain there first (a redirect reveals nothing).
+      if (url.hostname === 'estatelandscapers.com.au' && (request.method === 'GET' || request.method === 'HEAD')) {
+        url.hostname = 'www.estatelandscapers.com.au'; url.protocol = 'https:';
+        return Response.redirect(url.toString(), 301);
+      }
+      return handleFernTest(request, env, url);
+    }
 
     if (url.pathname === '/api/instagram') {
       const cached = env.IG ? await env.IG.get(CACHE_KEY) : null;
