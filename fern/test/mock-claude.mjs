@@ -57,7 +57,7 @@ export function mockClaude(mode = 'ok') {
       out.reply = 'Your range comes from the items and sizes you entered, anything allowed for on access or slope, and the finish level from Essential to Luxe. To change it, tap Change answers and the estimator works it out again.';
       out.links = ['finishes'];
     } else {
-      out.reply = 'Happy to help with that. (Preview: this is a canned reply from the mock, not the AI service.)';
+      out.reply = 'This is a canned test answer. Fern is not connected to Claude yet, so it only recognises a few set questions (try "my lawn is about 8 by 5" on the estimate). Real answers start once the Anthropic key is added to the Fern test Worker.';
     }
     return { data: out, usage: { in: 1200, out: 80, cached: 1100 } };
   };
