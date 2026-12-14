@@ -144,6 +144,7 @@ window.estateMeta = function (kind, value, tier) {
 (function () {
   var h = location.hostname;
   if (h !== 'www.estatelandscapers.com.au' && h !== 'estatelandscapers.com.au') return;
+  if (location.pathname.indexOf('/fern-test') === 0) return;   // staff-only Fern test: no Google or Meta tags (FERN.md)
   var done = false, evs = ['scroll', 'pointerdown', 'keydown', 'touchstart', 'mousemove'];
   function go(e) {
     // Browsers fire a mousemove with no movement when the layout shifts under a resting
