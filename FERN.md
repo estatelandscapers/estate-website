@@ -125,7 +125,8 @@ endpoints are closed to everyone.
    `estatelandscapers.com.au`, path `fern-test`. That one entry covers the pages and both
    APIs (`/fern-test/api/estimate/*`, `/fern-test/api/fern/*`). Do not add a Bypass or
    Service Auth policy.
-2. **Who gets in.** In that application add one policy: Action **Allow**, Include → selector
+2. **Who gets in.** If the sign-in page offers only "Sign in with Cloudflare", add **One-time PIN** under Zero Trust → Settings → Authentication → Login methods and tick it on the application, so testers can sign in with their work email alone.
+    In that application add one policy: Action **Allow**, Include → selector
    **Emails** → the two approved work email addresses. Nobody else. Save.
 3. **Tell the Workers which application to trust.** From the application's settings copy the
    **Application Audience (AUD) Tag**; the team domain is under Zero Trust → Settings
@@ -144,6 +145,15 @@ endpoints are closed to everyone.
    type **Secret**, name `ANTHROPIC_API_KEY`, paste, Deploy. It is never typed into chat, the
    repository, the website Worker or a `vars` block. Until it is added Fern answers from
    canned test answers and the test menu says so.
+
+### If every /fern-test/ address says "Not found"
+
+Even after signing in? Then the Workers are not accepting the Access token. The usual cause is that
+`ACCESS_TEAM_DOMAIN` / `ACCESS_AUD` were saved as plain **Variables**: every deploy (including
+Workers Builds after a push to `main`) replaces Variables with what `wrangler.jsonc` lists, so
+they disappear and the test closes. Re-add both as type **Secret** on both Workers and deploy.
+The reason for each refusal is in the Workers' logs as `access_<reason>` (`not_configured`,
+`wrong_audience`, `wrong_issuer`, `expired`, `no_token`, `wrong_host`).
 
 ### Checks to run once it is live
 
