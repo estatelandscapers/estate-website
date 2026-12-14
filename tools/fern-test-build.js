@@ -150,7 +150,9 @@ function build() {
     fs.mkdirSync(path.join(OUT, pg.to), { recursive: true });
     fs.writeFileSync(path.join(OUT, pg.to, 'index.html'), s);
   }
-  if (!/location\.pathname\.indexOf\('\/fern-test'\) !== 0/.test(fs.readFileSync(path.join(PUB, 'assets', 'site.js'), 'utf8'))) bad.push('assets/site.js: analytics must be off under /fern-test/');
+  const sitejs = fs.readFileSync(path.join(PUB, 'assets', 'site.js'), 'utf8');
+  if (!/location\.pathname\.indexOf\('\/fern-test'\) !== 0/.test(sitejs)) bad.push('assets/site.js: analytics must be off under /fern-test/');
+  if (!/if \(location\.pathname\.indexOf\('\/fern-test'\) === 0\) return;/.test(sitejs)) bad.push('assets/site.js: the Google and Meta tag loader must not run under /fern-test/');
   if (bad.length) { console.error('fern-test build REFUSED:\n  ' + bad.join('\n  ')); process.exit(1); }
   console.log('fern-test: ' + (PAGES.length + 1) + ' staff test pages → public/fern-test/  [Access-gated by worker.js, synthetic estimator, tracking removed]');
 }

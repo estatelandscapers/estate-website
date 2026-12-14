@@ -213,6 +213,8 @@ function dev(name, cwd, port, extra) {
   const nonTest = [...new Set(reqs.map(u => new URL(u).pathname).filter(p => /^\/api\/|enquiry|public\/estimate/.test(p) && !p.startsWith('/fern-test/')))];
   check('no request to any live API path on this site either', nonTest.every(p => p === '/api/instagram'), nonTest.join(', '));
   const ga = await page.evaluate(() => ({ loader: !!document.querySelector('script[src*="googletagmanager"],script[src*="google-analytics"],script[src*="facebook"]'), fbq: typeof window.fbq, cookies: document.cookie }));
+  await page.mouse.move(40, 300); await page.mouse.move(120, 420); await page.waitForTimeout(300);
+  check('the Google and Meta tag loader never starts on test pages, even after the visitor moves and taps', await page.evaluate(() => window.__elTrackersGo === undefined));
   check('no GA loader, no Meta pixel, no GA cookies on test pages', !ga.loader && ga.fbq === 'undefined' && !/_ga|_fbp|_gcl/.test(ga.cookies), JSON.stringify(ga));
   check('nothing the pages needed was blocked by the test CSP', blocked.length === 0, blocked.slice(0, 3).join(' | '));
   check('no page errors during the run', errors.length === 0, errors.slice(0, 3).join(' | '));
