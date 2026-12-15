@@ -5,7 +5,7 @@
    2. The Fern service itself (fern/src/core.mjs, the same handler the Worker runs) mounted at
       /__fern, with the Claude call replaced by fern/test/mock-claude.mjs. No key, no network.
    Environment:
-     PREVIEW_FERN=0            leave Fern switched off in the served pages (as production ships)
+     PREVIEW_FERN=0            serve the pages with Fern switched off (the rollback state)
      PREVIEW_FERN_SERVICE=0    pages show Fern, but the service answers "disabled"
      PREVIEW_FERN_MODE=ok|timeout|error|hostile   how the mocked Claude behaves
      PREVIEW_FERN_RATE=n       raise the per-visitor rate limit (long automated test runs only)
@@ -59,5 +59,5 @@ async function fern(req, raw, port) {
   return { status: res.status, headers: Object.fromEntries(res.headers), body: await res.text() };
 }
 // Switch Fern on in a served page (the files on disk keep whatever data/fern.json says).
-function page(html) { return process.env.PREVIEW_FERN === '0' ? html : html.replace(/data-enabled="[01]" data-rollout="[\d.]+" data-endpoint="[^"]*"/, 'data-enabled="1" data-rollout="100" data-endpoint="/__fern"'); }
+function page(html) { return process.env.PREVIEW_FERN === '0' ? html.replace(/data-enabled="[01]" data-rollout="[\d.]+" data-endpoint="[^"]*"/, 'data-enabled="0" data-rollout="0" data-endpoint=""') : html.replace(/data-enabled="[01]" data-rollout="[\d.]+" data-endpoint="[^"]*"/, 'data-enabled="1" data-rollout="100" data-endpoint="/__fern"'); }
 module.exports = { estimator, fern, page };

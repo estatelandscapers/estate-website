@@ -571,45 +571,87 @@
   ready.then(function () { [].forEach.call(document.querySelectorAll('[data-fern-show]'), function (n) { n.hidden = false; }); });
 
   // ---- always-there entry: a bar bottom right on wide screens, a round button on phones -----------
-  // Not on the estimator (Fern sits under each question there) or on the contact, tender and legal
-  // pages. Suggestions are for the page being read; they tuck away once the visitor scrolls on, and
-  // come back when the pointer or focus reaches the bar.
+  // Not on the contact, tender and legal pages. In the estimator it follows the question on screen,
+  // and steps aside on screens that ask for name, phone, email, address or the estimate code, so
+  // nobody is invited to type those into the chat. Suggestions tuck away once the visitor scrolls on,
+  // and come back when the pointer or focus reaches the bar.
   var NO_DOCK = /^\/(contact|privacy|terms|commercial\/tender|404)/;
+  var D = null;
+  function personalScreen() { return !!(app && app.querySelector('input[type="email"], input[type="tel"], input[autocomplete*="address"], #qText, #cCode, #gCode')); }
+  function dockUpdate() {
+    if (!D) return;
+    D.root.hidden = INEST && (!S.ctx || personalScreen());
+    var g = pageGroup(), key = INEST ? 'est:' + (S.step || '') : 'page';
+    D.ph.textContent = ' · ' + (INEST ? (S.step ? 'ask about this question' : 'ask about the estimate') : ((g && g.label) || 'ask about your project'));
+    if (D.key === key) return; D.key = key;
+    if (INEST && S.step && D.tip) D.tip.classList.add('is-gone');
+    var list = quickList().filter(function (qa) { return !qa.act; }).slice(0, 3);
+    D.sug.textContent = '';
+    if (!list.length) return;
+    D.sug.appendChild(el('span', 'fern-dock-lbl', INEST ? 'Suggested for this question' : 'Suggested for this page'));
+    list.forEach(function (qa) { var c = el('button', 'fern-dock-q', qa.q); c.type = 'button';
+      c.addEventListener('click', function () { open({ opener: D.bar, qa: qa, entry: 'dock_q' }); }); D.sug.appendChild(c); });
+  }
+  // In the estimator the dock must never cover a control: it shrinks to the round button when the
+  // bar has no room beside the form, and lifts itself just above any button or field it would cover.
+  var fitRaf = 0;
+  function dockFit() {
+    fitRaf = 0; if (!D || !INEST || D.root.hidden) return;
+    var card = app && app.querySelector('.est-card'), w = window.innerWidth;
+    D.root.classList.toggle('is-compact', w <= 760 || !!(card && card.getBoundingClientRect().right > w - 24 - 380 - 12));
+    D.root.style.bottom = '';
+    var ctl = [].slice.call(app.querySelectorAll('button, a[href], select, textarea, input:not([type=range]), .est-opt, .chip'));
+    for (var k = 0; k < 3; k++) {
+      var b = dockBox(), top = Infinity;
+      ctl.forEach(function (e) { var r = e.getBoundingClientRect(); if (r.width && r.height && r.right > b.left - 8 && r.left < b.right + 8 && r.bottom > b.top - 8 && r.top < b.bottom + 8) top = Math.min(top, r.top); });
+      if (top === Infinity) break;
+      var lift = window.innerHeight - top + 10; if (lift > window.innerHeight * 0.6) break;
+      D.root.style.bottom = lift + 'px';
+    }
+  }
+  function dockBox() {
+    var box = null;
+    [].forEach.call(D.root.children, function (c) {
+      if (c.classList.contains('is-gone')) return;
+      var r = c.getBoundingClientRect(); if (!r.width || !r.height) return;
+      box = box ? { left: Math.min(box.left, r.left), right: Math.max(box.right, r.right), top: Math.min(box.top, r.top), bottom: Math.max(box.bottom, r.bottom) } : { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+    });
+    return box || D.root.getBoundingClientRect();
+  }
+  function fitSoon() { if (!fitRaf) fitRaf = requestAnimationFrame(dockFit); }
+  if (est) { window.addEventListener('scroll', fitSoon, { passive: true }); window.addEventListener('resize', fitSoon); document.addEventListener('click', function () { setTimeout(fitSoon, 60); }); }
   Promise.all([data(), ready]).then(function () {
-    if (INEST || !PAGE || NO_DOCK.test(PAGE)) return;
-    var g = pageGroup(), list = quickList().filter(function (qa) { return !qa.act; }).slice(0, 3);
+    if (!PAGE || NO_DOCK.test(PAGE)) return;
+    var g = pageGroup();
     var dock = el('div', 'fern-dock'); dock.setAttribute('role', 'region'); dock.setAttribute('aria-label', 'Ask Fern');
     var sug = el('div', 'fern-dock-sug');
-    if (list.length) {
-      sug.appendChild(el('span', 'fern-dock-lbl', 'Suggested for this page'));
-      list.forEach(function (qa) { var c = el('button', 'fern-dock-q', qa.q); c.type = 'button';
-        c.addEventListener('click', function () { open({ opener: bar, qa: qa, entry: 'dock_q' }); }); sug.appendChild(c); });
-    }
     var bar = el('button', 'fern-dock-bar'); bar.type = 'button';
     var bm = el('span', 'fern-dock-mk'); bm.innerHTML = MARK; bar.appendChild(bm);
-    var ph = el('span', 'fern-dock-ph'); ph.appendChild(el('b', null, 'Ask Fern')); ph.appendChild(document.createTextNode(' · ' + ((g && g.label) || 'ask about your project'))); bar.appendChild(ph);
+    var phw = el('span', 'fern-dock-ph'), ph = document.createTextNode(''); phw.appendChild(el('b', null, 'Ask Fern')); phw.appendChild(ph); bar.appendChild(phw);
     var go = el('span', 'fern-dock-go'); go.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>'; bar.appendChild(go);
     var bub = el('button', 'fern-bub'); bub.type = 'button'; bub.innerHTML = MARK; bub.setAttribute('aria-label', 'Ask Fern, our AI guide');
     [bar, bub].forEach(function (b) {
       b.setAttribute('data-fern-dock', ''); b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-controls', 'fern'); b.setAttribute('aria-expanded', 'false');
-      b.addEventListener('click', function () { if (S.open && S.opener === b) return close(); open({ opener: b, entry: 'dock' }); });
+      b.addEventListener('click', function () { if (S.open && S.opener === b) return close(); open({ opener: b, entry: INEST ? 'dock_estimator' : 'dock' }); });
     });
     dock.appendChild(sug); dock.appendChild(bar);
-    var tipped = store('sessionStorage', 'el_fern_tip'), tip = null;
-    if (!tipped && g && g.tip) {
-      tip = el('button', 'fern-bub-tip', g.tip); tip.type = 'button'; tip.tabIndex = -1; tip.setAttribute('aria-hidden', 'true');
+    var tipText = INEST ? 'Stuck? Ask Fern' : g && g.tip;
+    if (!store('sessionStorage', 'el_fern_tip') && tipText) {
+      var tip = el('button', 'fern-bub-tip', tipText); tip.type = 'button'; tip.tabIndex = -1; tip.setAttribute('aria-hidden', 'true');
       tip.addEventListener('click', function () { bub.click(); }); dock.appendChild(tip);
       store('sessionStorage', 'el_fern_tip', '1');
-      setTimeout(function () { tip.classList.add('is-gone'); }, 9000);
+      setTimeout(function () { tip.classList.add('is-gone'); fitSoon(); }, 9000);
     }
     dock.appendChild(bub);
+    D = { root: dock, sug: sug, bar: bar, ph: ph, key: null, tip: tip || null };
     document.body.appendChild(dock); document.documentElement.classList.add('has-fern-dock');
+    dockUpdate(); fitSoon();
     // The bar's suggestions replace the in-page "A common question" strip (strips with a tool, like compare, stay).
     [].forEach.call(document.querySelectorAll('.fern-strip'), function (n) { if (!n.querySelector('[data-fern-act]')) n.hidden = true; });
     var raf = 0;
     function quiet() { raf = 0; dock.classList.toggle('is-quiet', window.scrollY > window.innerHeight * 0.6); }
     window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(quiet); }, { passive: true }); quiet();
-    ev('fern_dock_shown', { page_group: (g && g.id) || 'none' });
+    ev('fern_dock_shown', { page_group: INEST ? 'estimator' : (g && g.id) || 'none' });
   });
 
   // ---- inside the estimator -------------------------------------------------------------------------
@@ -620,6 +662,7 @@
     S.ctx = ctx; S.step = stepFor(ctx);
     if (was !== S.step || (ctx && ctx.type === 'sizes')) staleSuggestions();
     if (S.open) { renderQuick(); if (was !== S.step && help()) welcome(); }
+    dockUpdate(); setTimeout(fitSoon, 30);
     Promise.all([data(), ready]).then(function () {
       if (!app || app.querySelector('.fern-slot')) return;
       var h = S.step && S.data.help.steps[S.step], qb = app.querySelector('.est-body'); if (!h || !qb || S.ctx !== ctx) return;

@@ -92,10 +92,15 @@ function dev(name, cwd, port, extra) {
   }
   check('website Worker and Fern Worker both refuse: no token, forged, expired, wrong application, spoofed headers', Object.values(d).every(v => v === '404,404,404,404,404'), JSON.stringify(d));
   const pub = await get(BASE + '/residential/quote/'), home = await get(BASE + '/');
-  check('the public estimator and homepage are served as before, with Fern switched off', pub.s === 200 && home.s === 200 && /data-enabled="0"/.test(pub.t) && /data-enabled="0"/.test(home.t) && /quotes\.estatelandscapers\.com\.au\/api\/public\/estimate/.test(pub.t) && !/fern-test/.test(pub.t + home.t));
+  // The public pages carry the website switch from data/fern.json and never the staff test's address.
+  const fernCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'fern.json'), 'utf8'));
+  const sw = 'data-enabled="' + (fernCfg.enabled === true ? '1' : '0') + '" data-rollout="' + (+fernCfg.rollout || 0) + '" data-endpoint="' + fernCfg.endpoint + '"';
+  check('the public estimator and homepage are served as before, with the website Fern switch and no staff-test address', pub.s === 200 && home.s === 200 && pub.t.includes(sw) && home.t.includes(sw) && /quotes\.estatelandscapers\.com\.au\/api\/public\/estimate/.test(pub.t) && !/fern-test/.test(pub.t + home.t));
   check('public pages keep the site\'s own headers', /googletagmanager/.test(pub.h['content-security-policy'] || '') && !/no-store/.test(pub.h['cache-control'] || ''), JSON.stringify(pub.h).slice(0, 200));
-  const ap = await anon.newPage(); await ap.goto(BASE + '/residential/quote/'); await ap.waitForTimeout(800);
-  check('public estimator in a browser: no Ask Fern button shown, no request to any Fern address', await ap.locator('[data-fern-open]:visible, .fern-help:visible, #fern:visible').count() === 0 && (await ap.evaluate(() => window.EstateFernVariant)) === 'off');
+  const ap = await anon.newPage(); const apReq = []; ap.on('request', r => apReq.push(r.url())); await ap.goto(BASE + '/residential/quote/'); await ap.waitForTimeout(800);
+  const wantVariant = fernCfg.enabled === true && fernCfg.endpoint && +fernCfg.rollout >= 100 ? 'fern' : fernCfg.enabled === true && fernCfg.endpoint ? null : 'off';
+  const gotVariant = await ap.evaluate(() => window.EstateFernVariant);
+  check('public estimator in a browser: Fern as the website switch says, and never a request to the staff-test Fern', (wantVariant === null || gotVariant === wantVariant) && !apReq.some(u => /fern-test\/api/.test(u)) && (gotVariant === 'fern' || await ap.locator('[data-fern-open]:visible, .fern-help:visible, #fern:visible').count() === 0), gotVariant + ' ' + apReq.filter(u => /fern/.test(u)).join(' '));
   await anon.close();
 
   // ---- signed in ------------------------------------------------------------------------------

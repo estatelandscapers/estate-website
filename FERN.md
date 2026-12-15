@@ -55,11 +55,15 @@ when the page is left. Logs hold a timestamp, status, step id, token counts and 
 
 ## Always-there entry and page suggestions
 
-Outside the estimator, `fern.js` adds a bar in the bottom-right corner on wide screens and a
-round button on phones (the site's "Online estimate" button moves to its left). It shows up to
+`fern.js` adds a bar in the bottom-right corner on wide screens and a round button on phones
+(the site's "Online estimate" button moves to its left). On ordinary pages it shows up to
 three suggested questions for the page being read, from `pages` in `fern/content/help.json`
 (path prefixes, longest match wins); suggestions without a written answer are sent to Fern as
-questions. Not shown on the estimator, contact, tender or legal pages. The header button, the
+questions. In the estimator it shows the suggestions for the question on screen and opens
+Fern with that question's help. It steps aside on the screens that ask for name, phone,
+email, address or the estimate code, becomes the round button when the bar has no room
+beside the form, and moves up above any estimator button or field it would otherwise cover.
+Not shown on the contact, tender or legal pages. The header button, the
 bar and the phone button share a multicolour ring that flows; it stays still for visitors who
 ask for reduced motion. All of it exists only for visitors in the Fern variant, so it is off
 on the public site with the rest of Fern.
@@ -76,7 +80,25 @@ on the public site with the rest of Fern.
 Either switch works alone and neither touches the estimator. `rollout` in `data/fern.json` is
 the share of browsers that see Fern; the rest are the control group.
 
-## Deploying the production service (not done yet)
+## Going live
+
+The launch change in the repository is done: `data/fern.json` has `enabled: true` and
+`rollout: 100` (everyone sees Fern, no control group), the production Worker's
+`FERN_ENABLED` is `"1"`, and the privacy page describes the AI guide. Fern still shows to no
+one until `endpoint` in `data/fern.json` holds the production Worker's address, because
+`fern.js` stays off without one. So, in order:
+
+1. In Cloudflare, connect the production Worker `estate-fern` to this repository with Workers
+   Builds: root directory `fern`, build command `npm ci && npm test`, deploy command
+   `npx wrangler deploy`, production branch `main`, non-production branch builds off.
+2. Add `ANTHROPIC_API_KEY` to `estate-fern` as a Secret (its own key, in an Anthropic workspace
+   with a spend limit; not the staff-test key).
+3. Put the Worker's `https://estate-fern.<subdomain>.workers.dev` origin in `endpoint`,
+   `node build.js`, and merge to main. Both Workers deploy from that merge.
+4. Check `https://estate-fern.<subdomain>.workers.dev/v1/health` answers `"enabled": true`,
+   then ask Fern one question on the live site.
+
+## Deploying the production service by hand (alternative to step 1)
 
 ```bash
 cd fern && npm ci && npm test

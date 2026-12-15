@@ -7,7 +7,7 @@
 
    It starts four preview servers, one per configuration:
      on        Fern on, service answering            hostile   mocked Claude returns junk
-     off       Fern switched off (as shipped)        down      mocked Claude times out
+     off       Fern switched off (rollback state)    down      mocked Claude times out
    and walks each scenario on a desktop and a phone viewport. Exit code 1 on any failure. */
 const { chromium, devices } = require('playwright');
 const { spawn } = require('child_process');
@@ -179,7 +179,7 @@ async function estimateWithFern(browser, dev, label) {
 }
 
 async function fernOff(browser, dev, label) {
-  console.log('\n[' + label + '] Fern switched off: the site as it ships');
+  console.log('\n[' + label + '] Fern switched off: the site after a rollback');
   const ctx = await browser.newContext(dev), page = await ctx.newPage(); const calls = [], errors = [];
   page.on('request', r => { if (/__fern|fern-finishes/.test(r.url())) calls.push(r.url()); }); page.on('pageerror', e => errors.push(String(e)));
   for (const p of ['/', '/residential/turf-soft-landscaping/', '/residential/finishes/', '/commercial/']) {
@@ -278,7 +278,35 @@ async function sitewide(browser, dev, label) {
   check(label + ': commercial question is pointed to the tender route', await lastBot(page).locator('a[href="/commercial/tender/"]').count() === 1);
   await askFern(page, 'can you price a strata job for me?');
   check(label + ': typed commercial question gets the tender link too', await lastBot(page).locator('a[href="/commercial/tender/"]').count() === 1);
-  for (const pth of ['/residential/quote/', '/contact/', '/commercial/tender/']) { await page.goto(url('on', pth)); await page.waitForTimeout(500);
+  // the estimator: the always-there entry follows the question, steps aside on personal-detail screens
+  // and never sits on a button or field
+  const dockState = () => page.evaluate(() => { const d = document.querySelector('.fern-dock'); if (!d || d.hidden || getComputedStyle(d).display === 'none') return { shown: false };
+    const rs = [...d.children].filter(c => !c.classList.contains('is-gone')).map(c => c.getBoundingClientRect()).filter(r => r.width && r.height);
+    const b = { l: Math.min(...rs.map(r => r.left)), r: Math.max(...rs.map(r => r.right)), t: Math.min(...rs.map(r => r.top)), btm: Math.max(...rs.map(r => r.bottom)) };
+    const covers = [...document.querySelectorAll('#estApp :is(button, a[href], select, textarea, input:not([type=range]))')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > b.l && r.left < b.r && r.bottom > b.t && r.top < b.btm; }).length;
+    return { shown: true, qs: [...d.querySelectorAll('.fern-dock-q')].map(q => q.textContent), covers }; });
+  await page.goto(url('on', '/residential/quote/')); await page.waitForSelector('.fern-dock'); await page.waitForTimeout(300);
+  let ds = await dockState();
+  check(label + ': estimator intro has the always-there Fern, clear of the buttons', ds.shown && ds.covers === 0);
+  await page.click('#iGo'); await page.waitForTimeout(300);
+  check(label + ': always-there Fern steps aside on the details screen', !(await dockState()).shown);
+  await page.fill('#dName', 'Sam Sample'); await page.fill('#dPhone', '0400 000 000'); await page.fill('#dEmail', 'sam@example.com'); await page.fill('#dSuburb', 'Testville');
+  await page.click('#dGo'); await page.waitForSelector('#cCode');
+  check(label + ': and on the code screen', !(await dockState()).shown);
+  await page.fill('#cCode', '1234'); await page.click('#cGo'); await page.click('#fSkip');
+  await waitScreen(page, () => window.EstateEstimator.ctx().step === 'address', 'address'); await page.waitForTimeout(300);
+  check(label + ': and on the address question', !(await dockState()).shown);
+  const seen = {};
+  await walk(page, { sizes: async () => { await page.waitForTimeout(250); seen.sizes = await dockState(); }, access: async () => { await page.waitForTimeout(250); seen.access = await dockState(); return 'stop'; } });
+  check(label + ': on a question it offers that question\'s suggestions', !!seen.sizes && seen.sizes.shown && (dev.isMobile || (seen.sizes.qs.length > 0 && seen.access.qs.join() !== seen.sizes.qs.join())));
+  check(label + ': and does not sit on any estimator button or field', !!seen.access && seen.sizes.covers === 0 && seen.access.covers === 0);
+  await page.locator('.fern-dock :is(.fern-dock-bar, .fern-bub):visible').click();
+  await page.waitForSelector('#fern:not([hidden]) .fern-welcome');
+  check(label + ': opening it from a question gives that question\'s help', /side access|narrowest|measure/i.test(await page.textContent('#fern .fern-welcome')));
+  check(label + ': opened from the estimator, it is counted as such', (await events(page)).some(e => e.name === 'fern_open' && e.p.entry === 'dock_estimator'));
+  await backToEstimate(page);
+  await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await page.context().clearCookies();
+  for (const pth of ['/contact/', '/commercial/tender/']) { await page.goto(url('on', pth)); await page.waitForTimeout(500);
     check(label + ': no always-there Fern on ' + pth, await page.locator('.fern-dock').count() === 0); }
   // estimate-code help
   await page.goto(url('on', '/estimate/'));
