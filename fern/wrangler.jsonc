@@ -22,8 +22,8 @@
   ],
   "vars": {
     // The kill switch. "0" = every request answers 503 "disabled" and the website falls
-    // back to its built-in help. Shipped OFF: turn on only after the launch checks in README.md.
-    "FERN_ENABLED": "0",
+    // back to its built-in help. "1" = live (launch, see FERN.md "Going live").
+    "FERN_ENABLED": "1",
     "ALLOWED_ORIGINS": "https://www.estatelandscapers.com.au,https://estatelandscapers.com.au"
   },
   "env": {

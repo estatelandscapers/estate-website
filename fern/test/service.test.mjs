@@ -258,7 +258,7 @@ test('isolation: the Fern Worker config binds a rate limiter and nothing else, a
     for (const k of banned) assert.equal(c[k], undefined, k + ' must not be bound to Fern');
     assert.doesNotMatch(JSON.stringify(c), /sk-ant|IG_TOKEN|1bd6949b/);
   }
-  assert.equal(cfg.vars.FERN_ENABLED, '0', 'production ships switched off');
+  assert.ok(['0', '1'].includes(cfg.vars.FERN_ENABLED), 'the production switch is a plain "0" or "1"');
   assert.equal(cfg.routes, undefined, 'production Fern has no route on the live site');
   assert.equal(cfg.main, 'src/worker.mjs', 'production never uses the test entry point');
   assert.doesNotMatch(fs.readFileSync(path.join(here, '..', 'src', 'worker.mjs'), 'utf8'), /mock|Debug/, 'no mock or debug path in the production entry');
@@ -285,12 +285,15 @@ test('isolation: the website Worker holds no Fern key, and its staff-test code r
   assert.deepEqual([...new Set(src.match(/env\.[A-Z_]+/g))], ['env.ASSETS']);
   assert.ok(src.indexOf('if (!who.ok) {') > -1 && src.indexOf('if (!who.ok) {') < src.indexOf('estimator(p.slice'), 'refused before anything is served');
 });
-test('the public site ships with Fern off; only the staff test pages have it on', () => {
+test('the public pages carry exactly the website switch in data/fern.json; the staff test pages have it on', () => {
   const pub = path.join(here, '..', '..', 'public');
-  assert.equal(JSON.parse(fs.readFileSync(path.join(pub, '..', 'data', 'fern.json'), 'utf8')).enabled, false);
+  const site = JSON.parse(fs.readFileSync(path.join(pub, '..', 'data', 'fern.json'), 'utf8'));
+  assert.match(site.endpoint, /^(https:\/\/[a-z0-9.-]+)?$/, 'endpoint is empty (Fern stays off) or the https origin of the production Fern Worker');
+  assert.doesNotMatch(site.endpoint, /fern-test|stafftest/, 'the public site never points at the staff test service');
+  const tag = 'data-enabled="' + (site.enabled === true ? '1' : '0') + '" data-rollout="' + (+site.rollout || 0) + '" data-endpoint="' + site.endpoint + '"';
   for (const f of ['index.html', 'residential/quote/index.html', 'residential/finishes/index.html', 'estimate/index.html']) {
     const s = fs.readFileSync(path.join(pub, f), 'utf8');
-    assert.match(s, /data-enabled="0" data-rollout="[\d.]+" data-endpoint=""/, f); assert.doesNotMatch(s, /fern-test/, f);
+    assert.ok(s.includes(tag), f + ' carries ' + tag); assert.doesNotMatch(s, /fern-test/, f);
   }
   for (const f of ['estimate', 'finishes', 'turf', 'home']) {
     const s = fs.readFileSync(path.join(pub, 'fern-test', f, 'index.html'), 'utf8');
