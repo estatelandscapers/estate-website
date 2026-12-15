@@ -1,5 +1,5 @@
 {
- "version": "2026-12-10.1",
+ "version": "2026-12-15.1",
  "reviewed": null,
  "tiers": [
   "Essential",
@@ -94,6 +94,14 @@
   "wall-guide": {
    "href": "/insights/retaining-walls/",
    "label": "Retaining wall guides"
+  },
+  "wall-approval": {
+   "href": "/insights/exempt-development-retaining-wall-nsw/",
+   "label": "Retaining walls without approval: the NSW rules"
+  },
+  "wall-who-pays": {
+   "href": "/insights/who-pays-for-retaining-wall-nsw/",
+   "label": "Who pays for a retaining wall in NSW"
   },
   "projects": {
    "href": "/projects/",
@@ -228,6 +236,18 @@
    "topic": "Access and slope",
    "source": "/residential/quote/",
    "text": "The estimate asks for the narrowest point of the side access (usually the gate), how many steps the crew must work across, how much higher or lower the back boundary is than the front, and whether a ute and trailer can reach the work. Tight access, many steps or a steep fall are allowed for in the range. Where side access is very narrow, machinery may not fit and Estate will say so plainly; a site visit can still be requested."
+  },
+  {
+   "id": "wall-approval",
+   "topic": "Retaining wall approval in NSW",
+   "source": "/insights/exempt-development-retaining-wall-nsw/",
+   "text": "A general summary, not advice for a particular block. Under the NSW Codes SEPP a retaining wall can be built without approval (exempt development) only if it meets every standard, including: no more than 600 mm high; set back from the lot boundary (the code sets 1 m for exempt earthworks); at least 2 m from any other retaining wall on the lot, so low walls cannot be stacked into one tall terrace; at least 1 m from any easement, sewer or water main; drained to the existing stormwater without sending water onto a neighbour; not on a flood control lot or in an environmentally sensitive area; and only in the rear yard in a heritage conservation area. Miss one standard and it needs a complying development certificate or a DA, whatever the height. Height is not the only trigger for engineering: a wall that supports a driveway, a pool, a building footing or a neighbour's yard needs a structural engineer's design even if it looks small. Where an Occupation Certificate depends on the wall, the certifier asks for the engineer's certification, so the engineering should be arranged before the wall starts. The customer should check the current code, their council or a certifier for their own block."
+  },
+  {
+   "id": "wall-who-pays",
+   "topic": "Who pays for a boundary retaining wall in NSW",
+   "source": "/insights/who-pays-for-retaining-wall-nsw/",
+   "text": "A general summary, not legal advice. The usual rule is that the wall belongs to whoever changed the ground: if an owner cuts their block down they removed the neighbour's support, and if they fill it up the wall keeping the fill off the neighbour is theirs too (Conveyancing Act 1919, section 177). If the slope is natural and nobody changed it, nobody is obliged to build a wall; either owner may, on their own land and at their own cost. The Dividing Fences Act 1991, which makes neighbours share a dividing fence, does not cover a retaining wall unless the wall is needed to hold up the dividing fence, and then only with a structural engineer's evidence. On new estates the developer usually built the boundary walls, often on the filled lot's side. The fence share can only be claimed if a fencing notice is served first. For a particular dispute the customer should get legal advice."
   },
   {
    "id": "commercial",
