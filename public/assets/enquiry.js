@@ -49,8 +49,10 @@
     });
     var em = p.querySelector('input[type="email"]');
     if (em && em.value) {
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em.value)) { bad(em, 'That email doesn\u2019t look right.'); ok = false; firstBad = firstBad || em; }
-      else {
+      var emp = window.elEmail && elEmail.problem(em.value);
+      if (emp) { bad(em, emp); ok = false; firstBad = firstBad || em; }
+      else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em.value)) { bad(em, 'That email doesn\u2019t look right.'); ok = false; firstBad = firstBad || em; }
+      else if (!window.elEmail) {
         var m = em.value.toLowerCase().match(/@(gmial|gamil|gmal|hotmial|outlok|yaho|gnail)\./);
         if (m) { bad(em, 'Did you mean a common provider? Double-check the spelling after the @.'); ok = false; firstBad = firstBad || em; }
       }

@@ -171,6 +171,7 @@
       document.getElementById('sGo').addEventListener('click', function () {
         var b = { name: document.getElementById('sName').value.trim(), email: document.getElementById('sEmail').value.trim(), phone: document.getElementById('sPhone').value.trim(), suburb: document.getElementById('sSuburb').value.trim(), website: document.getElementById('sWeb').value };
         if (!b.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email)) return gate('Your name and a valid email are needed: the code is sent to you.', 'get');
+        var ep = window.elEmail && elEmail.problem(b.email); if (ep) return gate(ep, 'get');
         if (b.phone && !mobile(b.phone)) return gate(MOBILE_MSG, 'get');
         if (b.phone) b.phone = mobile(b.phone);
         this.disabled = true; this.textContent = 'Sending…';
@@ -253,6 +254,7 @@
       var b = { name: document.getElementById('dName').value.trim(), phone: document.getElementById('dPhone').value.trim(), email: document.getElementById('dEmail').value.trim(),
         suburb: document.getElementById('dSuburb').value.trim(), address: document.getElementById('dAddr').value.trim(), website: document.getElementById('dWeb').value, vk: S.vk, touch: 'ontouchstart' in window };
       if (!b.name || !b.phone || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email) || !b.suburb) return details('Your name, phone, a valid email and your suburb are needed so we can save your answers and call you back.', b);
+      var ep = window.elEmail && elEmail.problem(b.email); if (ep) return details(ep, b);
       if (!mobile(b.phone)) return details(MOBILE_MSG, b);
       b.phone = mobile(b.phone);
       var btn = this; btn.disabled = true; btn.textContent = 'One moment…';

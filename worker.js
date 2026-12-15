@@ -188,6 +188,43 @@ async function places(url, request, env) {
   return placesJson({ error: 'not found' }, 404);
 }
 
+// ---- Email domain check (estimator and forms) -------------------------------------------------
+// /api/email-check?d=example.com.au -> { mail: true | false | null }
+// Asks Cloudflare's public DNS (DNS over HTTPS) whether the domain can take email: an MX record,
+// or failing that an A record (mail servers fall back to it). "No such domain" or a "null MX"
+// means false. Any failure means null, and the page then says nothing. Cached for a day.
+async function emailCheck(url, request, ctx) {
+  if (request.method !== 'GET') return placesJson({ error: 'method' }, 405);
+  if (!sameSite(request)) return placesJson({ error: 'forbidden' }, 403);
+  const d = (url.searchParams.get('d') || '').toLowerCase().trim();
+  if (!/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(d) || d.length > 253) return placesJson({ mail: false, why: 'shape' });
+  const cache = caches.default, key = new Request('https://email-check.internal/' + d);
+  const hit = await cache.match(key);
+  if (hit) return placesJson(await hit.json());
+  const ask = async type => {
+    const r = await fetch('https://cloudflare-dns.com/dns-query?name=' + encodeURIComponent(d) + '&type=' + type, { headers: { accept: 'application/dns-json' } });
+    if (!r.ok) throw new Error('dns ' + r.status);
+    return r.json();
+  };
+  let out;
+  try {
+    const mx = await ask('MX');
+    if (mx.Status === 3) out = { mail: false, why: 'no such domain' };
+    else if (mx.Status !== 0) out = { mail: null };
+    else {
+      const recs = (mx.Answer || []).filter(a => a.type === 15).map(a => String(a.data || ''));
+      if (recs.length && recs.every(r => /^0\s+\.?$/.test(r.trim()))) out = { mail: false, why: 'null mx' };
+      else if (recs.length) out = { mail: true };
+      else {
+        const a = await ask('A');
+        out = (a.Answer || []).some(x => x.type === 1) ? { mail: true, why: 'a record' } : { mail: false, why: 'no mail servers' };
+      }
+    }
+  } catch (e) { out = { mail: null }; }
+  if (out.mail !== null) ctx.waitUntil(cache.put(key, new Response(JSON.stringify(out), { headers: { 'cache-control': 'public, max-age=86400' } })));
+  return placesJson(out);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -201,6 +238,11 @@ export default {
         return Response.redirect(url.toString(), 301);
       }
       return handleFernTest(request, env, url);
+    }
+
+    if (url.pathname === '/api/email-check') {
+      try { return await emailCheck(url, request, ctx); }
+      catch (e) { return placesJson({ mail: null }); }
     }
 
     if (url.pathname.startsWith('/api/places/')) {

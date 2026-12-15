@@ -758,8 +758,13 @@ body.noform .fab{display:none}
 .est-ac-list [role=option] span{font-size:.78rem;color:var(--label)}
 .est-ac-list [aria-selected=true]{background:var(--blue-mist,#E9EFFF)}
 .est-ac-by{padding:6px 12px 4px;font-size:.68rem;color:var(--label);text-align:right;border-top:1px solid var(--line);margin-top:4px}
+.em-hint{font-size:.8rem;line-height:1.45;margin:6px 0 0;text-align:left;hyphens:manual}.em-hint:empty{display:none}
+.em-hint.em-bad{color:#B4371A}
+.em-hint.em-tip{color:var(--ink)}
+.em-fix{font:inherit;font-weight:800;color:var(--blue);background:none;border:0;padding:4px 0;margin:-4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+.field input[aria-invalid=true]{border-color:#B4371A}
 .est-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.est-err{font-size:.85rem;color:#B4371A;background:#FFE9E3;border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.est-err{text-align:left;hyphens:manual;font-size:.85rem;color:#B4371A;background:#FFE9E3;border-radius:10px;padding:10px 12px;margin:0 0 12px}
 .est-links{font-size:.82rem;margin:14px 0 0}.est-links a{color:var(--blue);font-weight:700;text-decoration:none}
 .est-code{font-size:1.9rem!important;font-weight:800;letter-spacing:.5em;text-align:center}
 .est-opts{display:flex;flex-direction:column;gap:7px}
