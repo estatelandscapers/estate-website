@@ -241,13 +241,14 @@
       '<div class="field"><label for="dName">Your name</label><input id="dName" autocomplete="name" value="' + esc(keep.name || '') + '"></div>' +
       '<div class="field"><label for="dPhone">Phone</label><input id="dPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="04XX XXX XXX" value="' + esc(keep.phone || '') + '"></div>' +
       '<div class="field"><label for="dEmail">Email</label><input id="dEmail" type="email" inputmode="email" autocomplete="email" value="' + esc(keep.email || S.email) + '"><span class="est-fine">Your ballpark and your quote go here.</span></div>' +
+      '<div class="field est-ac"><label for="dAddr">Site address <span class="opt">optional</span></label><input id="dAddr" autocomplete="street-address" value="' + esc(keep.address || '') + '" placeholder="If you have it"></div>' +
       '<div class="field"><label for="dSuburb">Suburb</label><input id="dSuburb" autocomplete="address-level2" value="' + esc(keep.suburb || '') + '"></div>' +
-      '<div class="field"><label for="dAddr">Site address <span class="opt">optional</span></label><input id="dAddr" autocomplete="street-address" value="' + esc(keep.address || '') + '" placeholder="If you have it"></div>' +
       '<input type="text" name="website" id="dWeb" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">' +
       '<p class="est-fine">By continuing you agree to be contacted about your enquiry. Details go to our team only, see the <a href="/privacy/">privacy policy</a>.</p>';
     h(frame({ count: 'Your details', pct: 4, body: body, foot: BTN('dBack', 'Back', true) + BTN('dGo', 'Send me the code') }));
     document.getElementById('dBack').addEventListener('click', function () { intro(); });
     document.getElementById('dName').focus();
+    addrSuggest(document.getElementById('dAddr'), document.getElementById('dSuburb'));
     document.getElementById('dGo').addEventListener('click', function () {
       var b = { name: document.getElementById('dName').value.trim(), phone: document.getElementById('dPhone').value.trim(), email: document.getElementById('dEmail').value.trim(),
         suburb: document.getElementById('dSuburb').value.trim(), address: document.getElementById('dAddr').value.trim(), website: document.getElementById('dWeb').value, vk: S.vk, touch: 'ontouchstart' in window };
@@ -260,6 +261,77 @@
         codeScreen(r.email);
       }).catch(function (e) { if (!e.paused) details(e.message, b); });
     });
+  }
+  // ---- address suggestions -------------------------------------------------------------------
+  // Type 3+ letters, real addresses drop down (Google, through our Worker at /api/places/*).
+  // Picking one fills the address and the suburb. Typing your own still works: nothing is
+  // forced, and if the lookup is off or fails the box is just a text box again.
+  function addrSuggest(inp, sub) {
+    if (!inp || !window.fetch) return;
+    var wrap = inp.parentNode, lid = inp.id + 'List', list = document.createElement('ul');
+    var items = [], act = -1, timer = 0, seq = 0, off = false, last = '';
+    var tok = function () { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 's' + Date.now().toString(36) + Math.random().toString(36).slice(2); };
+    var session = tok();
+    list.id = lid; list.className = 'est-ac-list'; list.setAttribute('role', 'listbox'); list.setAttribute('aria-label', 'Suggested addresses'); list.hidden = true;
+    wrap.appendChild(list);
+    var live = document.createElement('span'); live.className = 'est-sr'; live.setAttribute('aria-live', 'polite'); wrap.appendChild(live);
+    inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-autocomplete', 'list'); inp.setAttribute('aria-expanded', 'false');
+    inp.setAttribute('aria-controls', lid); inp.setAttribute('autocomplete', 'off'); inp.setAttribute('spellcheck', 'false');
+    inp.placeholder = 'Start typing, then pick from the list';
+    function close() { list.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); act = -1; }
+    function mark(i) {
+      act = i;
+      Array.prototype.forEach.call(list.querySelectorAll('[role=option]'), function (li, k) { li.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
+      if (i >= 0) { inp.setAttribute('aria-activedescendant', lid + '-' + i); var el = document.getElementById(lid + '-' + i); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
+      else inp.removeAttribute('aria-activedescendant');
+    }
+    function show(arr) {
+      items = arr; act = -1;
+      if (!arr.length) { close(); live.textContent = ''; return; }
+      list.innerHTML = arr.map(function (x, i) {
+        return '<li role="option" id="' + lid + '-' + i + '" aria-selected="false"><b>' + esc(x.main) + '</b>' + (x.sub ? '<span>' + esc(x.sub) + '</span>' : '') + '</li>';
+      }).join('') + '<li class="est-ac-by" aria-hidden="true">Powered by Google</li>';
+      list.hidden = false; inp.setAttribute('aria-expanded', 'true');
+      live.textContent = arr.length + (arr.length === 1 ? ' address' : ' addresses') + ' found. Use the arrow keys to choose.';
+    }
+    function pick(i) {
+      var x = items[i]; if (!x) return;
+      inp.value = x.main + (x.sub ? ', ' + x.sub : ''); last = inp.value; close();
+      var mine = ++seq;
+      fetch('/api/places/detail?id=' + encodeURIComponent(x.id) + '&s=' + encodeURIComponent(session))
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || mine !== seq) return;
+          if (d.address) { inp.value = d.address; last = d.address; }
+          if (d.suburb && sub) sub.value = d.suburb;
+        }).catch(function () {})
+        .then(function () { session = tok(); });   // a pick ends the billing session
+    }
+    function ask() {
+      var q = inp.value.trim();
+      if (off || q.length < 3 || q === last) { if (q.length < 3) show([]); return; }
+      var mine = ++seq;
+      fetch('/api/places/suggest?q=' + encodeURIComponent(q) + '&s=' + encodeURIComponent(session))
+        .then(function (r) { if (r.status === 503 || r.status === 403) off = true; return r.ok ? r.json() : { list: [] }; })
+        .then(function (d) { if (mine === seq && document.activeElement === inp) show(d.list || []); })
+        .catch(function () {});
+    }
+    inp.addEventListener('input', function () { last = ''; clearTimeout(timer); timer = setTimeout(ask, 220); });
+    inp.addEventListener('keydown', function (e) {
+      if (list.hidden) { if (e.key === 'ArrowDown' && items.length) { list.hidden = false; inp.setAttribute('aria-expanded', 'true'); mark(0); e.preventDefault(); } return; }
+      if (e.key === 'ArrowDown') { mark((act + 1) % items.length); e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { mark(act <= 0 ? items.length - 1 : act - 1); e.preventDefault(); }
+      else if (e.key === 'Enter') { if (act >= 0) { pick(act); e.preventDefault(); } }
+      else if (e.key === 'Escape') { close(); e.preventDefault(); }
+      else if (e.key === 'Tab') { close(); }
+    });
+    list.addEventListener('mousedown', function (e) { e.preventDefault(); });   // keep focus in the box
+    list.addEventListener('click', function (e) {
+      var li = e.target.closest ? e.target.closest('[role=option]') : null;
+      if (li) { pick(+li.id.slice(lid.length + 1)); inp.focus(); }
+    });
+    list.addEventListener('mousemove', function (e) { var li = e.target.closest ? e.target.closest('[role=option]') : null; if (li) mark(+li.id.slice(lid.length + 1)); });
+    inp.addEventListener('blur', function () { setTimeout(close, 120); });
   }
   // The code we just emailed is the gate: it proves the email is real before the questions start.
   function codeScreen(masked, msg) {

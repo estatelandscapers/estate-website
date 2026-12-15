@@ -25,4 +25,6 @@
   // which gets overwritten on deploy):
   //   IG_TOKEN        the IG... access token from Meta
   //   IG_REFRESH_KEY  any phrase you invent, for the manual refresh URL
+  //   GOOGLE_PLACES_KEY  Google Cloud key with only "Places API (New)" allowed, for the
+  //                      estimator's address suggestions (/api/places/*). Optional.
 }

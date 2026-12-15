@@ -115,6 +115,79 @@ async function serveVideo(request, env) {
   return new Response(head ? null : body.slice(start, end + 1), { status: 206, headers });
 }
 
+// ---- Address suggestions for the estimator (Google Places API, New) ----------------------
+// The browser never sees the key: it asks us, we ask Google. Two calls per pick:
+//   /api/places/suggest?q=12 smith st&s=<session>  -> up to 5 addresses
+//   /api/places/detail?id=<placeId>&s=<session>    -> the picked address, split into parts
+// The same session token on both makes Google bill the typing as one lookup.
+// Secret (Cloudflare dashboard, type Secret): GOOGLE_PLACES_KEY. Without it both answer 503
+// and the estimator falls back to a plain text box.
+const PLACES = 'https://places.googleapis.com/v1/';
+const SYDNEY = { latitude: -33.75, longitude: 150.95 };   // bias towards our patch, still all of AU
+const placesJson = (obj, status) => new Response(JSON.stringify(obj), {
+  status: status || 200,
+  headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+});
+function sameSite(request) {
+  // Our pages only. Not a lock (headers can be faked) but it stops other sites using our quota.
+  const from = request.headers.get('origin') || request.headers.get('referer') || '';
+  try {
+    const h = new URL(from).hostname;
+    return h === 'estatelandscapers.com.au' || h.endsWith('.estatelandscapers.com.au') || h.endsWith('.workers.dev') || h === 'localhost' || h === '127.0.0.1';
+  } catch (e) { return false; }
+}
+async function places(url, request, env) {
+  const key = clean(env.GOOGLE_PLACES_KEY);
+  if (!key) return placesJson({ error: 'off' }, 503);
+  if (request.method !== 'GET') return placesJson({ error: 'method' }, 405);
+  if (!sameSite(request)) return placesJson({ error: 'forbidden' }, 403);
+  const s = (url.searchParams.get('s') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+
+  if (url.pathname === '/api/places/suggest') {
+    const q = (url.searchParams.get('q') || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    if (q.length < 3) return placesJson({ list: [] });
+    const r = await fetch(PLACES + 'places:autocomplete', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'X-Goog-Api-Key': key },
+      body: JSON.stringify({
+        input: q,
+        includedRegionCodes: ['au'],
+        includedPrimaryTypes: ['street_address', 'premise', 'subpremise'],
+        locationBias: { circle: { center: SYDNEY, radius: 50000 } },
+        languageCode: 'en-AU',
+        sessionToken: s || undefined,
+      }),
+    });
+    if (!r.ok) return placesJson({ error: 'upstream', status: r.status }, 502);
+    const d = await r.json();
+    const list = (d.suggestions || []).map(x => x.placePrediction).filter(Boolean).slice(0, 5).map(p => ({
+      id: p.placeId,
+      main: (p.structuredFormat && p.structuredFormat.mainText && p.structuredFormat.mainText.text) || (p.text && p.text.text) || '',
+      sub: ((p.structuredFormat && p.structuredFormat.secondaryText && p.structuredFormat.secondaryText.text) || '').replace(/, Australia$/, ''),
+    }));
+    return placesJson({ list });
+  }
+
+  if (url.pathname === '/api/places/detail') {
+    const id = (url.searchParams.get('id') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 300);
+    if (!id) return placesJson({ error: 'id' }, 400);
+    const r = await fetch(PLACES + 'places/' + id + (s ? '?sessionToken=' + s : ''), {
+      headers: { 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': 'addressComponents,formattedAddress,location' },
+    });
+    if (!r.ok) return placesJson({ error: 'upstream', status: r.status }, 502);
+    const d = await r.json();
+    const part = (t, short) => { const c = (d.addressComponents || []).find(a => (a.types || []).includes(t)); return c ? (short ? c.shortText : c.longText) : ''; };
+    const street = [part('subpremise') && part('subpremise') + '/', part('street_number'), part('route', true)].filter(Boolean).join(' ').replace('/ ', '/');
+    const suburb = part('locality') || part('sublocality') || part('postal_town');
+    const state = part('administrative_area_level_1', true), postcode = part('postal_code');
+    const address = street ? [street, [suburb, state, postcode].filter(Boolean).join(' ')].filter(Boolean).join(', ')
+                           : String(d.formattedAddress || '').replace(/, Australia$/, '');
+    return placesJson({ address, suburb, state, postcode,
+      lat: d.location ? d.location.latitude : null, lng: d.location ? d.location.longitude : null });
+  }
+  return placesJson({ error: 'not found' }, 404);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -128,6 +201,11 @@ export default {
         return Response.redirect(url.toString(), 301);
       }
       return handleFernTest(request, env, url);
+    }
+
+    if (url.pathname.startsWith('/api/places/')) {
+      try { return await places(url, request, env); }
+      catch (e) { return placesJson({ error: 'failed' }, 502); }
     }
 
     if (url.pathname === '/api/instagram') {
