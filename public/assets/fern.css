@@ -203,7 +203,14 @@ html.fern-lock body{overscroll-behavior:none}
 .fern-dock-ph b{color:var(--ink,#1F2328);font-weight:700}
 .fern-dock-go{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--blue,#1E5BFF)}
 .fern-bub,.fern-bub-tip{display:none}
-html.fern-is-open .fern-dock{display:none}
+html.fern-is-open .fern-dock,.fern-dock[hidden]{display:none}
+/* Estimator without room for the bar beside the form: the round button, as on phones. */
+.fern-dock.is-compact{width:auto;flex-direction:row;align-items:center;gap:10px}
+.fern-dock.is-compact .fern-dock-sug,.fern-dock.is-compact .fern-dock-bar{display:none}
+.fern-dock.is-compact .fern-bub{display:grid;place-items:center;width:56px;height:56px;padding:0;color:#3346E8;background:#fff;border:0;border-radius:50%;box-shadow:0 12px 26px -10px rgba(20,30,60,.55);cursor:pointer}
+.fern-dock.is-compact .fern-bub svg{width:26px;height:26px}
+.fern-dock.is-compact .fern-bub-tip{display:block;order:-1;max-width:56vw;font:inherit;font-size:.84rem;font-weight:600;color:var(--ink,#1F2328);background:#fff;border:1px solid var(--line,#DCD5C9);border-radius:14px 14px 4px 14px;padding:8px 12px;box-shadow:0 8px 20px -12px rgba(0,0,0,.4);cursor:pointer;transition:opacity .3s,transform .3s}
+.fern-dock.is-compact .fern-bub-tip.is-gone{opacity:0;transform:translateX(8px);pointer-events:none}
 /* The dock moves "back to top" above itself. */
 .has-fern-dock .totop{bottom:96px}
 @media (max-width:760px){

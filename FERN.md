@@ -55,11 +55,15 @@ when the page is left. Logs hold a timestamp, status, step id, token counts and 
 
 ## Always-there entry and page suggestions
 
-Outside the estimator, `fern.js` adds a bar in the bottom-right corner on wide screens and a
-round button on phones (the site's "Online estimate" button moves to its left). It shows up to
+`fern.js` adds a bar in the bottom-right corner on wide screens and a round button on phones
+(the site's "Online estimate" button moves to its left). On ordinary pages it shows up to
 three suggested questions for the page being read, from `pages` in `fern/content/help.json`
 (path prefixes, longest match wins); suggestions without a written answer are sent to Fern as
-questions. Not shown on the estimator, contact, tender or legal pages. The header button, the
+questions. In the estimator it shows the suggestions for the question on screen and opens
+Fern with that question's help. It steps aside on the screens that ask for name, phone,
+email, address or the estimate code, becomes the round button when the bar has no room
+beside the form, and moves up above any estimator button or field it would otherwise cover.
+Not shown on the contact, tender or legal pages. The header button, the
 bar and the phone button share a multicolour ring that flows; it stays still for visitors who
 ask for reduced motion. All of it exists only for visitors in the Fern variant, so it is off
 on the public site with the rest of Fern.
