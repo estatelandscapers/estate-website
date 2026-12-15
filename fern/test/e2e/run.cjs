@@ -7,7 +7,7 @@
 
    It starts four preview servers, one per configuration:
      on        Fern on, service answering            hostile   mocked Claude returns junk
-     off       Fern switched off (as shipped)        down      mocked Claude times out
+     off       Fern switched off (rollback state)    down      mocked Claude times out
    and walks each scenario on a desktop and a phone viewport. Exit code 1 on any failure. */
 const { chromium, devices } = require('playwright');
 const { spawn } = require('child_process');
@@ -179,7 +179,7 @@ async function estimateWithFern(browser, dev, label) {
 }
 
 async function fernOff(browser, dev, label) {
-  console.log('\n[' + label + '] Fern switched off: the site as it ships');
+  console.log('\n[' + label + '] Fern switched off: the site after a rollback');
   const ctx = await browser.newContext(dev), page = await ctx.newPage(); const calls = [], errors = [];
   page.on('request', r => { if (/__fern|fern-finishes/.test(r.url())) calls.push(r.url()); }); page.on('pageerror', e => errors.push(String(e)));
   for (const p of ['/', '/residential/turf-soft-landscaping/', '/residential/finishes/', '/commercial/']) {

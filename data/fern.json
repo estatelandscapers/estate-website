@@ -2,7 +2,7 @@
   "_about": "Website-side switch for Ask Fern (the AI guide). enabled=false removes Fern from every page: no button, no panel, no request; the estimator is unaffected. rollout is the percentage of browsers that see Fern while enabled (the rest are the control group for measuring completion). endpoint is the URL of the separate Fern service (fern/); leave it empty until that service is deployed and its isolation is verified. Change, run `node build.js`, deploy. See FERN.md.",
   "enabled": true,
   "rollout": 100,
-  "endpoint": "",
+  "endpoint": "https://estate-fern.estatelandscapers.workers.dev",
   "starters": {
     "/residential/turf-soft-landscaping/": "Which turf suits a shady yard?",
     "/residential/artificial-turf/": "Is artificial turf right for a shady or high-wear yard?",
