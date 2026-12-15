@@ -103,7 +103,7 @@ function dev(name, cwd, port, extra) {
   const ctx = await browser.newContext({ ...devices['iPhone 13'] });
   await ctx.addCookies([{ name: 'sim_access', value: 'in', url: BASE }]);
   const page = await ctx.newPage();
-  const reqs = []; page.on('request', r => reqs.push(r.url())); const errors = []; page.on('pageerror', e => errors.push(String(e))); const blocked = []; page.on('console', m => { if (/Content Security Policy/i.test(m.text())) blocked.push(m.text().slice(0, 160)); });
+  const reqs = [], bodies = []; page.on('request', r => { reqs.push(r.url()); if (r.url().endsWith('/v1/chat') && r.postData()) bodies.push(r.postData()); }); const errors = []; page.on('pageerror', e => errors.push(String(e))); const blocked = []; page.on('console', m => { if (/Content Security Policy/i.test(m.text())) blocked.push(m.text().slice(0, 160)); });
   page.on('dialog', dlg => dlg.dismiss());
   const land = await page.goto(BASE + '/fern-test/');
   await page.waitForFunction(() => document.getElementById('ftStatus').getAttribute('data-s'));
@@ -121,10 +121,14 @@ function dev(name, cwd, port, extra) {
 
   console.log('\nAsk Fern');
   await page.goto(BASE + '/fern-test/turf/');
-  check('service page copy: the site design with the staff banner and an Ask Fern starter', await page.locator('.ft-bar').isVisible() && await page.locator('.fern-strip .fern-ask').isVisible() && await page.locator('header.hd').count() === 1);
-  await page.click('.fern-strip .fern-ask'); await page.waitForSelector('#fern:not([hidden])');
+  check('service page copy: the site design with the staff banner and the round Ask Fern button', await page.locator('.ft-bar').isVisible() && await page.locator('.fern-bub').isVisible() && await page.locator('header.hd').count() === 1 && !(await page.locator('.fern-strip').isVisible()));
+  await page.click('.fern-bub'); await page.waitForSelector('#fern:not([hidden])');
+  check('the turf page offers turf questions first', /turf suits a shady yard/i.test(await page.textContent('.fern-welcome .fern-start >> nth=0')));
+  await page.click('.fern-welcome .fern-start >> nth=0'); await page.waitForFunction(() => document.querySelectorAll('.fern-bot:not(.fern-wait)').length >= 1 && !document.querySelector('.fern-wait'), null, { timeout: 45000 });
+  await page.click('.fern-x'); await page.waitForSelector('#fern', { state: 'hidden' }); await page.click('.fern-bub'); await page.waitForSelector('#fern:not([hidden])');
   await page.waitForFunction(() => document.querySelectorAll('.fern-bot:not(.fern-wait)').length > 0 && !document.querySelector('.fern-wait'), null, { timeout: 45000 });
   say('starter reply', await bots().last().textContent());
+  check('Fern is told which page is open: its public path, nothing else about the visit', bodies.length > 0 && JSON.parse(bodies[0]).page === '/residential/turf-soft-landscaping/' && Object.keys(JSON.parse(bodies[0])).sort().join() === 'messages,page,result,step,surface,v', bodies[0] && bodies[0].slice(0, 120));
   let b = await ask('Do I need irrigation for a new lawn?'); say('reply', await b.textContent());
   check('a typed question gets an answer from the Fern test Worker', (await b.textContent()).trim().length > 20 && !/can\'t answer typed/.test(await b.textContent()) && reqs.some(u => u.endsWith('/fern-test/api/fern/v1/chat')));
   check('every link in the answers is a page on this site', await page.locator('.fern-bot a').evaluateAll(as => as.every(a => /^\/[a-z0-9\-\/]*$/.test(a.getAttribute('href')))));

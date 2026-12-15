@@ -96,7 +96,7 @@ async function estimateWithFern(browser, dev, label) {
       check(label + ': help opens ' + (dev.isMobile ? 'as a bottom sheet' : 'as a panel') + ' within the screen, on user action only', placed.inView && (!dev.isMobile || placed.sheet), JSON.stringify(placed));
       if (dev.isMobile) check(label + ': opening does not bring up the keyboard', !placed.kb);
       check(label + ': the way back is labelled "Back to estimate"', /Back to estimate/.test(await page.textContent('#fern .fern-x')));
-      check(label + ': panel says it is an AI guide and warns about contact details and codes', /AI guide/.test(await page.textContent('.fern-ai')) && /estimate code in the form/.test(await page.textContent('.fern-note')));
+      check(label + ': panel says it is an AI guide and warns about contact details and codes', (await page.textContent('.fern-ai')).trim() === 'AI guide' && /estimate code in the form/.test(await page.textContent('.fern-note')));
       check(label + ': Next button is still on screen-flow and enabled with help open', await page.isEnabled('#qNext'));
       await askFern(page, 'My lawn is about 8 metres by 5 metres');
       const use = page.locator('.fern-sug .fern-use').last();
@@ -219,7 +219,8 @@ async function fernDown(browser, dev, label, server, why) {
 async function sitewide(browser, dev, label) {
   console.log('\n[' + label + '] sitewide entry points');
   const ctx = await browser.newContext(dev), page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(String(e)));
-  const fernCalls = []; page.on('request', r => { if (/__fern\/v1\/chat/.test(r.url())) fernCalls.push(r.url()); });
+  const fernCalls = [], fernBodies = []; page.on('request', r => { if (/__fern\/v1\/chat/.test(r.url())) { fernCalls.push(r.url()); fernBodies.push(r.postData() || ''); } });
+  const dockOpen = async () => { if (dev.isMobile) await page.click('.fern-bub'); else await page.click('.fern-dock-bar'); await page.waitForSelector('#fern:not([hidden]) .fern-welcome'); };
   // homepage
   await page.goto(url('on', '/'));
   check(label + ': Fern does not open or call the service on page load', await page.evaluate(() => !document.querySelector('#fern:not([hidden])')) && fernCalls.length === 0);
@@ -249,7 +250,15 @@ async function sitewide(browser, dev, label) {
   }
   // service page starter
   await page.goto(url('on', '/residential/turf-soft-landscaping/'));
-  await page.click('.fern-ask'); await page.waitForFunction(() => document.querySelectorAll('.fern-bot:not(.fern-wait)').length >= 1 && !document.querySelector('.fern-wait'));
+  await page.waitForSelector('.fern-dock');
+  const dk = await page.evaluate(() => ({ bar: !!document.querySelector('.fern-dock-bar').offsetParent, bub: !!document.querySelector('.fern-bub').offsetParent, qs: [...document.querySelectorAll('.fern-dock-q')].map(b => b.textContent), strip: !!document.querySelector('.fern-strip').offsetParent, ring: getComputedStyle(document.querySelector(window.innerWidth > 760 ? '.fern-dock-bar' : '.fern-bub'), '::before').backgroundImage }));
+  check(label + ': always-there Fern: ' + (dev.isMobile ? 'a round button' : 'a bar with this page\'s suggestions') + ', with the multicolour ring, replacing the in-page starter',
+    (dev.isMobile ? dk.bub && !dk.bar : dk.bar && !dk.bub && dk.qs.length === 3 && /shady/.test(dk.qs[0])) && !dk.strip && /conic-gradient/.test(dk.ring), JSON.stringify(dk));
+  if (dev.isMobile) { await page.click('.fern-bub'); await page.waitForSelector('#fern:not([hidden]) .fern-welcome'); await page.click('.fern-welcome .fern-start >> nth=0'); }
+  else await page.click('.fern-dock-q >> nth=0');
+  check(label + ': the bar hides while the panel is open', await page.evaluate(() => getComputedStyle(document.querySelector('.fern-dock')).display === 'none'));
+  await page.waitForFunction(() => document.querySelectorAll('.fern-bot:not(.fern-wait)').length >= 1 && !document.querySelector('.fern-wait'));
+  check(label + ': the question is sent with the page path, and nothing else new', JSON.parse(fernBodies.at(-1)).page === '/residential/turf-soft-landscaping/', fernBodies.at(-1).slice(0, 100));
   check(label + ': service page starter question is answered with an approved link', /shady/.test(await page.textContent('.fern-user')) && await lastBot(page).locator('a[href="/residential/turf-soft-landscaping/"]').count() === 1);
   // finishes comparison (static, from the catalogue)
   await page.goto(url('on', '/residential/finishes/'));
@@ -265,10 +274,12 @@ async function sitewide(browser, dev, label) {
   check(label + ': typed comparison also renders catalogue cards', await lastBot(page).locator('.fern-card').count() === 3);
   // commercial
   await page.goto(url('on', '/commercial/'));
-  await page.click('.fern-ask'); await tapQ(page, 'tender');
+  await dockOpen(); await tapQ(page, 'tender');
   check(label + ': commercial question is pointed to the tender route', await lastBot(page).locator('a[href="/commercial/tender/"]').count() === 1);
   await askFern(page, 'can you price a strata job for me?');
   check(label + ': typed commercial question gets the tender link too', await lastBot(page).locator('a[href="/commercial/tender/"]').count() === 1);
+  for (const pth of ['/residential/quote/', '/contact/', '/commercial/tender/']) { await page.goto(url('on', pth)); await page.waitForTimeout(500);
+    check(label + ': no always-there Fern on ' + pth, await page.locator('.fern-dock').count() === 0); }
   // estimate-code help
   await page.goto(url('on', '/estimate/'));
   await openHelp(page);
@@ -406,6 +417,8 @@ async function layout(browser) {
     await begin(page, 'on');
     await walk(page, { sizes: async () => {
       await page.locator('.fern-help').scrollIntoViewIfNeeded();
+      // the site scrolls smoothly: measure once the scroll has settled
+      await page.waitForFunction(() => new Promise(r => { const y = scrollY; setTimeout(() => r(scrollY === y), 250); }));
       const where = () => page.evaluate(() => ({ y: Math.round(scrollY), card: Math.round(document.querySelector('.est-card').getBoundingClientRect().top) }));
       const before = await where();
       await openHelp(page);
@@ -478,7 +491,7 @@ async function layout(browser) {
         check(label + ': arrow keys move along the row', await page.evaluate(() => document.activeElement === document.querySelector('#fern .fern-quick').children[1]));
       }
       await page.click('#fern .fern-more');
-      check(label + ': "More questions" lists every question in the conversation', await page.locator('#fern .fern-menu .fern-start').count() === await page.locator('#fern .fern-quick .fern-chip').count());
+      check(label + ': "More questions" lists every question in the conversation', await page.evaluate(() => [].slice.call(document.querySelectorAll('#fern .fern-menu')).pop().querySelectorAll('.fern-start').length) === await page.locator('#fern .fern-quick .fern-chip').count());
     }
     await ctx.close();
   }

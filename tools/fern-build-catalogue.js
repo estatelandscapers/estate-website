@@ -59,8 +59,24 @@ function build() {
   const link = id => { if (!facts.links[id]) throw new Error('fern help: unknown link id ' + id); return facts.links[id]; };
   const quick = o => ({ label: o.label, intro: o.intro, placeholder: o.placeholder, quick: o.quick.map(q => ({ id: q.id, q: q.q, a: q.a, act: q.act, notSure: q.notSure, link: q.link ? link(q.link) : undefined })) });
   const map = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, quick(v)]));
+  // Suggested questions by page (the bottom bar and the welcome). Every prefix must lead to a real page.
+  const groups = (help.pages || []).map(g => {
+    for (const m of g.match) { const exact = m[0] === '='; const pth = exact ? m.slice(1) : m;
+      if (!(exact ? pages.has(pth) : [...pages].some(x => x.startsWith(pth)))) throw new Error('fern help: page match ' + m + ' finds no page'); }
+    return { id: g.id, match: g.match, label: g.label, tip: g.tip, quick: g.quick.map(q => ({ id: q.id, q: q.q, a: q.a, link: q.link ? link(q.link) : undefined })) };
+  });
+  // What Fern's service may be told about the page a visitor has open: the page's own public
+  // title and summary, keyed by path. The browser sends only the path; anything else is ignored.
+  const pageInfo = {};
+  (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (f.endsWith('.html')) {
+    const m = fs.readFileSync(f, 'utf8').match(/<!--CONFIG\s*([\s\S]*?)-->/); if (!m) continue; let c; try { c = JSON.parse(m[1]); } catch (err) { continue; }
+    if (!c.path || /404|privacy|terms/.test(c.path)) continue;
+    if (c.raw) { const src = fs.readFileSync(f, 'utf8'), t = src.match(/<title>([^<]*)<\/title>/), dd = src.match(/<meta name="description" content="([^"]*)"/); c.title = c.title || (t && t[1]); c.description = c.description || (dd && dd[1]); }
+    pageInfo[c.path] = { title: String(c.title || '').split(/\s+[|·–-]\s+/)[0].slice(0, 120), about: String(c.description || '').slice(0, 300) };
+  } } })(path.join(ROOT, 'src', 'pages'));
+  fs.writeFileSync(path.join(ROOT, 'fern', 'content', 'pages.json'), JSON.stringify(pageInfo, null, 1) + '\n');
   fs.writeFileSync(path.join(ROOT, 'public', 'assets', 'fern-finishes.json'), JSON.stringify({ version: catalogue.version, tiers, finishes,
-    help: { steps: map(help.steps), surfaces: map(help.surfaces) }, links: { finishes: link('finishes'), estimate: link('estimate'), contact: link('contact'), tender: link('tender') } }));
+    help: { steps: map(help.steps), surfaces: map(help.surfaces), pages: groups }, links: { finishes: link('finishes'), estimate: link('estimate'), contact: link('contact'), tender: link('tender') } }));
   return catalogue;
 }
 module.exports = { build };

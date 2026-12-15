@@ -28,7 +28,7 @@ const BANNER = '<div class="ft-bar" role="note"><strong>Staff test</strong><span
 
 function transform(html, pg) {
   let s = html.split(PROD_API + '/api/public/estimate').join(BASE + '/api/estimate').split(PROD_API).join(BASE + '/api/blocked');
-  s = s.replace(/data-enabled="[01]" data-rollout="[\d.]+" data-endpoint="[^"]*"/, 'data-enabled="1" data-rollout="100" data-endpoint="' + BASE + '/api/fern"' + (pg.surface ? ' data-surface="' + pg.surface + '"' : ''));
+  s = s.replace(/data-enabled="[01]" data-rollout="[\d.]+" data-endpoint="[^"]*"/, 'data-enabled="1" data-rollout="100" data-endpoint="' + BASE + '/api/fern"' + (pg.surface ? ' data-surface="' + pg.surface + '"' : '') + ' data-page="' + pg.from + '"');
   s = s.replace('id="estimator" ', 'id="estimator" data-self="' + BASE + '/estimate/" ');
   s = s.replace(/<form([^>]*)>/g, (m, a) => /data-endpoint=/.test(a) ? m : '<form' + a + ' data-endpoint="' + BASE + '/api/enquiry">');
   s = s.replace(/<script[^>]*src="[^"]*\/assets\/meta-pixel\.js[^"]*"[^>]*><\/script>\s*/g, '')

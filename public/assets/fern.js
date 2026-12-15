@@ -60,6 +60,8 @@
   var as = tag.getAttribute('data-surface'); if (['home', 'commercial', 'finishes', 'service', 'site'].indexOf(as) < 0) as = '';
   var SURFACE = est ? 'estimator' : as ? as : path === '/' ? 'home' : path.indexOf('/commercial') === 0 ? 'commercial'
     : path === '/residential/finishes/' ? 'finishes' : /^\/residential\/[^\/]+\/$/.test(path) ? 'service' : 'site';
+  // The page being read, by its public path (the staff test pages say which page they stand in for).
+  var PAGE = tag.getAttribute('data-page') || path; if (!okPath(PAGE)) PAGE = '';
   // Steps the service knows. Anything else (address, contact details, booking) gets no AI context.
   var STEPS = ['existing', 'plans', 'scope', 'area', 'sizes', 'access', 'steps', 'fall', 'vehicle', 'services', 'code', 'welcome', 'review', 'ballpark'];
   var SIZE_WORDS = { turf: /lawn|grass|turf/, aturf: /artificial|synthetic|fake/, beds: /garden|bed|mulch/, wall: /wall/, drive: /drive|concrete|slab/, rock: /pebble|rock|gravel|stone/, fence: /fenc/ };
@@ -99,7 +101,7 @@
   var grab = el('div', 'fern-grab'); grab.setAttribute('aria-hidden', 'true');
   var hd = el('div', 'fern-hd'), mark = el('span', 'fern-mark'); mark.innerHTML = MARK;
   var ttl = el('div', 'fern-ttl'), h2 = el('h2', null, 'Ask Fern'); h2.id = 'fernT'; h2.tabIndex = -1;
-  ttl.appendChild(h2); ttl.appendChild(el('p', 'fern-ai', 'AI guide · can make mistakes'));
+  ttl.appendChild(h2); ttl.appendChild(el('p', 'fern-ai', 'AI guide'));
   var x = iconBtn('fern-x', INEST ? ICON_BACK : ICON_X, BACK);
   hd.appendChild(mark); hd.appendChild(ttl); hd.appendChild(x);
   var body = el('div', 'fern-body');
@@ -276,6 +278,7 @@
   // screen, the mapped result summary the estimator offers, and the recent chat. Nothing else.
   function payload() {
     var c = S.ctx, body = { v: 1, surface: SURFACE, step: null, result: null, messages: S.conv.slice(-10) };
+    if (!INEST && PAGE) body.page = PAGE;                       // a public path; the service looks up its title
     if (SURFACE === 'estimator' && S.step) {
       body.step = { id: S.step, sizes: S.step === 'sizes' && c ? c.sizes.slice(0, 12) : [] };
       if (S.step === 'ballpark' && c && c.result) body.result = c.result;
@@ -333,19 +336,30 @@
   inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(inp.value); } });
   inp.addEventListener('input', grow);
 
+  // Suggested questions for the page being read: the group whose path prefix matches best.
+  function pageGroup() {
+    var gs = (S.data && S.data.help && S.data.help.pages) || [], best = null, bl = -1;
+    if (INEST || !PAGE) return null;
+    gs.forEach(function (g) { (g.match || []).forEach(function (m) { var ex = m.charAt(0) === '=', p = ex ? m.slice(1) : m;
+      if ((ex ? PAGE === p : PAGE.indexOf(p) === 0) && p.length > bl) { best = g; bl = p.length; } }); });
+    return best;
+  }
   // ---- suggested questions ------------------------------------------------------------------------
   // The same list appears three ways: as starters in the welcome, as the sideways row once the
   // conversation has begun, and in full behind "More questions". Every one runs pick().
   function quickList() {
     var h = help(); if (!h) return [];
     var list = h.quick.filter(function (qa) { return !qa.notSure || (S.ctx && S.ctx.notSure); });   // only where the question itself offers "Not sure"
+    var g = pageGroup(); if (g && g.quick && g.quick.length) list = g.quick.concat(list);
     if (SURFACE !== 'estimator' && SURFACE !== 'commercial') list = list.concat([{ id: 'compare', q: 'Compare finishes for my yard', act: 'compare' }]);
     return list;
   }
   function pick(qa) {
     if (S.busy) return;
-    bubble('user', qa.q); ev('fern_quick', { quick_id: qa.id, step_id: S.step || '' });
     [].forEach.call(quick.children, function (c) { if (c.getAttribute('data-q') === qa.id) c.classList.add('is-asked'); });
+    // A suggestion with no written answer goes to Fern like a typed question.
+    if (!qa.a && !qa.act) { ev('fern_quick', { quick_id: qa.id, step_id: S.step || '' }); return ask(qa.q); }
+    bubble('user', qa.q); ev('fern_quick', { quick_id: qa.id, step_id: S.step || '' });
     if (qa.act === 'drivers') return drivers();
     if (qa.act === 'reduce') return reduce();
     if (qa.act === 'compare') return compareStart();
@@ -466,7 +480,7 @@
   // Room for the floating panel beside the estimator card without covering it?
   function fitsBeside() { var c = app && app.querySelector('.est-card'); if (!c) return true; return window.innerWidth - c.getBoundingClientRect().right >= 444; }
   function sheetMode() { return !matchMedia('(min-width: 761px)').matches || (INEST && !fitsBeside()); }
-  function isHelp(n) { return n && n.hasAttribute && (n.hasAttribute('data-fern-open') || n.classList.contains('fern-help')); }
+  function isHelp(n) { return n && n.hasAttribute && (n.hasAttribute('data-fern-open') || n.hasAttribute('data-fern-dock') || n.classList.contains('fern-help')); }
   // o: { opener, q, act, entry }
   function open(o) {
     o = o || {};
@@ -478,13 +492,14 @@
       if (!P.parentNode) { document.body.appendChild(scrim); document.body.appendChild(P); }
       P.classList.toggle('fern-sheet', S.sheet); P.setAttribute('aria-modal', S.sheet ? 'true' : 'false');
       scrim.hidden = !S.sheet; document.documentElement.classList.toggle('fern-lock', S.sheet);
-      var was = S.open; S.open = true; P.hidden = false; P.style.transform = '';
+      var was = S.open; S.open = true; P.hidden = false; P.style.transform = ''; document.documentElement.classList.add('fern-is-open');
       if (isHelp(S.opener)) S.opener.setAttribute('aria-expanded', 'true');
       viewport(); renderQuick(); welcome(); checkService();
       if (!was && S.logTop != null && !follow) log.scrollTop = S.logTop;                       // reopening: the same place in the same conversation
       else if (!was) { follow = true; reveal(log.lastElementChild); }
       ev('fern_open', { entry: String(o.entry || 'nav').slice(0, 24), step_id: S.step || '' });
       if (o.act === 'compare') { bubble('user', 'Compare finishes for my yard'); compareStart(); }
+      else if (o.qa) pick(o.qa);
       else if (o.q) ask(o.q);
       // Focus goes into the panel without bringing up a phone keyboard.
       if (finePointer() && !S.sheet) inp.focus({ preventScroll: true }); else h2.focus({ preventScroll: true });
@@ -496,7 +511,7 @@
     S.logTop = log.scrollTop;
     var hadFocus = P.contains(document.activeElement);
     if (document.activeElement === inp) inp.blur();
-    S.open = false; P.hidden = true; scrim.hidden = true; P.classList.remove('is-typing');
+    S.open = false; P.hidden = true; scrim.hidden = true; P.classList.remove('is-typing'); document.documentElement.classList.remove('fern-is-open');
     document.documentElement.classList.remove('fern-lock');
     if (S.pageY != null && Math.abs(window.scrollY - S.pageY) > 1) window.scrollTo(0, S.pageY);   // the page is where it was
     var op = S.opener;
@@ -554,6 +569,48 @@
     });
   });
   ready.then(function () { [].forEach.call(document.querySelectorAll('[data-fern-show]'), function (n) { n.hidden = false; }); });
+
+  // ---- always-there entry: a bar bottom right on wide screens, a round button on phones -----------
+  // Not on the estimator (Fern sits under each question there) or on the contact, tender and legal
+  // pages. Suggestions are for the page being read; they tuck away once the visitor scrolls on, and
+  // come back when the pointer or focus reaches the bar.
+  var NO_DOCK = /^\/(contact|privacy|terms|commercial\/tender|404)/;
+  Promise.all([data(), ready]).then(function () {
+    if (INEST || !PAGE || NO_DOCK.test(PAGE)) return;
+    var g = pageGroup(), list = quickList().filter(function (qa) { return !qa.act; }).slice(0, 3);
+    var dock = el('div', 'fern-dock'); dock.setAttribute('role', 'region'); dock.setAttribute('aria-label', 'Ask Fern');
+    var sug = el('div', 'fern-dock-sug');
+    if (list.length) {
+      sug.appendChild(el('span', 'fern-dock-lbl', 'Suggested for this page'));
+      list.forEach(function (qa) { var c = el('button', 'fern-dock-q', qa.q); c.type = 'button';
+        c.addEventListener('click', function () { open({ opener: bar, qa: qa, entry: 'dock_q' }); }); sug.appendChild(c); });
+    }
+    var bar = el('button', 'fern-dock-bar'); bar.type = 'button';
+    var bm = el('span', 'fern-dock-mk'); bm.innerHTML = MARK; bar.appendChild(bm);
+    var ph = el('span', 'fern-dock-ph'); ph.appendChild(el('b', null, 'Ask Fern')); ph.appendChild(document.createTextNode(' · ' + ((g && g.label) || 'ask about your project'))); bar.appendChild(ph);
+    var go = el('span', 'fern-dock-go'); go.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>'; bar.appendChild(go);
+    var bub = el('button', 'fern-bub'); bub.type = 'button'; bub.innerHTML = MARK; bub.setAttribute('aria-label', 'Ask Fern, our AI guide');
+    [bar, bub].forEach(function (b) {
+      b.setAttribute('data-fern-dock', ''); b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-controls', 'fern'); b.setAttribute('aria-expanded', 'false');
+      b.addEventListener('click', function () { if (S.open && S.opener === b) return close(); open({ opener: b, entry: 'dock' }); });
+    });
+    dock.appendChild(sug); dock.appendChild(bar);
+    var tipped = store('sessionStorage', 'el_fern_tip'), tip = null;
+    if (!tipped && g && g.tip) {
+      tip = el('button', 'fern-bub-tip', g.tip); tip.type = 'button'; tip.tabIndex = -1; tip.setAttribute('aria-hidden', 'true');
+      tip.addEventListener('click', function () { bub.click(); }); dock.appendChild(tip);
+      store('sessionStorage', 'el_fern_tip', '1');
+      setTimeout(function () { tip.classList.add('is-gone'); }, 9000);
+    }
+    dock.appendChild(bub);
+    document.body.appendChild(dock); document.documentElement.classList.add('has-fern-dock');
+    // The bar's suggestions replace the in-page "A common question" strip (strips with a tool, like compare, stay).
+    [].forEach.call(document.querySelectorAll('.fern-strip'), function (n) { if (!n.querySelector('[data-fern-act]')) n.hidden = true; });
+    var raf = 0;
+    function quiet() { raf = 0; dock.classList.toggle('is-quiet', window.scrollY > window.innerHeight * 0.6); }
+    window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(quiet); }, { passive: true }); quiet();
+    ev('fern_dock_shown', { page_group: (g && g.id) || 'none' });
+  });
 
   // ---- inside the estimator -------------------------------------------------------------------------
   // The estimator announces each screen. Fern adds one help button under the question and puts

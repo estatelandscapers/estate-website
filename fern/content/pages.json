@@ -1,0 +1,542 @@
+{
+ "/about/": {
+  "title": "About Estate Landscapers",
+  "about": "Estate Landscapers is a licensed landscape construction company based in Rouse Hill, NSW, commercial work across NSW and Queensland, residential across Sydney, 300+ projects since 2019."
+ },
+ "/areas/bayside/": {
+  "title": "Landscaping Bayside Sydney",
+  "about": "Residential landscape construction across Bayside: Rockdale, Brighton-Le-Sands, Kyeemagh, Monterey and surrounds. Design, build and aftercare with engineering and council requirements handled."
+ },
+ "/areas/eastern-suburbs/": {
+  "title": "Landscaping Eastern Suburbs Sydney",
+  "about": "Residential landscape construction across Eastern Suburbs: Paddington, Centennial Park, Moore Park, Bondi Junction and surrounds. Design, build and aftercare with engineering and council requirements handled."
+ },
+ "/areas/inner-west-and-city/": {
+  "title": "Landscaping Inner West & City Sydney",
+  "about": "Residential landscape construction across Inner West & City: Sydney, Ultimo, Chippendale, Darlington and surrounds. Design, build and aftercare with engineering and council requirements handled."
+ },
+ "/areas/lower-north-shore/": {
+  "title": "Landscaping Lower North Shore Sydney",
+  "about": "Residential landscape construction across Lower North Shore: North Sydney, Waverton, McMahons Point, Lavender Bay and surrounds. Design, build and aftercare with engineering and council requirements handled."
+ },
+ "/areas/northern-beaches/": {
+  "title": "Landscaping Northern Beaches Sydney",
+  "about": "Residential landscape construction across Northern Beaches: Manly, Fairlight, Balgowlah, Balgowlah Heights and surrounds. Design, build and aftercare with engineering and council requirements handled."
+ },
+ "/areas/ryde-and-parramatta/": {
+  "title": "Landscaping Ryde & Parramatta Sydney",
+  "about": "Residential landscape construction across Ryde & Parramatta: Ryde, North Ryde, East Ryde, West Ryde and surrounds. Design, build and aftercare with engineering and council requirements handled."
+ },
+ "/areas/st-george/": {
+  "title": "Landscaping St George Sydney",
+  "about": "Residential landscape construction across St George: Hurstville, Hurstville Grove, South Hurstville, Kogarah and surrounds. Design, build and aftercare with engineering and council requirements handled."
+ },
+ "/areas/sutherland-shire/": {
+  "title": "Landscaping Sutherland Shire Sydney",
+  "about": "Residential landscape construction across Sutherland Shire: Sutherland, Kirrawee, Jannali, Kareela and surrounds. Design, build and aftercare with engineering and council requirements handled."
+ },
+ "/areas/the-hills/": {
+  "title": "Landscaping The Hills Sydney",
+  "about": "Residential landscape construction across The Hills: Rouse Hill, Kellyville, North Kellyville, Kellyville Ridge and surrounds. Design, build and aftercare with engineering and council requirements handled."
+ },
+ "/areas/upper-north-shore/": {
+  "title": "Landscaping Upper North Shore Sydney",
+  "about": "Residential landscape construction across Upper North Shore: Lindfield, East Lindfield, Killara, East Killara and surrounds. Design, build and aftercare with engineering and council requirements handled."
+ },
+ "/areas/": {
+  "title": "Residential Areas Served: Landscaping Across Sydney",
+  "about": "Estate Landscapers builds residential landscapes across 10 regions and 290 Sydney suburbs: the Hills, Northern Beaches, North Shore, Ryde and Parramatta, Inner West and City, Eastern Suburbs, St George, Bayside and the Sutherland Shire."
+ },
+ "/commercial/builders-developers/": {
+  "title": "Landscape Packages for Builders & Developers",
+  "about": "Landscape subcontractor for residential builders and developers, priced off drawings, sequenced around your trades, finished and documented for OC. NSW and Queensland."
+ },
+ "/commercial/capabilities/": {
+  "title": "Capability Statement, Estate Landscapers",
+  "about": "Estate Landscapers capability: self-performed landscape construction, WHS and quality systems, insurances, licences and sectors served across NSW and Queensland."
+ },
+ "/commercial/commercial-property/": {
+  "title": "Commercial Property Landscaping",
+  "about": "Landscape construction for retail, industrial and office property, entries, frontages and carpark landscapes that keep looking like the render."
+ },
+ "/commercial/councils-government/": {
+  "title": "Council & Government Landscaping",
+  "about": "Tendered landscape works for councils and government, ITPs, hold points, WHS documentation and reporting through to practical completion. NSW and QLD."
+ },
+ "/commercial/": {
+  "title": "Commercial Landscaping Contractor",
+  "about": "Landscape packages for builders, developers, councils and strata across NSW and Queensland. SWMS, ITPs, $20M public liability, delivered to program."
+ },
+ "/commercial/strata-body-corporate/": {
+  "title": "Strata Landscaping",
+  "about": "Common-property landscape upgrades and remediation for strata schemes, scoped for committee approval, sequenced around residents, documented for the record."
+ },
+ "/commercial/tender/": {
+  "title": "Request a Tender: Commercial Landscaping NSW & QLD",
+  "about": "Send your landscape drawings, civil set and program. Priced submission back, with SWMS, ITPs and insurances ready before works commence. Uploads to 100 MB."
+ },
+ "/contact/": {
+  "title": "Contact, Estate Landscapers",
+  "about": "Contact Estate Landscapers, enquiry@estatelandscapers.com.au. Residential quotes for Sydney, commercial tenders for NSW and Queensland. Based in Rouse Hill."
+ },
+ "/estimate/": {
+  "title": "Free Online Landscaping Estimate",
+  "about": "Get a same-minute ballpark for your Sydney yard. Answer a few questions about what you want done, how much and the access, and get a range at Essential to Luxe finishes."
+ },
+ "/": {
+  "title": "Landscapers Sydney",
+  "about": "Licensed Sydney landscapers. Get your landscaping price range in a 10-minute online estimate. Homes across Sydney, commercial projects across NSW and QLD."
+ },
+ "/insights/builder-left-clay-pad-nothing-grows/": {
+  "title": "The builder left a clay pad and nothing will grow in it",
+  "about": "Why new-build yards in Sydney are compacted clay and fill, what it does to turf and plants, and the three steps that fix it before anything is planted."
+ },
+ "/insights/concrete-driveway-built-wrong/": {
+  "title": "When a concrete driveway or slab is built wrong",
+  "about": "How concrete driveways and slabs fail when built wrong: poor base, thin slabs, mesh on the ground, missing joints, wrong falls and no curing. What it costs and how a slab should be built."
+ },
+ "/insights/cost-of-unlicensed-landscaper-nsw/": {
+  "title": "The cheap quote costs three times: build it, remove it, build it again",
+  "about": "Why an unlicensed landscaper usually costs three times: the cheap build, the removal and the rebuild. NSW licence, contract and HBCF rules, a worked example, and five checks before you sign."
+ },
+ "/insights/council-driveway-crossover-approval-delays/": {
+  "title": "The council crossover is holding up the driveway",
+  "about": "Why council driveway crossovers delay new-build handovers in Sydney, what the council inspects, and how to get the layback and footpath approved without a second trip."
+ },
+ "/insights/deck-pergola-built-wrong/": {
+  "title": "When a deck or pergola is built wrong",
+  "about": "How decks and pergolas fail when built wrong: small footings, over-spanned timber, poor fixing to the house, wrong fixings, rot and weak balustrades. What it costs and how they should be built."
+ },
+ "/insights/easement-stormwater-pit-in-backyard/": {
+  "title": "There is an easement and a stormwater pit in my backyard",
+  "about": "Easements and stormwater pits on new-build blocks in NSW: what you can and cannot build over them, how to landscape around them, and who maintains the pit."
+ },
+ "/insights/exempt-development-fence-height-nsw/": {
+  "title": "How high can a front and side fence be without approval in NSW?",
+  "about": "The exempt development fence heights in NSW residential zones: 1.2 m at the front, 1.8 m on the side and rear, the masonry, corner lot, slope and secondary-road rules, and when a fence needs council."
+ },
+ "/insights/exempt-development-pergola-concrete-nsw/": {
+  "title": "Pergolas, decks, paths and driveways: what is exempt development in NSW?",
+  "about": "The exempt development limits for a pergola or deck (25 m², 3 m high, 900 mm setback) and for concrete paths, paving and driveways (15% of the lot or 150 m²) in NSW, and when council is needed."
+ },
+ "/insights/exempt-development-retaining-wall-nsw/": {
+  "title": "Can I build a front retaining wall without approval in NSW?",
+  "about": "The exempt development rules for retaining walls in NSW: the 600 mm height limit, setbacks from easements and boundaries, drainage, and when a front wall needs engineering and approval."
+ },
+ "/insights/fence-retaining-wall-built-wrong-nsw/": {
+  "title": "Fence or retaining wall built wrong: whose problem is it?",
+  "about": "A fence or retaining wall built in the wrong place, built badly or built without notice, by you, your neighbour or a previous owner: what each owner can insist on, who pays to fix it, and the steps that keep your claim alive in NSW."
+ },
+ "/insights/finished-ground-level-around-house-nsw/": {
+  "title": "How high can the garden and paving sit against the house?",
+  "about": "The finished ground levels around a NSW house: how far below the slab, the damp-proof course and the weepholes the concrete, paving and pebbles must sit, the fall away from the wall, and the slab edge termites need visible. With a section sketch."
+ },
+ "/insights/": {
+  "title": "Insights, Estate Landscapers",
+  "about": "Straight answers on landscaping in Sydney and NSW, approvals, timing, turf and the parts of the job that decide how it lasts."
+ },
+ "/insights/landscaping-builder-structural-warranty-nsw/": {
+  "title": "Can landscaping void your builder's structural warranty?",
+  "about": "How landscaping done after handover can put the structural warranty on a new NSW home at risk: drainage falling to the slab, garden beds and paving against the house, covered weep holes and termite barriers, and unlicensed work. What to check, and how to build it so the warranty stays intact."
+ },
+ "/insights/landscaping-cost-sydney/": {
+  "title": "Landscaping Cost in Sydney: A Budget Guide",
+  "about": "Landscaping cost in Sydney from a licensed landscape construction company: realistic budget ranges for complete projects, what moves the price, what is not included and how to set a budget."
+ },
+ "/insights/landscaping-required-for-occupation-certificate/": {
+  "title": "Do I need landscaping to get my Occupation Certificate?",
+  "about": "What the Occupation Certificate (OC) usually requires of your landscaping on a NSW new build, what it does not, and how to sequence the work so the certifier signs off."
+ },
+ "/insights/low-maintenance-garden-design/": {
+  "title": "A low-maintenance garden is designed, not bought",
+  "about": "The design decisions that make a garden low maintenance in Sydney: fixing the soil, the right plant for the spot, planting for mature size, mass planting, hard edges, drip irrigation and mulch."
+ },
+ "/insights/new-build-landscaping-budget-not-in-contract/": {
+  "title": "Landscaping was not in the build contract. What does it actually cost?",
+  "about": "Why landscaping sits outside most NSW build contracts, what a realistic new-build landscape budget covers, and how tiered quoting stops the number blowing out."
+ },
+ "/insights/pool-fence-requirements-nsw/": {
+  "title": "Pool fence rules in NSW: heights, gates and the non-climbable zone",
+  "about": "What a compliant swimming pool barrier needs in NSW under the Swimming Pools Act and AS 1926.1-2012: 1.2 m height, 100 mm gaps, 900 mm non-climbable zone, outward self-latching gates, 1.8 m boundary fences, registration and compliance certificates."
+ },
+ "/insights/retaining-wall-approval-nsw/": {
+  "title": "Do you need council approval for a retaining wall in NSW?, Estate Landscapers",
+  "about": "The 600 mm rule of thumb, when engineering is required, and the paperwork your certifier will ask for before an Occupation Certificate (OC)."
+ },
+ "/insights/retaining-wall-built-wrong/": {
+  "title": "When a retaining wall is built wrong",
+  "about": "How retaining walls fail when they are built wrong: missing drainage, shallow or light posts, surcharge ignored, no engineering. What it costs, and how an engineered wall is built."
+ },
+ "/insights/retaining-walls/besser-block/": {
+  "title": "Besser block retaining walls, Estate Landscapers",
+  "about": "The Premium tier, structural: core-filled, reinforced masonry on an engineered footing, a permanent wall, rendered or left raw."
+ },
+ "/insights/retaining-walls/decorative-concrete-sleeper/": {
+  "title": "Decorative concrete sleeper retaining walls, Estate Landscapers",
+  "about": "Premium-tier structure with a stone, timber-grain or ribbed face, the concrete wall that doesn’t look like one."
+ },
+ "/insights/retaining-walls/plain-concrete-sleeper/": {
+  "title": "Plain concrete sleeper retaining walls, Estate Landscapers",
+  "about": "The Premium tier: reinforced concrete sleepers in steel posts, timber’s ease of build with a 40-year-plus lifespan."
+ },
+ "/insights/retaining-walls/rendered-block/": {
+  "title": "Rendered block retaining walls, Estate Landscapers",
+  "about": "The Luxe tier finish: an engineered block wall rendered smooth and painted to match the house, the architectural option."
+ },
+ "/insights/retaining-walls/sandstone-log/": {
+  "title": "Sandstone Log Retaining Walls Sydney",
+  "about": "Sandstone log retaining walls: solid Sydney sandstone logs set on a compacted base, the premium natural-stone option for garden terracing and acreage. Engineered from 600 mm."
+ },
+ "/insights/retaining-walls/split-face-block/": {
+  "title": "Split-face block retaining walls, Estate Landscapers",
+  "about": "Premium tier: structural block with a rough-hewn stone face, permanence and texture without render maintenance."
+ },
+ "/insights/retaining-walls/timber-sleeper-steel-post/": {
+  "title": "Timber sleeper retaining walls with steel posts, Estate Landscapers",
+  "about": "The Essential tier: galvanised steel posts set in concrete with treated timber sleepers, the most affordable engineered wall, with an honest lifespan."
+ },
+ "/insights/retaining-walls/": {
+  "title": "Retaining Wall Types Explained, Timber, Concrete Sleeper & Block",
+  "about": "Six retaining wall systems compared for Sydney homes: timber sleeper, plain and decorative concrete sleeper, Besser block, split-face and rendered block, how each is built, where it fits, and what it costs you later."
+ },
+ "/insights/sir-walter-vs-kikuyu-sydney/": {
+  "title": "Sir Walter vs Kikuyu: choosing turf for a Sydney yard, Estate Landscapers",
+  "about": "The honest comparison we give clients, shade, wear, invasiveness, and what actually decides which lawn thrives."
+ },
+ "/insights/turf-dying-new-build-first-summer/": {
+  "title": "The new turf is dying in its first summer",
+  "about": "Why new lawns on Sydney new builds brown off in the first summer, how to tell a watering problem from a base problem, and what saves the lawn."
+ },
+ "/insights/water-pooling-new-build-yard-drainage/": {
+  "title": "Water pools in the yard after every rain",
+  "about": "Pooling water on a new-build block in Sydney: why it happens, what the builder is and is not responsible for, and how drainage is designed so it never comes back."
+ },
+ "/insights/when-to-book-landscaper-new-build/": {
+  "title": "When to book your landscaper on a new build (earlier than you think), Estate Landscapers",
+  "about": "The best time to price landscaping is when the slab goes down, here’s what it saves you."
+ },
+ "/insights/who-pays-boundary-retaining-wall-fence/": {
+  "title": "Who pays for the boundary retaining wall and fence?",
+  "about": "Boundary retaining walls and dividing fences on new-build blocks in NSW: who pays, what the Dividing Fences Act covers, and why the wall and the fence are treated differently."
+ },
+ "/insights/who-pays-for-retaining-wall-nsw/": {
+  "title": "Who pays for a retaining wall, and the fence, in NSW?",
+  "about": "Who is responsible for a retaining wall and a dividing fence between neighbours in NSW: the duty of support, the Dividing Fences Act, how to serve a fencing notice so you keep the right to claim half, and how disputes are settled."
+ },
+ "/insights/why-compliance-matters/": {
+  "title": "Why Compliance Matters in Landscape Construction: Estate Landscapers",
+  "about": "What compliance means on a landscaping project, and what skipping it actually costs: refused Occupation Certificate (OC)s, council rectification orders, denied insurance claims and walls that fail."
+ },
+ "/insights/yard-drainage-built-wrong/": {
+  "title": "When yard drainage is built wrong",
+  "about": "How yard drainage fails when built wrong: ground falling to the house, pits in the wrong place, pipes with no legal discharge, flat pipes and blocked ag lines. What it costs and how it should be built."
+ },
+ "/projects/caringbah-south-duplex-landscaping/": {
+  "title": "Caringbah South Duplex Landscaping",
+  "about": "Caringbah South duplex landscaping with Buffalo turf, fencing, concrete, premium garden beds, pebbles, irrigation and drainage works."
+ },
+ "/projects/darlinghurst-museum-landscape-public-domain-works/": {
+  "title": "Darlinghurst Museum Landscaping",
+  "about": "Darlinghurst museum landscaping with paving, kerb, native trees and planting, mulch, irrigation, garden furniture and minor demolition works completed."
+ },
+ "/projects/dural-acreage-landscaping-native-planting/": {
+  "title": "Dural Acreage Landscaping",
+  "about": "Dural acreage landscaping with native planting, Pink Bark, Sir Grange Zoysia turf, a sandstone log wall, timber pergola and supporting earthworks package."
+ },
+ "/projects/enfield-park-amenities-landscape-works/": {
+  "title": "Enfield Park Landscaping",
+  "about": "Enfield park amenities landscaping with concrete works, native planting, mulch and minor demolition delivered as an integrated public domain works package."
+ },
+ "/projects/ermington-duplex-landscaping-retaining-wall/": {
+  "title": "Ermington Duplex Landscaping",
+  "about": "Ermington duplex landscaping with Sir Walter Buffalo turf, Colorbond fencing and an engineered retaining wall with drainage and sign-off."
+ },
+ "/projects/greater-sydney-public-school-turfing-works/": {
+  "title": "Sydney School Turfing",
+  "about": "School turfing works across Northmead, Sydney and Westmead, delivering focused lawn establishment for multiple education sites across Greater Sydney, NSW."
+ },
+ "/projects/kemps-creek-industrial-vertical-green-walls/": {
+  "title": "Kemps Creek Vertical Green Walls",
+  "about": "Kemps Creek industrial landscaping with 10 vertical green walls, 300 to 600 plants per wall, irrigation, dosing, turf, garden beds and 1-year maintenance."
+ },
+ "/projects/moorebank-industrial-landscape-works/": {
+  "title": "Moorebank Industrial Landscaping",
+  "about": "Moorebank industrial landscaping combining planting, concrete works, irrigation and maintenance as one coordinated commercial landscape package on site."
+ },
+ "/projects/newtown-duplex-raised-planter-landscaping/": {
+  "title": "Newtown Raised Planter Landscaping",
+  "about": "Newtown duplex landscaping with raised planters, installed plants, corten edging, Buffalo turf and low-pressure drip irrigation to six garden beds."
+ },
+ "/projects/north-kellyville-boutique-home-landscaping/": {
+  "title": "North Kellyville Home Landscaping",
+  "about": "North Kellyville home landscaping with garden walls, concrete, floating steps, Buffalo turf and Colorbond fencing works package."
+ },
+ "/projects/north-ryde-duplex-landscaping/": {
+  "title": "North Ryde Duplex Landscaping",
+  "about": "North Ryde duplex landscaping with Buffalo turf, fencing, concrete, decorative stone, a sleeper wall and heavy-duty driveway drainage."
+ },
+ "/projects/parramatta-museum-turfing-works/": {
+  "title": "Parramatta Museum Turfing",
+  "about": "Parramatta museum turfing works delivered as a focused commercial landscape package, establishing new lawn areas across the museum grounds and surrounds."
+ },
+ "/projects/ropes-crossing-subdivision-landscape-civil-works/": {
+  "title": "Ropes Crossing Subdivision Landscaping",
+  "about": "Ropes Crossing subdivision landscaping with retaining, noise and modular walls, fencing, concrete, turf, irrigation, bio basin and planting across the site."
+ },
+ "/projects/rouse-hill-boutique-home-landscaping/": {
+  "title": "Rouse Hill Boutique Home Landscaping",
+  "about": "Rouse Hill boutique landscaping with turf, fencing, pebbled side areas, aluminium edging and a composite deck with timber pergola works."
+ },
+ "/projects/rydalmere-new-home-landscaping/": {
+  "title": "Rydalmere New Home Landscaping",
+  "about": "Rydalmere new-home landscaping with Buffalo turf, concrete, Colorbond and aluminium fencing, garden beds, edging and decorative stone."
+ },
+ "/projects/": {
+  "title": "Landscaping Projects Sydney. Residential & Commercial Case Studies",
+  "about": "Fifteen Estate Landscapers projects across Sydney, NSW and QLD, duplexes, custom homes, subdivisions, industrial sites, schools and public domain. What was built, how it was engineered, and the constraints solved."
+ },
+ "/residential/artificial-turf/": {
+  "title": "Artificial Turf Installation Sydney, Estate Landscapers",
+  "about": "Synthetic turf installed properly across Sydney, compacted road base, drainage, weed mat, joins and infill, for shaded yards, side passages and low-maintenance spaces."
+ },
+ "/residential/bespoke/": {
+  "title": "Bespoke Landscaping Sydney",
+  "about": "Bespoke landscaping for Sydney homes: custom materials, one-off features and finishes, designed with you and priced from your approved plans, then built by one licensed team."
+ },
+ "/residential/care/": {
+  "title": "Landscape Maintenance Sydney, For Estate-Built Projects",
+  "about": "Scheduled maintenance for the landscapes we build across Sydney, establishment care, turf and garden programs by the crew that knows the job. We maintain only what we build, so quality stays consistent."
+ },
+ "/residential/clotheslines/": {
+  "title": "Clothesline Installation Sydney",
+  "about": "Freestanding and fold-down clotheslines supplied and installed across Sydney as part of a landscape package, on proper footings, positioned for sun and access."
+ },
+ "/residential/concrete-driveways/colour-concrete/": {
+  "title": "Coloured Concrete Driveways Sydney",
+  "about": "Coloured concrete driveways, paths and slabs across Sydney. Colour mixed through the concrete and sealed, in charcoal, sandstone, off-white and the full Boral, Holcim and Heidelberg ranges. How it is done, what drives the budget, and care."
+ },
+ "/residential/concrete-driveways/exposed-aggregate/": {
+  "title": "Exposed Aggregate Concrete Driveways Sydney",
+  "about": "Exposed aggregate concrete driveways, paths, alfresco slabs and pool surrounds across Sydney. How the finish is made, where it suits, what drives the budget, sealing and care, and council crossovers. Boral, Holcim and Heidelberg ranges."
+ },
+ "/residential/concrete-driveways/plain-concrete/": {
+  "title": "Plain Concrete Sydney",
+  "about": "Plain Concrete driveways, paths and slabs across Sydney. Grey concrete, broom or trowel finished, with control joints cut to a pattern. Essential tier. We work with the largest suppliers, Boral, Holcim and Heidelberg, and offer their full range."
+ },
+ "/residential/concrete-driveways/": {
+  "title": "Concrete Driveways Sydney",
+  "about": "Concrete driveways, paths, slabs and footings across Sydney, compacted base, correct falls, control joints, and finishes chosen for the house."
+ },
+ "/residential/decking-outdoor-structures/": {
+  "title": "Decking & Pergolas Sydney",
+  "about": "Decks, stairs, pergolas and outdoor structures across Sydney, footings planned early, built to code, and integrated with the landscape around them."
+ },
+ "/residential/decorative-pebbles/blue-stone/": {
+  "title": "Blue Stone Pebbles Sydney",
+  "about": "Blue Stone laid over weedmat across Sydney. Crushed basalt aggregate, blue-grey to charcoal. Angular, so it locks together underfoot and does not roll. Essential tier, 10 mm and 20 mm, larger sizes on request."
+ },
+ "/residential/decorative-pebbles/river-pebbles/": {
+  "title": "River Pebbles Pebbles Sydney",
+  "about": "River Pebbles laid over weedmat across Sydney. Naturally rounded stone in browns, creams and charcoals, tumbled smooth by water. Premium tier, 10 mm and 20 mm, larger sizes on request."
+ },
+ "/residential/decorative-pebbles/white-cowra/": {
+  "title": "White Cowra Pebbles Sydney",
+  "about": "White Cowra laid over weedmat across Sydney. Whitish quartz river pebble, smooth and rounded, from the Cowra region. Luxe tier, 10 mm and 20 mm, larger sizes on request."
+ },
+ "/residential/decorative-pebbles/white-marble/": {
+  "title": "White Marble Pebbles Sydney",
+  "about": "White Marble laid over weedmat across Sydney. Crushed white marble with a crystalline sparkle. The whitest stone we lay. Luxe tier, 10 mm and 20 mm, larger sizes on request."
+ },
+ "/residential/decorative-pebbles/": {
+  "title": "Decorative Pebbles Sydney",
+  "about": "Decorative pebbles laid over weedmat across Sydney: Blue Stone as the budget option, river pebbles as standard, White Cowra and White Marble as premium. 10 mm and 20 mm, larger on request."
+ },
+ "/residential/earthworks-excavation/": {
+  "title": "Earthworks & Excavation Sydney",
+  "about": "Residential earthworks across Sydney, site clean-ups, cut and fill, detail excavation, levelling and spoil removal, with machinery sized to the access."
+ },
+ "/residential/fencing-gates/aluminium/": {
+  "title": "Aluminium Fencing Sydney",
+  "about": "Aluminium fencing installed across Sydney as part of a landscape package. Powder-coated aluminium slat, blade and picket fencing. Never rusts, never needs painting, and takes curves and steps cleanly. Luxe tier."
+ },
+ "/residential/fencing-gates/colorbond/": {
+  "title": "Colorbond Fencing Sydney",
+  "about": "Colorbond fencing installed across Sydney as part of a landscape package. Steel panel fencing in the full Colorbond colour range, on steel posts concreted in, with matching capping and gates. Premium tier."
+ },
+ "/residential/fencing-gates/ezy-clip-lap-and-cap/": {
+  "title": "Ezy Clip lap and cap Fencing Sydney",
+  "about": "Ezy Clip lap and cap fencing installed across Sydney as part of a landscape package. A modular lap-and-cap system that clips together on steel posts, giving the timber profile with a faster, tidier build and no exposed fixings. Luxe tier."
+ },
+ "/residential/fencing-gates/timber-lap-and-cap/": {
+  "title": "Timber lap and cap Fencing Sydney",
+  "about": "Timber lap and cap fencing installed across Sydney as part of a landscape package. Treated pine palings, lapped and capped, on timber or steel posts. The traditional Sydney fence. Essential tier."
+ },
+ "/residential/fencing-gates/": {
+  "title": "Fencing & Gates Sydney",
+  "about": "Colorbond, aluminium and timber fencing with gates across Sydney, plinths under the fence line, blade front fencing, and gates that hang straight."
+ },
+ "/residential/finishes/": {
+  "title": "All Finishes: Essential, Premium, Luxe and Bespoke Compared",
+  "about": "Every finish we build in Sydney, side by side: Essential, Premium and Luxe for design, driveways, paving, walls, fencing, decks, turf and gardens, plus Bespoke."
+ },
+ "/residential/garden-care/": {
+  "title": "DIY Garden Care Guide, Sydney, Month by Month",
+  "about": "A year-round Sydney garden care calendar from the team that builds them, what your turf, gardens and irrigation need each season, and the gear worth owning."
+ },
+ "/residential/garden-edging/": {
+  "title": "Garden Edging Sydney",
+  "about": "Garden edging installed with the landscape across Sydney, timber, charcoal brick and Corten steel, so turf, beds and gravel stay exactly where they were laid."
+ },
+ "/residential/": {
+  "title": "Residential Landscaping Sydney",
+  "about": "Full landscape packages for new builds, knockdown-rebuilds and duplex projects across Sydney. Retaining walls, turf, concrete, fencing and planting from $25,000."
+ },
+ "/residential/irrigation/": {
+  "title": "Irrigation Installation Sydney",
+  "about": "New irrigation systems installed with the landscape across Sydney, zoned drip and spray designed with the planting. New installs only; no repairs."
+ },
+ "/residential/landscape-construction/": {
+  "title": "Landscape Construction Sydney, Estate Landscapers",
+  "about": "Structural landscaping across Sydney: earthworks, retaining, drainage, concrete, paving, fencing, turf and planting, built in the right order by one team."
+ },
+ "/residential/landscape-design/": {
+  "title": "Landscape Design Sydney",
+  "about": "Landscape design for Sydney homes, a resolved plan with levels before pricing, so you approve the whole yard once instead of element by element."
+ },
+ "/residential/landscape-drainage/": {
+  "title": "Landscape Drainage Sydney",
+  "about": "Yard drainage across Sydney, subsoil ag lines, pits, surface falls and connections, installed before surfaces so nothing gets dug up twice."
+ },
+ "/residential/landscaping-baulkham-hills/": {
+  "title": "Landscaper Baulkham Hills",
+  "about": "Landscape construction in Baulkham Hills, full packages, retaining walls, turf, concrete and fencing from a licensed local team based in Rouse Hill. The Hills Shire area."
+ },
+ "/residential/landscaping-bella-vista/": {
+  "title": "Landscaper Bella Vista",
+  "about": "Landscape construction in Bella Vista, full packages, retaining walls, turf, concrete and fencing from a licensed local team based in Rouse Hill. The Hills Shire area."
+ },
+ "/residential/landscaping-castle-hill/": {
+  "title": "Landscaper Castle Hill",
+  "about": "Landscape construction in Castle Hill, full packages, retaining walls, turf, concrete and fencing from a licensed local team based in Rouse Hill. The Hills Shire area."
+ },
+ "/residential/landscaping-kellyville/": {
+  "title": "Landscaper Kellyville",
+  "about": "Landscape construction in Kellyville, full packages, retaining walls, turf, concrete and fencing from a licensed local team based in Rouse Hill. The Hills Shire area."
+ },
+ "/residential/landscaping-north-kellyville/": {
+  "title": "Landscaper North Kellyville",
+  "about": "Landscape construction in North Kellyville, full packages, retaining walls, turf, concrete and fencing from a licensed local team based in Rouse Hill. The Hills Shire area."
+ },
+ "/residential/landscaping-rouse-hill/": {
+  "title": "Landscaper Rouse Hill",
+  "about": "Landscape construction in Rouse Hill, full packages, retaining walls, turf, concrete and fencing from a licensed local team based in Rouse Hill. The Hills Shire area."
+ },
+ "/residential/letterboxes/": {
+  "title": "Letterbox Installation Sydney",
+  "about": "Letterboxes supplied and installed as part of a landscape package across Sydney, set plumb and level to Australia Post height, or standalone at sensible scale."
+ },
+ "/residential/new-build-landscaping/": {
+  "title": "New Build Landscaping Sydney",
+  "about": "Complete landscape packages for new homes across Sydney, excavation, retaining, drainage, driveway, fencing, turf and gardens, timed around your builder and your OC."
+ },
+ "/residential/paving/": {
+  "title": "Paving Sydney",
+  "about": "Paved entertaining areas, paths and steps across Sydney, laid on compacted road base with proper edge restraint, built to stay flat."
+ },
+ "/residential/planting-gardens/black-wood-chip/": {
+  "title": "Black Wood Chip",
+  "about": "Black Wood Chip: Softwood chip dyed black with a non-toxic oxide stain. A dark, uniform, contemporary surface. Luxe tier."
+ },
+ "/residential/planting-gardens/cypress-mulch/": {
+  "title": "Cypress Mulch",
+  "about": "Cypress Mulch: Honey-coloured cypress with natural oils that resist termites and fungus. Holds its colour longer than any other mulch here. Luxe tier."
+ },
+ "/residential/planting-gardens/eucalyptus-mulch/": {
+  "title": "Eucalyptus Mulch",
+  "about": "Eucalyptus Mulch: A fine hardwood chip with a reddish-brown colour. Excellent weed suppression and a rich background for planting. Premium tier."
+ },
+ "/residential/planting-gardens/forest-fines/": {
+  "title": "Forest Fines",
+  "about": "Forest Fines: Finely chipped and composted forest material. Dark, soft and dense, it knits into a mat that holds moisture and hides the soil completely. Premium tier."
+ },
+ "/residential/planting-gardens/garden-mix/": {
+  "title": "Garden Mix",
+  "about": "Garden Mix: A general planting blend of soil, sand, ash, bark fines, mushroom compost and wood mulch. The workhorse bed soil. Essential tier."
+ },
+ "/residential/planting-gardens/hardwood-chip/": {
+  "title": "Hardwood Chip",
+  "about": "Hardwood Chip: Chipped hardwood offcuts. Uniform, long-lasting and the economical decorative option. Premium tier."
+ },
+ "/residential/planting-gardens/leaf-mulch/": {
+  "title": "Leaf Mulch",
+  "about": "Leaf Mulch: Chipped tree prunings and leaf, the natural forest mulch. Dense, textured, breaks down into compost. Essential tier."
+ },
+ "/residential/planting-gardens/native-mix/": {
+  "title": "Native Mix",
+  "about": "Native Mix: Soil, sand, ash, bark fines and duck manure, with no mushroom compost. Free-draining and low in phosphorus. Specified at any tier."
+ },
+ "/residential/planting-gardens/organic-garden-mix/": {
+  "title": "Organic Garden Mix",
+  "about": "Organic Garden Mix: Soil blended with composted organics and chicken manure. Holds moisture, feeds the bed for the first season, and the same blend that grows vegetables. Premium tier."
+ },
+ "/residential/planting-gardens/pine-bark/": {
+  "title": "Pine Bark",
+  "about": "Pine bark mulch for Sydney garden beds: which grade (10, 14 or 25 mm) suits which bed, how long it lasts, where not to use it, and how it compares with other mulches."
+ },
+ "/residential/planting-gardens/premium-soil-mix/": {
+  "title": "Premium Soil Mix",
+  "about": "Premium Soil Mix: The organic blend with added composted manures and screened to a finer, cleaner texture. The best bed soil we place. Luxe tier."
+ },
+ "/residential/planting-gardens/red-wood-chip/": {
+  "title": "Red Wood Chip",
+  "about": "Red Wood Chip: Softwood chip dyed a warm red-brown with a non-toxic oxide stain. Bright, uniform and slow to break down. Luxe tier."
+ },
+ "/residential/planting-gardens/": {
+  "title": "Garden Planting Sydney",
+  "about": "Garden beds, screening and advanced planting across Sydney, species chosen for aspect and soil, planted into prepared beds that let them establish."
+ },
+ "/residential/pools/": {
+  "title": "Pools Coming Soon",
+  "about": "Estate Landscapers is adding pools to its work, so owners can plan and build the pool and the landscape around it with one team. Register your interest."
+ },
+ "/residential/quote/": {
+  "title": "Online Estimate in Under 10 Minutes",
+  "about": "Tell us about your yard in a few plain questions and see a same-minute ballpark from Essential to Luxe finishes. Then pick a Friday for the site visit, and your itemised quote follows within 48 hours."
+ },
+ "/residential/retaining-walls/": {
+  "title": "Retaining Walls Sydney",
+  "about": "Sleeper and engineered retaining walls across Sydney, excavation, piering, drainage, structural inspections and certification for your Occupation Certificate (OC). Walls from 20 linear metres."
+ },
+ "/residential/turf/eureka-kikuyu/": {
+  "title": "Eureka Kikuyu Turf Sydney",
+  "about": "Eureka Kikuyu laid over prepared underlay across Sydney. The budget workhorse for full sun. Certified variety, Essential tier."
+ },
+ "/residential/turf/sir-grange-zoysia/": {
+  "title": "Sir Grange Zoysia Turf Sydney",
+  "about": "Sir Grange Zoysia laid over prepared underlay across Sydney. The one we push when the budget allows. Certified variety, Luxe tier."
+ },
+ "/residential/turf/sir-walter-buffalo/": {
+  "title": "Sir Walter DNA Certified Buffalo Turf Sydney",
+  "about": "Sir Walter DNA Certified Buffalo laid over prepared underlay across Sydney. The Sydney default for a reason: shade tolerant, hard wearing, soft underfoot and slow to invade beds. Certified variety, Premium tier."
+ },
+ "/residential/turf/stampede-hybrid-buffalo/": {
+  "title": "Stampede Hybrid Buffalo Turf Sydney",
+  "about": "Stampede Hybrid Buffalo laid over prepared underlay across Sydney. The newest buffalo, bred for drought performance and pest tolerance with better winter colour and less thatch . Certified variety, Luxe tier."
+ },
+ "/residential/turf/tiftuf-bermuda/": {
+  "title": "TifTuf Hybrid Bermuda Turf Sydney",
+  "about": "TifTuf Hybrid Bermuda laid over prepared underlay across Sydney. The drought specialist. Certified variety, Premium tier."
+ },
+ "/residential/turf/zoysia-australis/": {
+  "title": "Zoysia Australis Turf Sydney",
+  "about": "Zoysia Australis laid over prepared underlay across Sydney. A medium-leaf zoysia with the family strengths: naturally weed resistant, soft, and good in part shade and sal. Certified variety, Luxe tier."
+ },
+ "/residential/turf-soft-landscaping/": {
+  "title": "Turf Installation Sydney",
+  "about": "Certified turf over premium underlay across Sydney, Sir Walter Buffalo, Kikuyu and couch, plus garden mixes, mulch and decorative stone."
+ },
+ "/the-estate-standard/": {
+  "title": "The Estate Standard: How We Build",
+  "about": "The build standard behind every Estate Landscapers project: set-out first, drainage before surfaces, engineering where it's needed, and a documented handover."
+ }
+}
