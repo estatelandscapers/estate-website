@@ -150,5 +150,151 @@
         { "id": "capabilities", "q": "What commercial work do you do?", "a": "The capabilities page lists the commercial scopes Estate takes on.", "link": "capabilities" }
       ]
     }
-  }
+  },
+  "_about_pages": "Suggested questions by page. match: path prefixes ('=' for an exact path); the longest match wins. Questions with no 'a' are sent to Fern as typed questions.",
+  "pages": [
+    { "id": "home", "match": ["=/"], "label": "ask about your project", "tip": "Questions? Ask Fern",
+      "quick": [
+      { "id": "home-1", "q": "What does a backyard makeover usually involve?" },
+      { "id": "home-2", "q": "Which Sydney suburbs do you cover?" },
+      { "id": "home-3", "q": "Do you handle council approvals?" }
+      ]
+    },
+    { "id": "turf", "match": ["/residential/turf", "/insights/sir-walter-vs-kikuyu-sydney/", "/insights/turf-dying-new-build-first-summer/"], "label": "ask about turf & lawns", "tip": "Ask about turf",
+      "quick": [
+      { "id": "turf-1", "q": "Which turf suits a shady yard?" },
+      { "id": "turf-2", "q": "What prep does clay soil need for turf?" },
+      { "id": "turf-3", "q": "How soon can kids play on new turf?" },
+      { "id": "turf-4", "q": "Real turf or artificial for a dog?" }
+      ]
+    },
+    { "id": "aturf", "match": ["/residential/artificial-turf/"], "label": "ask about artificial turf", "tip": "Ask about artificial turf",
+      "quick": [
+      { "id": "aturf-1", "q": "How hot does artificial turf get in summer?" },
+      { "id": "aturf-2", "q": "Is artificial turf OK for dogs?" },
+      { "id": "aturf-3", "q": "What goes under artificial turf?" },
+      { "id": "aturf-4", "q": "Artificial or real turf for a small yard?" }
+      ]
+    },
+    { "id": "walls", "match": ["/residential/retaining-walls/", "/insights/retaining-wall", "/insights/exempt-development-retaining-wall-nsw/", "/insights/who-pays", "/insights/fence-retaining-wall-built-wrong-nsw/"], "label": "ask about retaining walls", "tip": "Ask about walls",
+      "quick": [
+      { "id": "walls-1", "q": "Which retaining wall suits a sloping yard?" },
+      { "id": "walls-2", "q": "Do I need approval for a retaining wall?" },
+      { "id": "walls-3", "q": "Sleepers or block: what is the difference?" },
+      { "id": "walls-4", "q": "What drainage does a retaining wall need?" }
+      ]
+    },
+    { "id": "concrete", "match": ["/residential/concrete-driveways/", "/insights/concrete-driveway-built-wrong/", "/insights/council-driveway-crossover-approval-delays/"], "label": "ask about driveways", "tip": "Ask about driveways",
+      "quick": [
+      { "id": "concrete-1", "q": "Exposed aggregate or colour concrete?" },
+      { "id": "concrete-2", "q": "How long before I can drive on new concrete?" },
+      { "id": "concrete-3", "q": "Do I need council approval for a crossover?" },
+      { "id": "concrete-4", "q": "How do I stop a driveway cracking?" }
+      ]
+    },
+    { "id": "paving", "match": ["/residential/paving/"], "label": "ask about paving", "tip": "Ask about paving",
+      "quick": [
+      { "id": "paving-1", "q": "Which paving suits a pool area?" },
+      { "id": "paving-2", "q": "Pavers or concrete for a patio?" },
+      { "id": "paving-3", "q": "What base goes under paving?" },
+      { "id": "paving-4", "q": "How do I stop pavers moving?" }
+      ]
+    },
+    { "id": "pebbles", "match": ["/residential/decorative-pebbles/", "/residential/garden-edging/"], "label": "ask about pebbles & edging", "tip": "Ask about pebbles",
+      "quick": [
+      { "id": "pebbles-1", "q": "Which pebbles suit a modern garden?" },
+      { "id": "pebbles-2", "q": "Do pebbles need weed mat underneath?" },
+      { "id": "pebbles-3", "q": "How deep should pebbles be?" },
+      { "id": "pebbles-4", "q": "What edging keeps pebbles in place?" }
+      ]
+    },
+    { "id": "planting", "match": ["/residential/planting-gardens/", "/insights/low-maintenance-garden-design/", "/insights/builder-left-clay-pad-nothing-grows/"], "label": "ask about gardens & mulch", "tip": "Ask about gardens",
+      "quick": [
+      { "id": "planting-1", "q": "Which mulch is best for native plants?" },
+      { "id": "planting-2", "q": "What plants suit a low-maintenance garden?" },
+      { "id": "planting-3", "q": "How deep should mulch be?" },
+      { "id": "planting-4", "q": "How do I improve clay soil for planting?" }
+      ]
+    },
+    { "id": "care", "match": ["/residential/care/", "/residential/garden-care/", "/residential/irrigation/"], "label": "ask about garden care", "tip": "Ask about garden care",
+      "quick": [
+      { "id": "care-1", "q": "What does garden maintenance include?" },
+      { "id": "care-2", "q": "How often should a new lawn be watered?" },
+      { "id": "care-3", "q": "Is drip irrigation worth it?" },
+      { "id": "care-4", "q": "How do I look after a new garden in summer?" }
+      ]
+    },
+    { "id": "drainage", "match": ["/residential/landscape-drainage/", "/residential/earthworks-excavation/", "/insights/water-pooling-new-build-yard-drainage/", "/insights/yard-drainage-built-wrong/", "/insights/easement-stormwater-pit-in-backyard/", "/insights/finished-ground-level-around-house-nsw/"], "label": "ask about drainage & levels", "tip": "Ask about drainage",
+      "quick": [
+      { "id": "drainage-1", "q": "Why does water pool in my yard?" },
+      { "id": "drainage-2", "q": "How do you fix a soggy lawn?" },
+      { "id": "drainage-3", "q": "Can you landscape over a stormwater easement?" },
+      { "id": "drainage-4", "q": "How should the ground fall away from the house?" }
+      ]
+    },
+    { "id": "fencing", "match": ["/residential/fencing-gates/", "/insights/exempt-development-fence-height-nsw/"], "label": "ask about fencing & gates", "tip": "Ask about fencing",
+      "quick": [
+      { "id": "fencing-1", "q": "Colorbond or timber fence?" },
+      { "id": "fencing-2", "q": "How high can a fence be without approval?" },
+      { "id": "fencing-3", "q": "Who pays for a boundary fence?" },
+      { "id": "fencing-4", "q": "Which gate suits a side passage?" }
+      ]
+    },
+    { "id": "decks", "match": ["/residential/decking-outdoor-structures/", "/insights/deck-pergola-built-wrong/", "/insights/exempt-development-pergola-concrete-nsw/"], "label": "ask about decks & pergolas", "tip": "Ask about decks",
+      "quick": [
+      { "id": "decks-1", "q": "Composite or timber decking?" },
+      { "id": "decks-2", "q": "Do I need approval for a pergola?" },
+      { "id": "decks-3", "q": "How long does a deck last?" },
+      { "id": "decks-4", "q": "What should sit under a deck?" }
+      ]
+    },
+    { "id": "pools", "match": ["/residential/pools/", "/insights/pool-fence-requirements-nsw/"], "label": "ask about pool landscaping", "tip": "Ask about pools",
+      "quick": [
+      { "id": "pools-1", "q": "What are the pool fence rules in NSW?" },
+      { "id": "pools-2", "q": "Which paving suits a pool area?" },
+      { "id": "pools-3", "q": "What planting works around a pool?" },
+      { "id": "pools-4", "q": "When should landscaping start after a pool?" }
+      ]
+    },
+    { "id": "newbuild", "match": ["/residential/new-build-landscaping/", "/insights/new-build", "/insights/when-to-book-landscaper-new-build/", "/insights/landscaping-required-for-occupation-certificate/", "/insights/landscaping-builder-structural-warranty-nsw/"], "label": "ask about new-build landscaping", "tip": "Ask about new builds",
+      "quick": [
+      { "id": "newbuild-1", "q": "When should I book a landscaper for a new build?" },
+      { "id": "newbuild-2", "q": "What landscaping is needed for an occupation certificate?" },
+      { "id": "newbuild-3", "q": "My builder left a clay pad. What now?" },
+      { "id": "newbuild-4", "q": "What should a new-build landscaping budget cover?" }
+      ]
+    },
+    { "id": "design", "match": ["/residential/landscape-design/", "/residential/landscape-construction/", "/residential/bespoke/", "/residential/clotheslines/", "/residential/letterboxes/", "=/residential/"], "label": "ask about your project", "tip": "Ask about your project",
+      "quick": [
+      { "id": "design-1", "q": "How does the design process work?" },
+      { "id": "design-2", "q": "What does a full landscape build include?" },
+      { "id": "design-3", "q": "How long does a backyard project take?" },
+      { "id": "design-4", "q": "Can the work be done in stages?" }
+      ]
+    },
+    { "id": "areas", "match": ["/areas/", "/residential/landscaping-"], "label": "ask about your area", "tip": "Ask about your area",
+      "quick": [
+      { "id": "areas-1", "q": "Do you work in my suburb?" },
+      { "id": "areas-2", "q": "How does the free site visit work?" },
+      { "id": "areas-3", "q": "What do local councils usually need approved?" }
+      ]
+    },
+    { "id": "projects", "match": ["/projects/"], "label": "ask about this project", "tip": "Ask about this project",
+      "quick": [
+      { "id": "projects-1", "q": "What did this project involve?" },
+      { "id": "projects-2", "q": "How long do projects like this take?" },
+      { "id": "projects-3", "q": "Could you do something similar for my yard?" }
+      ]
+    },
+    { "id": "costs", "match": ["/insights/landscaping-cost-sydney/", "/insights/cost-of-unlicensed-landscaper-nsw/", "/insights/why-compliance-matters/", "/the-estate-standard/", "/about/"], "label": "ask about costs & licensing", "tip": "Ask about costs",
+      "quick": [
+      { "id": "costs-1", "q": "What drives landscaping costs in Sydney?" },
+      { "id": "costs-2", "q": "Why does a licensed landscaper matter?" },
+      { "id": "costs-3", "q": "What is the Estate Standard?" }
+      ]
+    },
+    { "id": "commercial", "match": ["/commercial/"], "label": "ask about commercial work", "tip": "Ask about commercial work",
+      "quick": []
+    }
+  ]
 }

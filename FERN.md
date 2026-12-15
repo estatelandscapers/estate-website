@@ -35,6 +35,9 @@ Built in `fern/src/core.mjs` from an allowlist. One request contains:
 
 - the fixed system prompt with the approved content library (`fern/src/prompt.mjs`);
 - where the visitor is: a surface name and, in the estimator, a step id;
+- outside the estimator, the page being read: the browser sends its public path, and the
+  service adds that page's own title and summary from `fern/content/pages.json` (built from
+  `src/pages`). Unknown paths are dropped, not passed on;
 - for that step, the **public** question wording, help text, options, units and ranges, taken
   from the service's own snapshot, not from the browser;
 - on the result screen only: the range on screen, the items and sizes the customer entered,
@@ -44,11 +47,22 @@ Built in `fern/src/core.mjs` from an allowlist. One request contains:
 
 Never sent: names, emails, phones, addresses, estimate codes, cookies, tokens, raw form state,
 the raw estimator response, pricing formulas, rates or margins. The browser may only send ids
-(`surface`, `step.id`, size ids, result ids and numbers); any other key is refused with 400.
+(`surface`, a page path, `step.id`, size ids, result ids and numbers); any other key is refused with 400.
 The free-text filter is best effort and the panel says so.
 
 Nothing is stored: the service is stateless, the chat lives in the page's memory and is gone
 when the page is left. Logs hold a timestamp, status, step id, token counts and an error kind.
+
+## Always-there entry and page suggestions
+
+Outside the estimator, `fern.js` adds a bar in the bottom-right corner on wide screens and a
+round button on phones (the site's "Online estimate" button moves to its left). It shows up to
+three suggested questions for the page being read, from `pages` in `fern/content/help.json`
+(path prefixes, longest match wins); suggestions without a written answer are sent to Fern as
+questions. Not shown on the estimator, contact, tender or legal pages. The header button, the
+bar and the phone button share a multicolour ring that flows; it stays still for visitors who
+ask for reduced motion. All of it exists only for visitors in the Fern variant, so it is off
+on the public site with the rest of Fern.
 
 ## Switches and rollback
 

@@ -8,6 +8,7 @@
 // neither does the Worker it runs in (see wrangler.jsonc: no bindings to any of them).
 import '../../public/assets/fern-measure.js';
 import { redact } from './pii.mjs';
+import PAGES from '../content/pages.json' with { type: 'json' };
 import { SYSTEM, OUTPUT_SCHEMA, catalogue } from './prompt.mjs';
 import { stepIds, sizeIds, SCREENS, fieldsFor, describeStep, ALLOWED_FOR, EXCLUDED, RESULT_STATES, sizeLabel } from './schema.mjs';
 
@@ -53,8 +54,12 @@ export function _resetLimits() { hits.clear(); isolateHits = []; }
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
 const onlyKeys = (o, keys) => Object.keys(o).every(k => keys.includes(k));
 function parseRequest(body) {
-  if (!isObj(body) || !onlyKeys(body, ['v', 'surface', 'step', 'result', 'messages'])) return null;
+  if (!isObj(body) || !onlyKeys(body, ['v', 'surface', 'page', 'step', 'result', 'messages'])) return null;
   if (!SURFACES.includes(body.surface)) return null;
+  // The page the visitor has open: a path, looked up in the site's own page list. Unknown paths
+  // (a page newer than this service, or anything made up) are simply not mentioned.
+  if (body.page != null && (typeof body.page !== 'string' || body.page.length > 200)) return null;
+  const page = body.page && Object.hasOwn(PAGES, body.page) ? body.page : null;
   let step = null;
   if (body.step != null) {
     if (!isObj(body.step) || !onlyKeys(body.step, ['id', 'sizes']) || !stepIds.includes(body.step.id)) return null;
@@ -86,12 +91,13 @@ function parseRequest(body) {
   }
   if (msgs[msgs.length - 1].role !== 'user') return null;
   if (msgs.filter(m => m.role === 'user').length > LIMITS.conversation) return 'conversation_full';
-  return { surface: body.surface, step, result, messages: msgs };
+  return { surface: body.surface, page, step, result, messages: msgs };
 }
 
 // ---- what the model is given ------------------------------------------------------------------
 function contextFor(req) {
   const ctx = { whereOnSite: req.surface };
+  if (req.page && req.surface !== 'estimator') ctx.pageOpen = { path: req.page, title: PAGES[req.page].title, summary: PAGES[req.page].about };
   if (req.step) ctx.estimatorQuestion = describeStep(req.step.id, req.step.sizes);
   if (req.result) {
     const r = req.result;
